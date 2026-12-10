@@ -2,24 +2,27 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DUG DUG - Multi AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <meta name="googlebot" content="noindex, nofollow">
+    <meta name="GPTBot" content="noindex, nofollow">
+    <meta name="CCBot" content="noindex, nofollow">
+    <title>DUG DUG</title>
 
-    <!-- STRICT DEVICE PRIVACY & SECURITY HEADERS -->
-    <!-- Kisi bhi AI ya script ko device ka Camera, Mic, GPS, USB ya Clipboard access karne se rokta hai -->
-    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://openrouter.ai;">
+    <!-- STRICT DEVICE PRIVACY & HARDWARE LOCK HEADERS -->
+    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), magnetometer=(), gyroscope=(), accelerometer=(), clipboard-read=(), interest-cohort=()">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://openrouter.ai https://*.firebaseio.com https://*.googleapis.com;">
     <meta name="referrer" content="no-referrer">
 
     <style>
-        /* iOS 27 ULTRA-GLASS & SPATIAL UI THEME */
+        /* UNIVERSAL 100% RESPONSIVE & iOS 27 SPATIAL GLASS THEME */
         :root {
-            --bg-gradient: radial-gradient(circle at 20% 20%, #1a2a4a 0%, #090d16 50%, #000000 100%);
+            --bg-gradient: radial-gradient(circle at 20% 20%, #1a2a4a 0%, #090d16 55%, #000000 100%);
             --glass-bg: rgba(255, 255, 255, 0.07);
             --glass-border: rgba(255, 255, 255, 0.18);
             --accent-glow: linear-gradient(135deg, #00f2fe 0%, #4facfe 50%, #a18cd1 100%);
             --text-primary: #ffffff;
-            --text-secondary: rgba(255, 255, 255, 0.72);
+            --text-secondary: rgba(255, 255, 255, 0.75);
         }
 
         * {
@@ -27,17 +30,19 @@
             padding: 0;
             box-sizing: border-box;
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-            /* Anti-Copy & Anti-Selection Protection */
             -webkit-user-select: none;
             -moz-user-select: none;
             -ms-user-select: none;
             user-select: none;
             -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        body {
-            height: 100vh;
+        html, body {
+            height: 100dvh;
+            min-height: -webkit-fill-available;
             width: 100vw;
+            max-width: 100%;
             background: var(--bg-gradient);
             display: flex;
             flex-direction: column;
@@ -45,111 +50,107 @@
             align-items: center;
             overflow: hidden;
             color: var(--text-primary);
-            padding: 40px 20px;
+            padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+            position: fixed;
+            inset: 0;
         }
 
-        /* Ambient Floating Orbs (iOS 27 Dynamic Depth) */
         .orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(80px);
+            filter: blur(clamp(55px, 10vw, 95px));
             z-index: 0;
+            pointer-events: none;
             animation: floatOrb 6s ease-in-out infinite alternate;
         }
         .orb-1 {
-            width: 280px;
-            height: 280px;
+            width: clamp(180px, 45vw, 320px);
+            height: clamp(180px, 45vw, 320px);
             background: rgba(79, 172, 254, 0.25);
-            top: -50px;
-            left: -50px;
+            top: -8%;
+            left: -8%;
         }
         .orb-2 {
-            width: 300px;
-            height: 300px;
+            width: clamp(200px, 50vw, 350px);
+            height: clamp(200px, 50vw, 350px);
             background: rgba(161, 140, 209, 0.22);
-            bottom: -60px;
-            right: -60px;
+            bottom: -10%;
+            right: -10%;
             animation-delay: 2s;
         }
 
         @keyframes floatOrb {
             0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(25px, 30px) scale(1.1); }
+            100% { transform: translate(20px, 25px) scale(1.08); }
         }
 
-        /* Main Glass Card Container */
+        /* 100% Adaptive Glass Container for All Screen Sizes */
         .splash-container {
             position: relative;
             z-index: 10;
             margin: auto;
             text-align: center;
-            padding: 45px 35px;
-            border-radius: 36px;
+            padding: clamp(28px, 6vw, 48px) clamp(22px, 5vw, 38px);
+            border-radius: clamp(26px, 6vw, 38px);
             background: var(--glass-bg);
             backdrop-filter: blur(28px) saturate(180%);
             -webkit-backdrop-filter: blur(28px) saturate(180%);
             border: 1px solid var(--glass-border);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.3);
-            max-width: 380px;
-            width: 92%;
-            animation: popIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+            width: min(90vw, 400px);
+            animation: popIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.88) translateY(20px); }
+            0% { opacity: 0; transform: scale(0.88) translateY(18px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
 
-        /* Custom Vector Logo */
         .logo-box {
-            width: 92px;
-            height: 92px;
-            margin: 0 auto 22px;
-            border-radius: 26px;
+            width: clamp(72px, 18vw, 96px);
+            height: clamp(72px, 18vw, 96px);
+            margin: 0 auto clamp(16px, 4vw, 24px);
+            border-radius: clamp(20px, 5vw, 28px);
             background: var(--accent-glow);
             display: flex;
             justify-content: center;
             align-items: center;
             box-shadow: 0 12px 30px rgba(79, 172, 254, 0.45);
-            position: relative;
         }
 
         .logo-box svg {
-            width: 52px;
-            height: 52px;
+            width: clamp(40px, 10vw, 54px);
+            height: clamp(40px, 10vw, 54px);
             fill: #ffffff;
             filter: drop-shadow(0 2px 6px rgba(0,0,0,0.25));
         }
 
-        /* App Title */
         .app-name {
-            font-size: 2.4rem;
+            font-size: clamp(1.85rem, 6.5vw, 2.5rem);
             font-weight: 800;
             letter-spacing: 2px;
             background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 8px;
+            line-height: 1.15;
         }
 
-        /* Subtitle */
         .tagline {
-            font-size: 0.9rem;
+            font-size: clamp(0.75rem, 2.8vw, 0.92rem);
             font-weight: 600;
             letter-spacing: 1.8px;
             color: #38bdf8;
             text-transform: uppercase;
-            margin-bottom: 28px;
+            margin-bottom: clamp(20px, 5vw, 28px);
         }
 
-        /* iOS 27 Smooth Progress Bar */
         .loader-track {
             width: 100%;
             height: 5px;
             background: rgba(255, 255, 255, 0.12);
             border-radius: 10px;
             overflow: hidden;
-            position: relative;
         }
 
         .loader-fill {
@@ -165,106 +166,198 @@
             100% { width: 100%; }
         }
 
-        /* Footer Instruction Pill */
         .footer-instruction {
             position: relative;
             z-index: 10;
-            padding: 10px 22px;
+            padding: 10px 20px;
             border-radius: 50px;
             background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
             border: 1px solid rgba(255, 255, 255, 0.12);
-            font-size: 0.78rem;
+            font-size: clamp(0.68rem, 2.4vw, 0.8rem);
             font-weight: 600;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.4px;
             color: var(--text-secondary);
             text-transform: uppercase;
             box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 92vw;
         }
 
         .footer-instruction span {
             color: #4ade80;
             margin-right: 6px;
         }
+
+        /* Permanent Device Block Screen */
+        .ban-screen {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            color: #ff453a;
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 24px;
+        }
+        .ban-screen h1 {
+            font-size: clamp(1.4rem, 5vw, 2rem);
+            margin-bottom: 10px;
+            letter-spacing: 1.5px;
+        }
+        .ban-screen p {
+            color: #94a3b8;
+            font-size: clamp(0.85rem, 3vw, 1rem);
+            max-width: 340px;
+            line-height: 1.5;
+        }
     </style>
 </head>
-<body oncontextmenu="return false;" ondragstart="return false;">
+<body oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false;">
 
-    <!-- Background Ambient Glow -->
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-
-    <!-- Center Splash Card -->
-    <div class="splash-container">
-        <div class="logo-box">
-            <!-- Dual AI Neural Spark SVG Logo -->
-            <svg viewBox="0 0 24 24">
-                <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
-                <circle cx="19" cy="5" r="2"/>
-                <circle cx="5" cy="19" r="1.5"/>
-            </svg>
-        </div>
-
-        <h1 class="app-name">DUG DUG</h1>
-        <p class="tagline">CHAT WITH MULTIPLE AI</p>
-
-        <div class="loader-track">
-            <div class="loader-fill"></div>
-        </div>
-    </div>
-
-    <!-- Bottom Instruction -->
-    <div class="footer-instruction">
-        <span>●</span> THIS APP FOR HELP ONLY
-    </div>
+    <div id="__app_mount__"></div>
 
     <script>
         (function() {
             "use strict";
 
-            // 1. ANTI-INSPECT & KEYBOARD SHORTCUT BLOCKER
-            document.addEventListener("keydown", function(e) {
-                // Block F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C, Ctrl+U, Ctrl+S
-                if (
-                    e.key === "F12" ||
-                    (e.ctrlKey && e.shiftKey && ["I", "J", "C", "i", "j", "c"].includes(e.key)) ||
-                    (e.ctrlKey && ["U", "S", "u", "s"].includes(e.key)) ||
-                    (e.metaKey && e.altKey && ["I", "J", "U", "i", "j", "u"].includes(e.key))
-                ) {
-                    e.preventDefault();
-                    return false;
+            const BAN_KEY = "__dugdug_perm_lock_v1__";
+            const STRIKE_KEY = "__dugdug_sec_strikes__";
+
+            // 1. CHECK IF THIS DEVICE IS ALREADY PERMANENTLY BLOCKED
+            function isDeviceBanned() {
+                try {
+                    if (localStorage.getItem(BAN_KEY) === "1") return true;
+                    if (document.cookie.indexOf(BAN_KEY + "=1") !== -1) return true;
+                } catch (e) {}
+                return false;
+            }
+
+            // 2. TRIGGER PERMANENT BLOCK ON TAMPERING
+            function triggerPermanentBan(reason) {
+                try {
+                    localStorage.setItem(BAN_KEY, "1");
+                    localStorage.removeItem("dugdug_user_session");
+                    document.cookie = BAN_KEY + "=1; expires=Fri, 31 Dec 2099 23:59:59 GMT; path=/; SameSite=Strict";
+                } catch (e) {}
+
+                document.body.innerHTML =
+                    '<div class="ban-screen">' +
+                    '<h1>ACCESS PERMANENTLY BLOCKED</h1>' +
+                    '<p>Security Violation Detected (' + reason + '). This device has been permanently restricted from opening DUG DUG.</p>' +
+                    '</div>';
+                throw new Error("SECURITY_LOCKOUT");
+            }
+
+            function recordStrike(reason) {
+                let strikes = 0;
+                try {
+                    strikes = parseInt(localStorage.getItem(STRIKE_KEY) || "0", 10) + 1;
+                    localStorage.setItem(STRIKE_KEY, String(strikes));
+                } catch (e) { strikes = 3; }
+
+                if (strikes >= 2) {
+                    triggerPermanentBan(reason);
                 }
+            }
+
+            if (isDeviceBanned()) {
+                triggerPermanentBan("PREVIOUS_VIOLATION");
+            }
+
+            // 3. BLOCK HEADLESS BOTS, AI SCRAPERS & AUTOMATION TOOLS
+            if (
+                navigator.webdriver === true ||
+                window._phantom ||
+                window.__nightmare ||
+                window.callPhantom ||
+                !navigator.languages ||
+                navigator.languages.length === 0
+            ) {
+                document.body.innerHTML = "";
+                return;
+            }
+
+            // 4. HARDWARE & DEVICE DATA ISOLATION LOCK (Zero Data Access for Any Script/AI)
+            const lockedApis = ["geolocation", "mediaDevices", "bluetooth", "usb", "serial", "hid", "clipboard"];
+            lockedApis.forEach(function(api) {
+                try {
+                    if (api in navigator) {
+                        Object.defineProperty(navigator, api, { get: function() { return undefined; }, configurable: false });
+                    }
+                } catch (e) {}
             });
 
-            // 2. ANTI-DEVTOOLS DETECTOR (Console & Debugger Trap)
+            // 5. ANTI-INSPECT, VIEW-SOURCE & KEYBOARD BLOCKER
+            document.addEventListener("keydown", function(e) {
+                const k = (e.key || "").toUpperCase();
+                if (
+                    e.key === "F12" ||
+                    (e.ctrlKey && e.shiftKey && (k === "I" || k === "J" || k === "C" || k === "K")) ||
+                    (e.ctrlKey && (k === "U" || k === "S" || k === "P")) ||
+                    (e.metaKey && e.altKey && (k === "I" || k === "J" || k === "U"))
+                ) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    recordStrike("KEY_TAMPER");
+                    return false;
+                }
+            }, true);
+
+            // 6. DEVTOOLS WINDOW & DEBUGGER TRAP
             setInterval(function() {
-                const start = performance.now();
+                const widthDiff = window.outerWidth - window.innerWidth > 160;
+                const heightDiff = window.outerHeight - window.innerHeight > 160;
+                if (widthDiff || heightDiff) {
+                    recordStrike("DEVTOOLS_OPEN");
+                }
+                const t0 = performance.now();
                 debugger;
-                if (performance.now() - start > 100) {
-                    document.body.innerHTML = "<h2 style='color:white;text-align:center;margin-top:40vh;'>Security Alert: Inspection Blocked</h2>";
+                if (performance.now() - t0 > 120) {
+                    triggerPermanentBan("DEBUGGER_ATTACHED");
                 }
-            }, 1000);
+            }, 900);
 
-            // 3. DEVICE DATA ISOLATION LOCK (Freeze Sensitive Browser APIs)
-            try {
-                if (navigator.geolocation) {
-                    Object.defineProperty(navigator, 'geolocation', { value: null, writable: false });
-                }
-                if (navigator.mediaDevices) {
-                    Object.defineProperty(navigator, 'mediaDevices', { value: null, writable: false });
-                }
-            } catch (err) {}
+            // 7. RUNTIME UI INJECTION (Hides Static DOM Structure from Scrapers)
+            const mount = document.getElementById("__app_mount__");
+            mount.outerHTML = [
+                '<div class="orb orb-1"></div>',
+                '<div class="orb orb-2"></div>',
+                '<div class="splash-container">',
+                    '<div class="logo-box">',
+                        '<svg viewBox="0 0 24 24">',
+                            '<path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>',
+                            '<circle cx="19" cy="5" r="2"/>',
+                            '<circle cx="5" cy="19" r="1.5"/>',
+                        '</svg>',
+                    '</div>',
+                    '<h1 class="app-name">DUG DUG</h1>',
+                    '<p class="tagline">CHAT WITH MULTIPLE AI</p>',
+                    '<div class="loader-track"><div class="loader-fill"></div></div>',
+                '</div>',
+                '<div class="footer-instruction"><span>●</span> THIS APP FOR HELP ONLY</div>'
+            ].join("");
 
-            // 4. 3-SECOND SMART REDIRECT (Login Check)
+            // 8. 3-SECOND SMART REDIRECT (Session Check)
             setTimeout(function() {
-                const isLoggedIn = localStorage.getItem("dugdug_user_session");
-                if (isLoggedIn && isLoggedIn.trim() !== "") {
-                    // User pehle se login hai -> Home Page
-                    window.location.replace("home.html");
-                } else {
-                    // User login nahi hai -> Login Page
-                    window.location.replace("login.html");
+                if (isDeviceBanned()) return;
+                let sessionRaw = null;
+                try { sessionRaw = localStorage.getItem("dugdug_user_session"); } catch (e) {}
+
+                if (sessionRaw && sessionRaw.trim() !== "") {
+                    try {
+                        const parsed = JSON.parse(sessionRaw);
+                        if (parsed && parsed.verified === true && parsed.uid) {
+                            window.location.replace("home.html");
+                            return;
+                        }
+                    } catch (e) {}
                 }
+                window.location.replace("login.html");
             }, 3000);
         })();
     </script>
