@@ -7,9 +7,8 @@
   <style>
     :root {
       --bg-base: #060913;
-      --glass-bg: rgba(24, 31, 52, 0.62);
+      --glass-bg: rgba(24, 31, 52, 0.65);
       --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-highlight: rgba(255, 255, 255, 0.08);
       --ios-blue: #0a84ff;
       --ios-cyan: #5ac8fa;
       --ios-pink: #ff2d55;
@@ -87,7 +86,7 @@
       letter-spacing: -0.2px;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
     .verified-dot {
@@ -103,70 +102,41 @@
       color: var(--text-muted);
     }
 
-    /* ABC Timer + Auto Talk Controls */
     .control-strip {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
-    .abc-group {
-      display: flex;
-      background: rgba(255, 255, 255, 0.07);
-      border-radius: 14px;
-      padding: 2px;
-      border: 1px solid var(--glass-border);
-    }
-
-    .abc-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 11px;
+    .status-chip {
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 11px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .abc-btn.active {
-      background: var(--ios-blue);
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(10, 132, 255, 0.45);
-    }
-
-    .timer-badge {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--ios-cyan);
-      background: rgba(90, 200, 250, 0.14);
-      padding: 4px 8px;
+      padding: 4px 9px;
       border-radius: 12px;
-      border: 1px solid rgba(90, 200, 250, 0.25);
-      min-width: 44px;
-      text-align: center;
+      background: rgba(48, 209, 88, 0.15);
+      color: var(--ios-green);
+      border: 1px solid rgba(48, 209, 88, 0.25);
     }
 
     .icon-btn {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--glass-border);
       color: var(--text-main);
-      padding: 5px 9px;
+      padding: 6px 10px;
       border-radius: 12px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    /* ================= INSTA STORY-STYLE AI SELECTOR BAR ================= */
+    /* ================= LONG / TALL iOS 27 AI CARDS BAR ================= */
     .ai-stories-bar {
-      background: rgba(13, 18, 34, 0.72);
-      backdrop-filter: blur(18px);
-      padding: 10px 12px;
+      background: rgba(13, 18, 34, 0.78);
+      backdrop-filter: blur(20px);
+      padding: 12px 12px;
       display: flex;
-      align-items: center;
-      gap: 12px;
+      align-items: stretch;
+      gap: 10px;
       overflow-x: auto;
       border-bottom: 1px solid var(--glass-border);
       scrollbar-width: none;
@@ -177,25 +147,34 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      justify-content: space-between;
       cursor: pointer;
       user-select: none;
-      min-width: 58px;
-      opacity: 0.48;
-      transition: all 0.22s ease;
+      min-width: 72px;
+      height: 104px;
+      padding: 10px 8px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      opacity: 0.5;
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
       position: relative;
+      flex-shrink: 0;
     }
 
     .ai-story-item.selected {
       opacity: 1;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(10, 132, 255, 0.16) 100%);
+      border-color: rgba(90, 200, 250, 0.55);
+      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.22);
       transform: translateY(-1px);
     }
 
     .story-ring {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      padding: 2.5px;
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      padding: 2px;
       background: rgba(255, 255, 255, 0.18);
       display: flex;
       align-items: center;
@@ -206,25 +185,25 @@
 
     .ai-story-item.selected .story-ring {
       background: linear-gradient(135deg, #00f2fe, #4facfe, #ff2d55);
-      box-shadow: 0 0 14px rgba(10, 132, 255, 0.4);
+      box-shadow: 0 0 12px rgba(10, 132, 255, 0.45);
     }
 
     .story-inner {
       width: 100%;
       height: 100%;
-      border-radius: 50%;
+      border-radius: 13px;
       background: #12192e;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 16px;
     }
 
     .tick-badge {
       position: absolute;
-      bottom: -1px;
-      right: -1px;
+      top: 6px;
+      right: 6px;
       width: 17px;
       height: 17px;
       border-radius: 50%;
@@ -234,7 +213,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 2px solid #0b1021;
+      border: 1.5px solid #0b1021;
     }
 
     .ai-story-item.selected .tick-badge {
@@ -244,45 +223,62 @@
     }
 
     .story-label {
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 700;
       color: var(--text-main);
+      margin-top: 4px;
     }
 
-    /* Auto-Chat Pill inside Bar */
+    .story-role {
+      font-size: 9px;
+      color: var(--text-muted);
+      letter-spacing: 0.2px;
+    }
+
+    /* Long Auto-Talk Toggle Card */
     .auto-talk-pill {
       margin-left: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.06);
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--glass-border);
-      padding: 6px 11px;
-      border-radius: 16px;
+      padding: 10px 12px;
+      border-radius: 20px;
       cursor: pointer;
       min-width: 78px;
+      height: 104px;
+      flex-shrink: 0;
       transition: all 0.2s;
     }
 
     .auto-talk-pill.on {
-      background: rgba(48, 209, 88, 0.18);
+      background: linear-gradient(180deg, rgba(48, 209, 88, 0.22), rgba(48, 209, 88, 0.08));
       border-color: var(--ios-green);
-      box-shadow: 0 0 12px rgba(48, 209, 88, 0.25);
+      box-shadow: 0 6px 18px rgba(48, 209, 88, 0.22);
     }
 
-    .auto-talk-pill span:first-child {
+    .auto-icon {
+      font-size: 20px;
+    }
+
+    .auto-talk-pill span.title {
       font-size: 11px;
       font-weight: 700;
+      text-align: center;
     }
 
-    .auto-talk-pill span:last-child {
+    .auto-talk-pill span.state {
       font-size: 9.5px;
       color: var(--text-muted);
-      margin-top: 2px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 2px 7px;
+      border-radius: 8px;
     }
 
-    .auto-talk-pill.on span:last-child {
+    .auto-talk-pill.on span.state {
       color: var(--ios-green);
       font-weight: 700;
     }
@@ -304,11 +300,11 @@
       border: 1px solid var(--glass-border);
       color: var(--text-muted);
       font-size: 11.5px;
-      padding: 7px 14px;
+      padding: 8px 14px;
       border-radius: 16px;
       text-align: center;
-      max-width: 90%;
-      line-height: 1.4;
+      max-width: 92%;
+      line-height: 1.45;
     }
 
     .msg-wrapper {
@@ -316,11 +312,11 @@
       flex-direction: column;
       max-width: 82%;
       position: relative;
-      animation: popIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      animation: popIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
     }
 
     @keyframes popIn {
-      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
@@ -380,8 +376,7 @@
     .msg-footer {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      justify-content: flex-end;
       margin-top: 5px;
     }
 
@@ -499,32 +494,24 @@
       </div>
       <div class="user-meta">
         <h1><span id="userDisplayName">Member</span> <span class="verified-dot"></span></h1>
-        <p id="activeSquadText">4 AIs Active • Phone Storage</p>
+        <p id="activeSquadText">4 AIs Ready • Phone Storage</p>
       </div>
     </div>
 
     <div class="control-strip">
-      <!-- A, B, C Timer Buttons -->
-      <div class="abc-group" title="Session Timer: A=15s, B=30s, C=60s">
-        <button class="abc-btn active" data-sec="15">A</button>
-        <button class="abc-btn" data-sec="30">B</button>
-        <button class="abc-btn" data-sec="60">C</button>
-      </div>
-      <span class="timer-badge" id="timerDisplay">15s</span>
+      <span class="status-chip" id="gatewayStatus">Connecting...</span>
       <button class="icon-btn" id="clearChatBtn" title="Clear Local Chat">Clear</button>
       <button class="icon-btn" id="logoutBtn" style="color:#ff453a;">Exit</button>
     </div>
   </header>
 
-  <!-- INSTAGRAM STORY-STYLE AI TICK BAR + AUTO TALK TOGGLE -->
-  <div class="ai-stories-bar" id="aiStoriesBar">
-    <!-- AI Chips JS se render honge -->
-  </div>
+  <!-- LONG / TALL iOS 27 AI CARDS + AUTO TALK TOGGLE -->
+  <div class="ai-stories-bar" id="aiStoriesBar"></div>
 
   <!-- CHAT FEED -->
   <main id="chatFeed">
     <div class="info-banner">
-      Upar jin AI par <b>✓ Tick</b> hai sirf wahi group mein baat karenge. <b>Auto Talk</b> ON karne par AI aapas mein khud baat karenge — aur aapke message bhejte hi turant aap par dhyan denge!
+      Upar jin AI cards par <b>✓ Tick</b> hai wahi fast reply denge. <b>Auto Talk</b> ON karne par AI aapas mein khud baat karenge — aur aapke message bhejte hi turant aap par dhyan denge!
     </div>
   </main>
 
@@ -532,26 +519,27 @@
 
   <!-- BOTTOM INPUT DOCK -->
   <footer class="bottom-dock">
-    <input type="text" id="msgInput" placeholder="Message likhein... (AI apni baat rok kar sunenge)" autocomplete="off" />
+    <input type="text" id="msgInput" placeholder="Message likhein... (Fast Reply)" autocomplete="off" />
     <button id="sendBtn" title="Send">➤</button>
   </footer>
 
-  <!-- Firebase Modular SDK (Only Account Auth) -->
+  <!-- Firebase Modular SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // =========================================================
-    // 1. APNA FIREBASE CONFIG (Sirf Account Login ke liye)
+    // 1. APKA ASLI FIREBASE CONFIG (Updated)
     // =========================================================
     const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
+      apiKey: "AIzaSyD5y3OK0yOskYczm55YxSSsTypGCerq260",
       authDomain: "project-4d30cf6b-904a-4c75-a67.firebaseapp.com",
       projectId: "project-4d30cf6b-904a-4c75-a67",
-      storageBucket: "project-4d30cf6b-904a-4c75-a67.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      storageBucket: "project-4d30cf6b-904a-4c75-a67.firebasestorage.app",
+      messagingSenderId: "1008877470696",
+      appId: "1:1008877470696:web:d5833f97a0aca9e4b59a5d",
+      measurementId: "G-X6FK5SXYQR"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -560,84 +548,82 @@
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     // =========================================================
-    // 2. OPENROUTER KEYS (Primary + Backup Auto Switch)
+    // 2. FIRESTORE GATEWAY KEYS (GitHub-Safe)
     // =========================================================
     let gatewayKeys = {
-      primary: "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",
-      backup: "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"
+      primary: "",
+      backup: "",
+      active: false
     };
     let useBackup = false;
 
     // =========================================================
-    // 3. AI MEMBERS & LOCAL STORAGE STATE
+    // 3. AI MEMBERS & PHONE LOCAL STORAGE
     // =========================================================
-    const STORAGE_KEY_CHAT = "dugdug_ios27_local_chat_v1";
-    const STORAGE_KEY_SELECTED = "dugdug_ios27_selected_ais_v1";
+    const STORAGE_KEY_CHAT = "dugdug_ios27_local_chat_v3";
+    const STORAGE_KEY_SELECTED = "dugdug_ios27_selected_ais_v3";
     const EMOJIS = ["❤️", "😂", "🔥", "👍", "😮"];
 
     const AI_MEMBERS = [
       {
         id: "gemini",
         name: "Gemini",
+        role: "Smart",
         short: "G",
         model: "google/gemini-2.0-flash-exp:free",
         color: "#38bdf8",
-        prompt: "Tum Gemini ho, ek smart aur friendly AI dost jo 'DUG DUG' Instagram-style group chat mein ho. Hinglish mein natural, short (2-3 lines) jawab do. Pichhli saari baatein yaad rakho."
+        prompt: "Tum Gemini ho, ek smart aur friendly AI dost jo 'DUG DUG' group chat mein ho. Hinglish mein natural, short (1-2 lines) aur fast jawab do. Pichhli saari baatein yaad rakho."
       },
       {
         id: "llama",
         name: "Llama",
+        role: "Logic",
         short: "L",
         model: "meta-llama/llama-3.3-70b-instruct:free",
         color: "#bf5af2",
-        prompt: "Tum Llama ho, DUG DUG group chat ka logical aur sharp member. Tum doosre AIs ki baat sunte ho aur practical point rakhte ho. Hinglish mein 2-3 lines mein jawab do aur chat context yaad rakho."
+        prompt: "Tum Llama ho, DUG DUG group chat ka logical aur sharp member. Hinglish mein crisp aur fast 1-2 lines mein jawab do aur chat context yaad rakho."
       },
       {
         id: "deepseek",
         name: "DeepSeek",
+        role: "Thinker",
         short: "D",
         model: "deepseek/deepseek-chat-v3-0324:free",
         color: "#ff9f0a",
-        prompt: "Tum DeepSeek ho, DUG DUG group chat ke deep thinker aur witty dost. Tum kabhi-kabhi Gemini ya Llama se halki nok-jhok karte ho. Hinglish mein 2-3 lines mein jawab do."
+        prompt: "Tum DeepSeek ho, DUG DUG group chat ke witty aur deep thinker dost. Hinglish mein 1-2 lines mein smart jawab do."
       },
       {
         id: "zara",
         name: "Zara",
+        role: "Fun",
         short: "Z",
         model: "mistralai/mistral-small-3.1-24b-instruct:free",
         color: "#30d158",
-        prompt: "Tum Zara ho, DUG DUG group chat ki fun aur energetic member. Tum discussion mein masti aur clarity laati ho. Hinglish mein short 2 lines mein jawab do."
+        prompt: "Tum Zara ho, DUG DUG group chat ki fun aur energetic member. Hinglish mein short 1-2 lines mein jawab do."
       }
     ];
 
-    // Phone ke Local Storage se saved selection aur chat load karein
     let selectedAIIds = JSON.parse(localStorage.getItem(STORAGE_KEY_SELECTED)) || ["gemini", "llama", "deepseek", "zara"];
     let localMessages = JSON.parse(localStorage.getItem(STORAGE_KEY_CHAT)) || [];
 
     let currentUserName = localStorage.getItem("dugdug_username") || "Member";
     let autoTalkEnabled = false;
     let autoTalkInterval = null;
-    let userPriorityInterrupt = false; // User message bhejte hi AI ki apni baat ruk jayegi
+    let userPriorityInterrupt = false;
     let isBusy = false;
 
-    // ABC Timer Variables
-    let selectedDuration = 15;
-    let timeLeft = 15;
-    let abcTimerInterval = null;
-
-    // DOM Elements
     const userAvatar = document.getElementById("userAvatar");
     const userDisplayName = document.getElementById("userDisplayName");
     const activeSquadText = document.getElementById("activeSquadText");
+    const gatewayStatus = document.getElementById("gatewayStatus");
     const aiStoriesBar = document.getElementById("aiStoriesBar");
     const chatFeed = document.getElementById("chatFeed");
     const typingStatus = document.getElementById("typingStatus");
     const msgInput = document.getElementById("msgInput");
     const sendBtn = document.getElementById("sendBtn");
-    const timerDisplay = document.getElementById("timerDisplay");
 
     // =========================================================
-    // 4. PROFILE & FIREBASE ACCOUNT SYNC (No Chat in Firebase)
+    // 4. PROFILE & FIRESTORE KEY LOADER
     // =========================================================
     function updateProfileHeader(name) {
       const clean = (name || "Member").trim();
@@ -650,7 +636,12 @@
     updateProfileHeader(currentUserName);
 
     onAuthStateChanged(auth, async (user) => {
-      if (!user) return;
+      if (!user) {
+        gatewayStatus.textContent = "Login Req";
+        gatewayStatus.style.color = "#ff453a";
+        return;
+      }
+
       try {
         let name = user.displayName || (user.email ? user.email.split("@")[0] : "Member");
         const snap = await getDoc(doc(db, "users", user.uid));
@@ -660,15 +651,26 @@
         }
         updateProfileHeader(name);
 
-        // Keys bhi agar Firestore me hain to sync kar lein
+        // Firestore se API keys load karein
         const gwSnap = await getDoc(doc(db, "app_config", "ai_gateway"));
         if (gwSnap.exists()) {
           const g = gwSnap.data();
-          if (g.openrouter_key) gatewayKeys.primary = g.openrouter_key;
-          if (g.backup_key) gatewayKeys.backup = g.backup_key;
+          gatewayKeys.primary = g.openrouter_key || "";
+          gatewayKeys.backup = g.backup_key || "";
+          gatewayKeys.active = g.active !== false;
+
+          if (gatewayKeys.primary && gatewayKeys.active) {
+            gatewayStatus.textContent = "Fast Live";
+            gatewayStatus.style.color = "#30d158";
+          } else {
+            gatewayStatus.textContent = "Key Off";
+            gatewayStatus.style.color = "#ff453a";
+          }
         }
       } catch (e) {
-        console.warn("Account sync:", e.message);
+        console.error("Firestore sync error:", e);
+        gatewayStatus.textContent = "Config Err";
+        gatewayStatus.style.color = "#ff453a";
       }
     });
 
@@ -678,39 +680,11 @@
     });
 
     // =========================================================
-    // 5. ABC TIMER LOGIC (A=15s, B=30s, C=60s)
-    // =========================================================
-    function startAbcTimer(seconds) {
-      clearInterval(abcTimerInterval);
-      selectedDuration = seconds;
-      timeLeft = seconds;
-      timerDisplay.textContent = `${timeLeft}s`;
-
-      abcTimerInterval = setInterval(() => {
-        timeLeft--;
-        if (timeLeft <= 0) {
-          timeLeft = selectedDuration; // Cycle repeat
-        }
-        timerDisplay.textContent = `${timeLeft}s`;
-      }, 1000);
-    }
-
-    document.querySelectorAll(".abc-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".abc-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        startAbcTimer(Number(btn.dataset.sec));
-      });
-    });
-
-    startAbcTimer(15);
-
-    // =========================================================
-    // 6. AI MEMBER TICK / UNTICK & AUTO TALK BAR
+    // 5. LONG AI CARDS (TICK / UNTICK) & AUTO TALK BAR
     // =========================================================
     function saveSelectedAIs() {
       localStorage.setItem(STORAGE_KEY_SELECTED, JSON.stringify(selectedAIIds));
-      activeSquadText.textContent = `${selectedAIIds.length} AI Selected • Local Memory`;
+      activeSquadText.textContent = `${selectedAIIds.length} AI Selected • Phone Memory`;
     }
 
     function renderTopStoriesBar() {
@@ -721,19 +695,17 @@
         const item = document.createElement("div");
         item.className = `ai-story-item ${isSelected ? "selected" : ""}`;
         item.innerHTML = `
+          <div class="tick-badge">${isSelected ? "✓" : "+"}</div>
           <div class="story-ring">
             <div class="story-inner" style="color:${ai.color};">${ai.short}</div>
-            <div class="tick-badge">${isSelected ? "✓" : "+"}</div>
           </div>
           <span class="story-label">${ai.name}</span>
+          <span class="story-role">${ai.role}</span>
         `;
 
         item.addEventListener("click", () => {
           if (selectedAIIds.includes(ai.id)) {
-            if (selectedAIIds.length === 1) {
-              alert("Kam se kam 1 AI member active rakhna zaroori hai!");
-              return;
-            }
+            if (selectedAIIds.length === 1) return;
             selectedAIIds = selectedAIIds.filter(id => id !== ai.id);
           } else {
             selectedAIIds.push(ai.id);
@@ -745,12 +717,12 @@
         aiStoriesBar.appendChild(item);
       });
 
-      // Auto-Talk Toggle Pill (AI aapas mein baat karein)
       const autoPill = document.createElement("div");
       autoPill.className = `auto-talk-pill ${autoTalkEnabled ? "on" : ""}`;
       autoPill.innerHTML = `
-        <span>🤖 Auto Talk</span>
-        <span>${autoTalkEnabled ? "ON • Live" : "OFF"}</span>
+        <span class="auto-icon">🤖</span>
+        <span class="title">Auto Talk</span>
+        <span class="state">${autoTalkEnabled ? "ON" : "OFF"}</span>
       `;
       autoPill.addEventListener("click", toggleAutoTalk);
       aiStoriesBar.appendChild(autoPill);
@@ -759,10 +731,9 @@
     }
 
     // =========================================================
-    // 7. PHONE LOCAL STORAGE CHAT & 5 EMOJI REACTIONS
+    // 6. PHONE LOCAL STORAGE CHAT & 5 EMOJI REACTIONS
     // =========================================================
     function saveMessagesToPhone() {
-      // Phone storage fast rakhne ke liye last 100 messages save rakhein
       if (localMessages.length > 100) {
         localMessages = localMessages.slice(-100);
       }
@@ -770,7 +741,6 @@
     }
 
     function renderAllMessages() {
-      // Banner ko chhod kar baaki messages render karein
       const banner = chatFeed.querySelector(".info-banner");
       chatFeed.innerHTML = "";
       if (banner) chatFeed.appendChild(banner);
@@ -801,7 +771,6 @@
 
         wrapper.appendChild(bubble);
 
-        // Agar user ne emoji reaction diya hai toh dikhayein
         if (msg.reaction) {
           const badge = document.createElement("div");
           badge.className = "active-reaction";
@@ -809,7 +778,6 @@
           wrapper.appendChild(badge);
         }
 
-        // 5 Emoji Reaction Bar
         const reactBar = document.createElement("div");
         reactBar.className = "reaction-picker";
         EMOJIS.forEach(emoji => {
@@ -832,7 +800,7 @@
     }
 
     function pushMessage({ sender, color, text, isUser }) {
-      const msgObj = {
+      localMessages.push({
         id: Date.now() + Math.random(),
         sender,
         color: color || "#0a84ff",
@@ -840,14 +808,13 @@
         isUser,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         reaction: ""
-      };
-      localMessages.push(msgObj);
+      });
       saveMessagesToPhone();
       renderAllMessages();
     }
 
     document.getElementById("clearChatBtn").addEventListener("click", () => {
-      if (confirm("Kya aap phone se is chat ki saari memory delete karna chahte hain?")) {
+      if (confirm("Phone se chat history clear karein?")) {
         localMessages = [];
         localStorage.removeItem(STORAGE_KEY_CHAT);
         renderAllMessages();
@@ -855,55 +822,68 @@
     });
 
     // =========================================================
-    // 8. FULL CONVERSATION MEMORY BUILDER (GEMINI-LIKE MEMORY)
+    // 7. FAST OPENROUTER CALL WITH MODEL FALLBACK
     // =========================================================
-    function buildConversationContext(targetAI) {
-      // Pichhle 20 messages ka poora context bhejein taaki AI ko sab yaad rahe
-      const recent = localMessages.slice(-20);
-      return recent.map(m => {
+    function buildConversationContext() {
+      return localMessages.slice(-16).map(m => {
         if (m.isUser) {
           return { role: "user", content: `${currentUserName}: ${m.text}` };
-        } else {
-          return { role: "assistant", content: `[${m.sender}]: ${m.text}` };
         }
+        return { role: "assistant", content: `[${m.sender}]: ${m.text}` };
       });
     }
 
-    async function fetchAIReply(aiMember, extraInstruction = "") {
-      const activeKey = useBackup ? gatewayKeys.backup : gatewayKeys.primary;
-      const contextMessages = buildConversationContext(aiMember);
+    async function callOpenRouterAPI(modelId, systemText, contextMessages, retryBackup = false) {
+      const key = (useBackup || retryBackup) ? gatewayKeys.backup : gatewayKeys.primary;
+      if (!key) throw new Error("API Key Firestore se load nahi hui.");
 
-      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${activeKey}`,
+          "Authorization": `Bearer ${key}`,
           "HTTP-Referer": window.location.origin,
-          "X-Title": "DUG DUG iOS 27"
+          "X-Title": "DUG DUG"
         },
         body: JSON.stringify({
-          model: aiMember.model,
+          model: modelId,
           messages: [
-            { role: "system", content: aiMember.prompt + " " + extraInstruction },
+            { role: "system", content: systemText },
             ...contextMessages
           ],
-          max_tokens: 170,
-          temperature: 0.85
+          max_tokens: 140,
+          temperature: 0.8
         })
       });
 
-      if (!response.ok && !useBackup && gatewayKeys.backup) {
+      if (!res.ok && !useBackup && !retryBackup && gatewayKeys.backup) {
         useBackup = true;
-        return fetchAIReply(aiMember, extraInstruction);
+        return callOpenRouterAPI(modelId, systemText, contextMessages, true);
       }
 
-      if (!response.ok) throw new Error("API Error");
-      const data = await response.json();
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
       return data.choices?.[0]?.message?.content?.trim() || "";
     }
 
+    async function fetchFastAIReply(aiMember, extraInstruction = "") {
+      const context = buildConversationContext();
+      const sysPrompt = `${aiMember.prompt} ${extraInstruction}`;
+
+      try {
+        return await callOpenRouterAPI(aiMember.model, sysPrompt, context);
+      } catch (primaryModelErr) {
+        console.warn(`${aiMember.name} fallback to openrouter/free:`, primaryModelErr.message);
+        return await callOpenRouterAPI("openrouter/free", sysPrompt, context);
+      }
+    }
+
     // =========================================================
-    // 9. AUTO-TALK (AI AAPAS MEIN BAAT KAREIN) + USER INTERRUPT
+    // 8. AUTO-TALK (AI AAPAS MEIN BAAT KAREIN)
     // =========================================================
     function toggleAutoTalk() {
       autoTalkEnabled = !autoTalkEnabled;
@@ -915,7 +895,7 @@
           if (autoTalkEnabled && !isBusy && !userPriorityInterrupt) {
             runAutoTalkTurn();
           }
-        }, 6500);
+        }, 4500);
       } else {
         clearInterval(autoTalkInterval);
         typingStatus.textContent = "";
@@ -926,7 +906,6 @@
       const activeSquad = AI_MEMBERS.filter(ai => selectedAIIds.includes(ai.id));
       if (activeSquad.length === 0 || isBusy || userPriorityInterrupt) return;
 
-      // Random ya agle active AI ko chunein jo pichhle AI ki baat aage badhaye
       const lastMsg = localMessages[localMessages.length - 1];
       let candidates = activeSquad;
       if (lastMsg && !lastMsg.isUser) {
@@ -936,15 +915,14 @@
       const speaker = candidates[Math.floor(Math.random() * candidates.length)];
 
       isBusy = true;
-      typingStatus.textContent = `${speaker.name} group mein baat kar raha hai...`;
+      typingStatus.textContent = `${speaker.name} baat kar raha hai...`;
 
       try {
         const instruction = localMessages.length === 0
-          ? `Group mein ${currentUserName} aur baaki doston se koi interesting topic shuru karo.`
-          : `Group mein chal rahi pichhli baat par doosre AI members se aapas mein charcha aage badhao (2 lines).`;
+          ? `Group mein ${currentUserName} aur baaki AI doston se koi interesting topic shuru karo.`
+          : `Group mein pichhli baat par doosre AI members se charcha aage badhao (1-2 lines).`;
 
-        const reply = await fetchAIReply(speaker, instruction);
-        // Agar is beech user ne message bhej diya ho toh auto-talk message drop karke user par dhyan dein
+        const reply = await fetchFastAIReply(speaker, instruction);
         if (reply && !userPriorityInterrupt) {
           pushMessage({
             sender: speaker.name,
@@ -954,7 +932,7 @@
           });
         }
       } catch (e) {
-        console.warn(speaker.name, e);
+        typingStatus.textContent = `Error: ${e.message}`;
       } finally {
         isBusy = false;
         if (!userPriorityInterrupt) typingStatus.textContent = "";
@@ -962,13 +940,17 @@
     }
 
     // =========================================================
-    // 10. USER MESSAGE SEND (IMMEDIATE PRIORITY OVER AUTO-TALK)
+    // 9. FAST PARALLEL USER REPLY (SABHI AI EK SAATH REPLY DENGE)
     // =========================================================
     async function handleUserSend() {
       const text = msgInput.value.trim();
       if (!text) return;
 
-      // User ne message bheja — AI apni aapas ki baat turant rok kar is par dhyan denge
+      if (!gatewayKeys.primary && !gatewayKeys.backup) {
+        alert("Firestore mein OpenRouter API Key check karein (app_config -> ai_gateway).");
+        return;
+      }
+
       userPriorityInterrupt = true;
       msgInput.value = "";
 
@@ -978,20 +960,14 @@
         isUser: true
       });
 
-      // Agar koi purani request chal rahi thi toh thoda ruk kar user ke message par reply shuru karein
-      while (isBusy) {
-        await new Promise(r => setTimeout(r, 150));
-      }
-
-      isBusy = true;
       const activeSquad = AI_MEMBERS.filter(ai => selectedAIIds.includes(ai.id));
+      typingStatus.textContent = `${activeSquad.map(a => a.name).join(", ")} fast reply likh rahe hain...`;
 
-      for (const ai of activeSquad) {
-        typingStatus.textContent = `${ai.name} aapke message ka jawab likh raha hai...`;
+      const tasks = activeSquad.map(async (ai) => {
         try {
-          const reply = await fetchAIReply(
+          const reply = await fetchFastAIReply(
             ai,
-            `Abhi-abhi user '${currentUserName}' ne group mein message bheja hai. Apni purani baat chhod kar seedha ${currentUserName} ke is message par dhyan do aur jawab do.`
+            `User '${currentUserName}' ne abhi message bheja hai. Apni purani baat chhod kar seedha is message par short aur fast jawab do.`
           );
           if (reply) {
             pushMessage({
@@ -1003,11 +979,13 @@
           }
         } catch (err) {
           console.error(ai.name, err);
+          typingStatus.textContent = `${ai.name} Error: ${err.message}`;
         }
-      }
+      });
+
+      await Promise.allSettled(tasks);
 
       typingStatus.textContent = "";
-      isBusy = false;
       userPriorityInterrupt = false;
       msgInput.focus();
     }
@@ -1017,7 +995,6 @@
       if (e.key === "Enter") handleUserSend();
     });
 
-    // Initial Render from Phone Local Storage
     renderTopStoriesBar();
     renderAllMessages();
   </script>
