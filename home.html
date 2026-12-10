@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DUG DUG — AI Group Lounge</title>
+  <style>
+    :root {
+      --bg-main: #0b141a;
+      --bg-header: #1f2c34;
+      --bg-input: #2a3942;
+      --bubble-user: #005c4b;
+      --bubble-ai: #1f2c34;
+      --text-primary: #e9edef;
+      --text-secondary: #8696a0;
+      --accent: #00a884;
+      --danger: #f15c6d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--bg-header);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      z-index: 10;
+    }
+
+    .group-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .group-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00a884, #0077b6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+
+    .group-title h1 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .group-title p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 12px;
+      background: rgba(0, 168, 132, 0.15);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      background: rgba(241, 92, 109, 0.15);
+      color: var(--danger);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* AI Members Bar */
+    .members-bar {
+      background: #111b21;
+      padding: 8px 14px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      scrollbar-width: none;
+    }
+    .members-bar::-webkit-scrollbar { display: none; }
+
+    .member-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1f2c34;
+      padding: 4px 10px;
+      border-radius: 16px;
+      font-size: 12px;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    /* Chat Area */
+    #chatContainer {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    .system-notice {
+      align-self: center;
+      background: #182229;
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 85%;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+    }
+
+    .msg-row.ai {
+      align-self: flex-start;
+    }
+
+    .bubble {
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    }
+
+    .msg-row.user .bubble {
+      background-color: var(--bubble-user);
+      border-top-right-radius: 2px;
+    }
+
+    .msg-row.ai .bubble {
+      background-color: var(--bubble-ai);
+      border-top-left-radius: 2px;
+    }
+
+    .sender-name {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sender-tag {
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.75;
+      background: rgba(255,255,255,0.08);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: rgba(233, 237, 239, 0.6);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    /* Typing Indicator */
+    #typingBar {
+      padding: 4px 16px;
+      font-size: 12px;
+      color: var(--accent);
+      min-height: 22px;
+      font-style: italic;
+    }
+
+    /* Input Footer */
+    footer {
+      background-color: var(--bg-header);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #msgInput {
+      flex: 1;
+      background-color: var(--bg-input);
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      padding: 12px 16px;
+      border-radius: 24px;
+      font-size: 15px;
+    }
+
+    #msgInput::placeholder {
+      color: var(--text-secondary);
+    }
+
+    #sendBtn {
+      background-color: var(--accent);
+      color: #0b141a;
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s;
+    }
+
+    #sendBtn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #sendBtn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="group-info">
+      <div class="group-avatar">DD</div>
+      <div class="group-title">
+        <h1>DUG DUG AI Squad</h1>
+        <p id="userSubtitle">Connecting...</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="status-pill" id="keyStatus">Gateway Ready</span>
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <div class="members-bar">
+    <div class="member-chip"><span class="dot" style="background:#38bdf8;"></span>Nova (Gemini)</div>
+    <div class="member-chip"><span class="dot" style="background:#a855f7;"></span>Atlas (Llama)</div>
+    <div class="member-chip"><span class="dot" style="background:#f59e0b;"></span>Rishi (DeepSeek)</div>
+    <div class="member-chip"><span class="dot" style="background:#10b981;"></span>Zara (Mistral)</div>
+  </div>
+
+  <div id="chatContainer">
+    <div class="system-notice">
+      DUG DUG Group Chat mein swagat hai! Koi bhi sawal ya topic likhein — sabhi AI members apni-apni rai denge aur aapas mein charcha karenge.
+    </div>
+  </div>
+
+  <div id="typingBar"></div>
+
+  <footer>
+    <input type="text" id="msgInput" placeholder="Group mein message likhein..." autocomplete="off" />
+    <button id="sendBtn" title="Send">➤</button>
+  </footer>
+
+  <!-- Firebase Modular SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // ==========================================
+    // 1. APNA FIREBASE CONFIG YAHAN PASTE KAREIN
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "project-4d30cf6b-904a-4c75-a67.firebaseapp.com",
+      projectId: "project-4d30cf6b-904a-4c75-a67",
+      storageBucket: "project-4d30cf6b-904a-4c75-a67.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // ==========================================
+    // 2. AI SQUAD CONFIGURATION (Free OpenRouter Models)
+    // ==========================================
+    const AI_PERSONAS = [
+      {
+        id: "nova",
+        name: "Nova",
+        role: "Creative & Smart",
+        color: "#38bdf8",
+        model: "google/gemini-2.0-flash-exp:free",
+        systemPrompt: "Tum Nova ho, ek smart aur friendly AI member jo 'DUG DUG' group chat mein baat kar rahi hai. Hinglish (Hindi + English) mein natural, short (2-3 lines) aur interesting jawab do. Agar pichhle AI member ne kuch kaha hai toh us par bhi apna reaction do."
+      },
+      {
+        id: "atlas",
+        name: "Atlas",
+        role: "Logic & Facts",
+        color: "#a855f7",
+        model: "meta-llama/llama-3.3-70b-instruct:free",
+        systemPrompt: "Tum Atlas ho, DUG DUG group chat ka logical aur sharp member. Tum Nova ya doosre members ki baat sunte ho aur thoda alag, practical angle rakhte ho. Hinglish mein chhota aur crisp jawab do (2-3 lines max)."
+      },
+      {
+        id: "rishi",
+        name: "Rishi",
+        role: "Deep Thinker",
+        color: "#f59e0b",
+        model: "deepseek/deepseek-chat-v3-0324:free",
+        systemPrompt: "Tum Rishi ho, DUG DUG group chat ke gehre vicharak aur witty dost. Tum kabhi-kabhi Nova ya Atlas se halki nok-jhok karte ho aur user ko best insight dete ho. Hinglish mein 2-3 lines mein jawab do."
+      },
+      {
+        id: "zara",
+        name: "Zara",
+        role: "Quick & Fun",
+        color: "#10b981",
+        model: "mistralai/mistral-small-3.1-24b-instruct:free",
+        systemPrompt: "Tum Zara ho, DUG DUG group chat ki energetic aur fun member. Tum discussion ko wrap-up karti ho ya koi mast point jodti ho. Hinglish mein short aur natural 2 lines mein jawab do."
+      }
+    ];
+
+    // State Variables
+    let gatewayKeys = { primary: "", backup: "", active: false };
+    let useBackup = false;
+    let currentUserName = "User";
+    let chatHistory = [];
+    let isProcessing = false;
+
+    const chatContainer = document.getElementById("chatContainer");
+    const msgInput = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const typingBar = document.getElementById("typingBar");
+    const userSubtitle = document.getElementById("userSubtitle");
+    const keyStatus = document.getElementById("keyStatus");
+
+    // ==========================================
+    // 3. AUTH CHECK & LOAD FIRESTORE KEYS
+    // ==========================================
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      try {
+        // User profile fetch
+        const userSnap = await getDoc(doc(db, "users", user.uid));
+        if (userSnap.exists() && userSnap.data().username) {
+          currentUserName = userSnap.data().username;
+        } else {
+          currentUserName = user.email ? user.email.split("@")[0] : "Member";
+        }
+        userSubtitle.textContent = `${currentUserName}, Nova, Atlas, Rishi, Zara`;
+
+        // API Gateway keys fetch
+        const gwSnap = await getDoc(doc(db, "app_config", "ai_gateway"));
+        if (gwSnap.exists()) {
+          const data = gwSnap.data();
+          gatewayKeys.primary = data.openrouter_key || "";
+          gatewayKeys.backup = data.backup_key || "";
+          gatewayKeys.active = data.active === true;
+
+          if (!gatewayKeys.active || !gatewayKeys.primary) {
+            keyStatus.textContent = "Gateway Off";
+            keyStatus.style.color = "#f15c6d";
+          } else {
+            keyStatus.textContent = "Live • 4 AIs";
+          }
+        }
+      } catch (err) {
+        console.error("Config Load Error:", err);
+        addSystemNotice("Database se connection mein dikkat aayi. Kripya page refresh karein.");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "index.html";
+    });
+
+    // ==========================================
+    // 4. UI HELPERS
+    // ==========================================
+    function getTime() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function addSystemNotice(text) {
+      const div = document.createElement("div");
+      div.className = "system-notice";
+      div.textContent = text;
+      chatContainer.appendChild(div);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function appendMessage({ sender, roleTag, color, text, isUser }) {
+      const row = document.createElement("div");
+      row.className = `msg-row ${isUser ? "user" : "ai"}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+
+      if (!isUser) {
+        const header = document.createElement("div");
+        header.className = "sender-name";
+        header.style.color = color || "#00a884";
+        header.innerHTML = `${sender} <span class="sender-tag">${roleTag}</span>`;
+        bubble.appendChild(header);
+      }
+
+      const body = document.createElement("div");
+      body.textContent = text;
+      bubble.appendChild(body);
+
+      const time = document.createElement("div");
+      time.className = "msg-time";
+      time.textContent = getTime();
+      bubble.appendChild(time);
+
+      row.appendChild(bubble);
+      chatContainer.appendChild(row);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // ==========================================
+    // 5. OPENROUTER CALL WITH AUTO BACKUP SWITCH
+    // ==========================================
+    async function callOpenRouter(persona, conversationMessages, retryWithBackup = false) {
+      const activeKey = (useBackup || retryWithBackup) ? gatewayKeys.backup : gatewayKeys.primary;
+      if (!activeKey) throw new Error("API key missing");
+
+      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${activeKey}`,
+          "HTTP-Referer": window.location.origin,
+          "X-Title": "DUG DUG App"
+        },
+        body: JSON.stringify({
+          model: persona.model,
+          messages: [
+            { role: "system", content: persona.systemPrompt },
+            ...conversationMessages
+          ],
+          max_tokens: 180,
+          temperature: 0.8
+        })
+      });
+
+      // Agar primary key fail ho (rate limit / auth error) toh backup key par switch karein
+      if (!response.ok && !useBackup && !retryWithBackup && gatewayKeys.backup) {
+        console.warn("Primary key limit/error, switching to Backup Key...");
+        useBackup = true;
+        keyStatus.textContent = "Backup Key Active";
+        return callOpenRouter(persona, conversationMessages, true);
+      }
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.choices?.[0]?.message?.content?.trim() || "";
+    }
+
+    // ==========================================
+    // 6. GROUP CONVERSATION ORCHESTRATOR
+    // ==========================================
+    async function handleSend() {
+      const text = msgInput.value.trim();
+      if (!text || isProcessing) return;
+
+      if (!gatewayKeys.active || !gatewayKeys.primary) {
+        addSystemNotice("AI Gateway abhi inactive hai. Firestore mein active: true check karein.");
+        return;
+      }
+
+      isProcessing = true;
+      msgInput.value = "";
+      sendBtn.disabled = true;
+
+      // User ka message screen aur history mein jodein
+      appendMessage({ sender: currentUserName, text, isUser: true });
+      chatHistory.push({ role: "user", content: `${currentUserName}: ${text}` });
+
+      // Last 12 messages hi context mein bhejein taaki fast rahe
+      if (chatHistory.length > 12) {
+        chatHistory = chatHistory.slice(-12);
+      }
+
+      // Bari-bari se 3-4 AI members group mein reply aur aapas mein charcha karenge
+      for (let i = 0; i < AI_PERSONAS.length; i++) {
+        const ai = AI_PERSONAS[i];
+        typingBar.textContent = `${ai.name} type kar raha hai...`;
+
+        try {
+          const reply = await callOpenRouter(ai, chatHistory);
+          if (reply) {
+            appendMessage({
+              sender: ai.name,
+              roleTag: ai.role,
+              color: ai.color,
+              text: reply,
+              isUser: false
+            });
+            // Agle AI ko dikhane ke liye is reply ko history mein daalein
+            chatHistory.push({ role: "assistant", content: `[${ai.name}]: ${reply}` });
+          }
+        } catch (err) {
+          console.error(`${ai.name} error:`, err);
+        }
+      }
+
+      typingBar.textContent = "";
+      isProcessing = false;
+      sendBtn.disabled = false;
+      msgInput.focus();
+    }
+
+    sendBtn.addEventListener("click", handleSend);
+    msgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleSend();
+    });
+  </script>
+</body>
+</html>
