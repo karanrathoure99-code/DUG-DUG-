@@ -51,7 +51,6 @@
             position: relative;
         }
 
-        /* Ambient Floating Orbs */
         .orb {
             position: fixed;
             border-radius: 50%;
@@ -74,7 +73,6 @@
             right: -50px;
         }
 
-        /* Main iOS 27 Glass Card */
         .login-card {
             position: relative;
             z-index: 10;
@@ -95,7 +93,6 @@
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* Top App Logo & Name Header */
         .brand-header {
             display: flex;
             flex-direction: column;
@@ -138,7 +135,6 @@
             margin-top: 2px;
         }
 
-        /* Form Inputs & Inline Field Errors */
         .input-group {
             margin-bottom: 14px;
             position: relative;
@@ -184,7 +180,6 @@
             75% { transform: translateX(5px); }
         }
 
-        /* Exact Field Error Message */
         .field-error {
             color: var(--error-color);
             font-size: 0.74rem;
@@ -198,7 +193,6 @@
             display: block;
         }
 
-        /* Primary Login Button */
         .btn-login {
             width: 100%;
             padding: 14px;
@@ -224,7 +218,6 @@
             cursor: not-allowed;
         }
 
-        /* Create ID Link Section */
         .create-id-box {
             margin-top: 18px;
             text-align: center;
@@ -247,7 +240,6 @@
             background: rgba(56, 189, 248, 0.22);
         }
 
-        /* Critical Unverified Gmail Lockout Overlay */
         .unverified-overlay {
             position: fixed;
             inset: 0;
@@ -307,13 +299,12 @@
         <div class="alert-icon">!</div>
         <div class="alert-title">GMAIL UNVERIFIED</div>
         <div class="alert-desc" id="exitReasonText">
-            Aapka Gmail device/server par verified nahi hai. Security ke karan aapko app se bahar exit kiya ja raha hai...
+            Aapka Gmail verified nahi hai. Security ke karan aapko app se bahar exit kiya ja raha hai...
         </div>
     </div>
 
     <!-- Main Login Glass Card -->
     <div class="login-card">
-        <!-- App Logo & Name at Top -->
         <div class="brand-header">
             <div class="logo-badge">
                 <svg viewBox="0 0 24 24">
@@ -358,35 +349,31 @@
             <button type="submit" class="btn-login" id="loginBtn">VERIFY & LOGIN</button>
         </form>
 
-        <!-- Create ID Navigation -->
         <div class="create-id-box">
             New to DUG DUG? <a href="signup.html" class="create-id-link">Create ID</a>
         </div>
     </div>
 
-    <!-- FIREBASE SDKs (Modular v10) -->
+    <!-- FIREBASE SDKs WITH YOUR LIVE CONFIG -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // ==========================================
-        // APNA FIREBASE CONFIG YAHAN PASTE KAREIN
-        // ==========================================
         const firebaseConfig = {
-            apiKey: "YOUR_FIREBASE_API_KEY",
-            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-            projectId: "YOUR_PROJECT_ID",
-            storageBucket: "YOUR_PROJECT_ID.appspot.com",
-            messagingSenderId: "YOUR_SENDER_ID",
-            appId: "YOUR_APP_ID"
+            apiKey: "AIzaSyD5y3OK0yOskYczm55YxSSsTypGCerq260",
+            authDomain: "project-4d30cf6b-904a-4c75-a67.firebaseapp.com",
+            projectId: "project-4d30cf6b-904a-4c75-a67",
+            storageBucket: "project-4d30cf6b-904a-4c75-a67.firebasestorage.app",
+            messagingSenderId: "1008877470696",
+            appId: "1:1008877470696:web:d5833f97a0aca9e4b59a5d",
+            measurementId: "G-X6FK5SXYQR"
         };
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // UI Elements
         const form = document.getElementById("loginForm");
         const loginBtn = document.getElementById("loginBtn");
 
@@ -397,7 +384,6 @@
             password: { input: document.getElementById("passwordInput"), error: document.getElementById("passwordError") }
         };
 
-        // Helper: Clear all inline errors
         function clearErrors() {
             Object.values(fields).forEach(f => {
                 f.input.classList.remove("input-invalid");
@@ -405,7 +391,6 @@
             });
         }
 
-        // Helper: Show exact error under specific field
         function showFieldError(fieldName, message) {
             const target = fields[fieldName];
             if (target) {
@@ -416,21 +401,18 @@
             }
         }
 
-        // Helper: Force Exit App/Browser if Gmail is Unverified
         function triggerUnverifiedExit(reason) {
             localStorage.removeItem("dugdug_user_session");
             document.getElementById("exitReasonText").textContent = reason;
             document.getElementById("unverifiedModal").classList.add("active");
 
             setTimeout(() => {
-                // Attempt window close, fallback to blank exit page
                 window.open('', '_self', '');
                 window.close();
                 window.location.replace("about:blank");
             }, 2500);
         }
 
-        // Form Submit Handler
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
             clearErrors();
@@ -440,7 +422,6 @@
             const username = fields.username.input.value.trim();
             const password = fields.password.input.value;
 
-            // Step 1: Strict Client Validation (Exact Field Errors)
             if (!gmail || !gmail.endsWith("@gmail.com")) {
                 return showFieldError("gmail", "Sirf valid @gmail.com address hi allowed hai.");
             }
@@ -458,12 +439,9 @@
             loginBtn.textContent = "CHECKING FIREBASE...";
 
             try {
-                // Step 2: Firebase Auth Check (Gmail + Password)
                 const userCredential = await signInWithEmailAndPassword(auth, gmail, password);
                 const user = userCredential.user;
 
-                // Step 3: CRITICAL GMAIL VERIFICATION CHECK
-                // Agar user ka Gmail verified nahi hai toh turant exit karo
                 await user.reload();
                 if (!user.emailVerified) {
                     await signOut(auth);
@@ -471,7 +449,6 @@
                     return;
                 }
 
-                // Step 4: Firestore Database Check (Phone & Username Match)
                 const userDocRef = doc(db, "users", user.uid);
                 const userSnap = await getDoc(userDocRef);
 
@@ -485,7 +462,6 @@
 
                 const userData = userSnap.data();
 
-                // Check Phone Match
                 const savedPhone = (userData.phone || "").replace(/\s+/g, "");
                 if (savedPhone !== phone) {
                     await signOut(auth);
@@ -495,7 +471,6 @@
                     return;
                 }
 
-                // Check Username Match
                 if ((userData.username || "").toLowerCase() !== username.toLowerCase()) {
                     await signOut(auth);
                     showFieldError("username", "Username galat hai! Sahi username dalein.");
@@ -504,7 +479,6 @@
                     return;
                 }
 
-                // Step 5: ALL 4 CHECKS PASSED -> Save Session & Redirect to Home
                 const sessionPayload = {
                     uid: user.uid,
                     gmail: user.email,
@@ -519,7 +493,6 @@
                 loginBtn.disabled = false;
                 loginBtn.textContent = "VERIFY & LOGIN";
 
-                // Exact Firebase Error Mapping to Specific Field
                 const code = error.code;
                 if (code === "auth/user-not-found" || code === "auth/invalid-email") {
                     showFieldError("gmail", "Yeh Gmail registered nahi hai. Neeche 'Create ID' par click karein.");
