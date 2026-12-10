@@ -1,339 +1,264 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>करुणा फाउंडेशन | Welcome</title>
-    <style>
-        /* iOS 27 Liquid Glass & Spatial UI Theme */
-        :root {
-            --glass-bg: rgba(255, 255, 255, 0.14);
-            --glass-border: rgba(255, 255, 255, 0.32);
-            --glass-highlight: rgba(255, 255, 255, 0.55);
-            --accent-gold: #ffd60a;
-            --accent-orange: #ff9f0a;
-            --accent-blue: #64d2ff;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusAI — Multi-AI Arena</title>
+  <style>
+    /* iOS 27 Spatial Glass & Liquid Mesh Theme */
+    :root {
+      --bg-dark: #05050a;
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --accent-1: #0a84ff;
+      --accent-2: #bf5af2;
+      --accent-3: #30d158;
+      --text-main: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.6);
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
 
-        body {
-            height: 100vh;
-            width: 100vw;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #070b19;
-            overflow: hidden;
-            position: relative;
-            color: #ffffff;
-            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+    body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      position: relative;
+    }
 
-        /* iOS 27 Ambient Moving Mesh Orbs */
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(85px);
-            z-index: 0;
-            animation: floatOrb 8s ease-in-out infinite alternate;
-        }
+    /* Animated iOS 27 Liquid Aurora Orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.65;
+      z-index: 0;
+      animation: floatOrb 6s infinite alternate ease-in-out;
+    }
 
-        .orb-1 {
-            width: 340px;
-            height: 340px;
-            background: radial-gradient(circle, rgba(255, 159, 10, 0.55), transparent 70%);
-            top: -8%;
-            left: -5%;
-        }
+    .orb-1 {
+      width: 320px;
+      height: 320px;
+      background: var(--accent-1);
+      top: 15%;
+      left: 20%;
+    }
 
-        .orb-2 {
-            width: 380px;
-            height: 380px;
-            background: radial-gradient(circle, rgba(10, 132, 255, 0.55), transparent 70%);
-            bottom: -10%;
-            right: -5%;
-            animation-delay: -3s;
-        }
+    .orb-2 {
+      width: 350px;
+      height: 350px;
+      background: var(--accent-2);
+      bottom: 15%;
+      right: 20%;
+      animation-delay: -3s;
+    }
 
-        .orb-3 {
-            width: 260px;
-            height: 260px;
-            background: radial-gradient(circle, rgba(48, 209, 88, 0.35), transparent 70%);
-            top: 45%;
-            left: 55%;
-            animation-delay: -5s;
-        }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, -30px) scale(1.12); }
+    }
 
-        /* मुख्य iOS 27 Liquid Glass Card */
-        .ios-glass-card {
-            position: relative;
-            z-index: 10;
-            width: 90%;
-            max-width: 440px;
-            padding: 36px 28px;
-            border-radius: 38px;
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 100%);
-            backdrop-filter: blur(32px) saturate(180%);
-            -webkit-backdrop-filter: blur(32px) saturate(180%);
-            border: 1.5px solid var(--glass-border);
-            box-shadow: 
-                0 25px 50px -12px rgba(0, 0, 0, 0.65),
-                inset 0 1.5px 1px var(--glass-highlight);
-            text-align: center;
-            animation: springEntrance 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-        }
+    /* Center Spatial Glass Container */
+    .splash-container {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: springPop 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
 
-        /* Dynamic Island Style Pill */
-        .dynamic-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(0, 0, 0, 0.45);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            padding: 6px 16px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 500;
-            color: #e5e5ea;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-        }
+    @keyframes springPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.75) translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
 
-        .live-dot {
-            width: 8px;
-            height: 8px;
-            background: #30d158;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #30d158;
-            animation: blink 1.5s infinite;
-        }
+    /* iOS 27 Squircle App Icon */
+    .app-logo {
+      width: 112px;
+      height: 112px;
+      border-radius: 28px; /* Apple Squircle Curve */
+      background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04));
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.6),
+        inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
 
-        /* iOS Squircle App Icon Style Logo */
-        .app-icon-logo {
-            width: 112px;
-            height: 112px;
-            margin: 0 auto 22px;
-            border-radius: 28px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(242, 242, 247, 0.85));
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            box-shadow: 
-                0 15px 30px rgba(0, 0, 0, 0.35),
-                0 0 0 6px rgba(255, 255, 255, 0.12),
-                inset 0 2px 4px #ffffff;
-            position: relative;
-            animation: iconFloat 3s ease-in-out infinite;
-        }
+    /* Subtle Shimmer Reflection across Logo */
+    .app-logo::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 50%;
+      height: 200%;
+      background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: rotate(25deg);
+      animation: shimmer 2.5s infinite;
+    }
 
-        .app-icon-logo svg {
-            width: 72px;
-            height: 72px;
-        }
+    @keyframes shimmer {
+      0% { left: -60%; }
+      100% { left: 140%; }
+    }
 
-        /* संस्था का नाम */
-        .org-title {
-            font-size: 1.75rem;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            line-height: 1.25;
-            margin-bottom: 8px;
-            background: linear-gradient(180deg, #ffffff 0%, #d1d1d6 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+    .app-logo svg {
+      width: 58px;
+      height: 58px;
+      filter: drop-shadow(0 4px 12px rgba(10, 132, 255, 0.6));
+    }
 
-        .org-subtitle {
-            font-size: 0.92rem;
-            font-weight: 600;
-            color: var(--accent-gold);
-            letter-spacing: 0.4px;
-            margin-bottom: 14px;
-        }
+    /* App Title & Tagline */
+    .app-name {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(180deg, #ffffff 0%, #c7c7cc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
 
-        .mission-text {
-            font-size: 0.95rem;
-            color: rgba(235, 235, 245, 0.82);
-            line-height: 1.55;
-            margin-bottom: 24px;
-            padding: 0 6px;
-        }
+    .app-tagline {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      letter-spacing: 0.3px;
+    }
 
-        /* Started By Date Chip */
-        .started-chip {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 7px 16px;
-            border-radius: 14px;
-            font-size: 0.82rem;
-            color: #f2f2f7;
-            margin-bottom: 24px;
-        }
+    /* iOS 27 Pill Progress Bar at Bottom */
+    .loader-wrapper {
+      position: absolute;
+      bottom: 55px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
 
-        .started-chip strong {
-            color: var(--accent-blue);
-            font-weight: 600;
-        }
+    .progress-pill {
+      width: 150px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
 
-        /* iOS 27 Sleek Progress Bar (3 Seconds) */
-        .progress-track {
-            width: 100%;
-            height: 5px;
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 999px;
-            overflow: hidden;
-            margin-bottom: 10px;
-        }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      border-radius: 99px;
+      animation: loadThreeSeconds 3s linear forwards;
+    }
 
-        .progress-bar {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #64d2ff, #ffd60a, #ff9f0a);
-            border-radius: 999px;
-            animation: loadThreeSec 3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-        }
+    @keyframes loadThreeSeconds {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
 
-        .redirect-note {
-            font-size: 0.78rem;
-            color: rgba(235, 235, 245, 0.6);
-            margin-bottom: 18px;
-        }
+    .status-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
 
-        /* iOS Glass Button */
-        .ios-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            padding: 14px 24px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, 0.92);
-            color: #000000;
-            font-weight: 600;
-            font-size: 0.98rem;
-            text-decoration: none;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-            transition: transform 0.2s ease, background 0.2s ease;
-        }
-
-        .ios-btn:hover {
-            background: #ffffff;
-            transform: scale(1.02);
-        }
-
-        /* Animations */
-        @keyframes springEntrance {
-            0% { opacity: 0; transform: scale(0.88) translateY(30px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-
-        @keyframes floatOrb {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(30px, 25px) scale(1.1); }
-        }
-
-        @keyframes iconFloat {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
-        }
-
-        @keyframes loadThreeSec {
-            0% { width: 0%; }
-            100% { width: 100%; }
-        }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.35; }
-        }
-
-        /* Exit Fade Class */
-        .page-exit {
-            opacity: 0;
-            transform: scale(1.04);
-        }
-    </style>
+    /* Smooth Fade Out before Redirect */
+    .fade-out {
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+  </style>
 </head>
 <body>
 
-    <!-- बैकग्राउंड लाइट इफेक्ट्स -->
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
+  <!-- Background Ambient Orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
 
-    <!-- मुख्य iOS 27 ग्लास कार्ड -->
-    <main class="ios-glass-card">
-        
-        <!-- Dynamic Island Pill -->
-        <div class="dynamic-pill">
-            <span class="live-dot"></span>
-            <span>100% पारदर्शी सेवा अभियान</span>
-        </div>
+  <!-- Main Logo & Name -->
+  <div class="splash-container" id="splashBox">
+    <div class="app-logo">
+      <!-- Dual-AI Interlocking Nodes SVG Icon -->
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="iosGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38BDF8" />
+            <stop offset="50%" stop-color="#818CF8" />
+            <stop offset="100%" stop-color="#E879F9" />
+          </linearGradient>
+        </defs>
+        <circle cx="24" cy="32" r="14" stroke="url(#iosGrad)" stroke-width="4.5" />
+        <circle cx="40" cy="32" r="14" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="4.5" />
+        <circle cx="32" cy="32" r="4" fill="#FFFFFF" />
+      </svg>
+    </div>
 
-        <!-- iOS Squircle Logo (दिल, इंसान और बेजुबान जानवरों की मदद का प्रतीक) -->
-        <div class="app-icon-logo">
-            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="heartGrad" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#FF5E3A"/>
-                        <stop offset="100%" stop-color="#FF2A68"/>
-                    </linearGradient>
-                </defs>
-                <!-- दिल -->
-                <path d="M50 86C50 86 14 62 14 35C14 23 23.5 14 35 14C42 14 47.5 18 50 23C52.5 18 58 14 65 14C76.5 14 86 23 86 35C86 62 50 86 50 86Z" fill="url(#heartGrad)"/>
-                <!-- जानवरों की सेवा का पंजा -->
-                <circle cx="50" cy="53" r="9.5" fill="#FFFFFF"/>
-                <circle cx="37.5" cy="40.5" r="4.5" fill="#FFFFFF"/>
-                <circle cx="45.5" cy="35" r="4.5" fill="#FFFFFF"/>
-                <circle cx="54.5" cy="35" r="4.5" fill="#FFFFFF"/>
-                <circle cx="62.5" cy="40.5" r="4.5" fill="#FFFFFF"/>
-            </svg>
-        </div>
+    <h1 class="app-name">NexusAI</h1>
+    <p class="app-tagline">Multi-AI Chat &amp; Debate Arena</p>
+  </div>
 
-        <!-- नई संस्था का नाम और उद्देश्य -->
-        <div class="org-subtitle">KARUNA SEVA FOUNDATION</div>
-        <h1 class="org-title">करुणा जीव एवं मानव सेवा</h1>
-        <p class="mission-text">
-            बेजुबान जानवरों के इलाज-भोजन और उन जरूरतमंद परिवारों की मदद के लिए जिन्हें सबसे ज्यादा सहयोग की आवश्यकता है।
-        </p>
+  <!-- 3-Second Loading Indicator -->
+  <div class="loader-wrapper">
+    <div class="progress-pill">
+      <div class="progress-fill"></div>
+    </div>
+    <span class="status-text" id="statusLabel">Initializing Neural Workspace...</span>
+  </div>
 
-        <!-- Started By आज की तारीख -->
-        <div class="started-chip">
-            Started on: <strong>06 December 2026</strong>
-        </div>
+  <script>
+    // 3 Second Auto-Redirect Logic
+    document.addEventListener("DOMContentLoaded", () => {
+      const statusLabel = document.getElementById("statusLabel");
+      const isLoggedIn = localStorage.getItem("nexus_isLoggedIn");
 
-        <!-- 3 सेकंड लोडिंग बार -->
-        <div class="progress-track">
-            <div class="progress-bar"></div>
-        </div>
-        <div class="redirect-note">3 सेकंड में मुख्य पेज खुल रहा है...</div>
+      // 2.2 second par status update hoga
+      setTimeout(() => {
+        statusLabel.textContent = isLoggedIn === "true" 
+          ? "Welcome back! Opening Arena..." 
+          : "Redirecting to Sign In...";
+        document.body.classList.add("fade-out");
+      }, 2500);
 
-        <!-- तुरंत जाने के लिए iOS बटन -->
-        <a href="home.html" class="ios-btn">
-            <span>आगे बढ़ें (Donors List देखें)</span>
-            <span>→</span>
-        </a>
-
-    </main>
-
-    <script>
-        // ठीक 3 सेकंड (3000ms) में स्मूथ एनिमेशन के साथ home.html पर भेजेगा
-        setTimeout(() => {
-            document.body.classList.add('page-exit');
-            setTimeout(() => {
-                window.location.href = "home.html";
-            }, 400);
-        }, 2600);
-    </script>
-
+      // Theek 3.0 second par redirect karega
+      setTimeout(() => {
+        if (isLoggedIn === "true") {
+          window.location.href = "home.html";
+        } else {
+          window.location.href = "login.html";
+        }
+      }, 3000);
+    });
+  </script>
 </body>
 </html>
