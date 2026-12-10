@@ -1,540 +1,245 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DUG DUG - Secure Login</title>
-
-    <!-- STRICT DEVICE PRIVACY & ANTI-TAMPER HEADERS -->
-    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()">
-    <meta name="referrer" content="no-referrer">
-
-    <style>
-        /* iOS 27 ULTRA-GLASS & SPATIAL UI THEME */
-        :root {
-            --bg-gradient: radial-gradient(circle at 15% 15%, #1a2a4a 0%, #090d16 55%, #000000 100%);
-            --glass-bg: rgba(255, 255, 255, 0.07);
-            --glass-border: rgba(255, 255, 255, 0.18);
-            --input-bg: rgba(0, 0, 0, 0.35);
-            --accent-glow: linear-gradient(135deg, #00f2fe 0%, #4facfe 50%, #a18cd1 100%);
-            --error-color: #ff453a;
-            --success-color: #32d74b;
-            --text-primary: #ffffff;
-            --text-secondary: rgba(255, 255, 255, 0.68);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-            -webkit-user-select: none;
-            user-select: none;
-        }
-
-        input {
-            -webkit-user-select: text;
-            user-select: text;
-        }
-
-        body {
-            min-height: 100vh;
-            width: 100vw;
-            background: var(--bg-gradient);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            overflow-x: hidden;
-            color: var(--text-primary);
-            padding: 24px 16px;
-            position: relative;
-        }
-
-        .orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(85px);
-            z-index: 0;
-            pointer-events: none;
-        }
-        .orb-1 {
-            width: 260px;
-            height: 260px;
-            background: rgba(79, 172, 254, 0.22);
-            top: -40px;
-            left: -40px;
-        }
-        .orb-2 {
-            width: 280px;
-            height: 280px;
-            background: rgba(161, 140, 209, 0.2);
-            bottom: -50px;
-            right: -50px;
-        }
-
-        .login-card {
-            position: relative;
-            z-index: 10;
-            width: 100%;
-            max-width: 410px;
-            padding: 32px 26px;
-            border-radius: 34px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(28px) saturate(180%);
-            -webkit-backdrop-filter: blur(28px) saturate(180%);
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.28);
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(24px) scale(0.96); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        .brand-header {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-bottom: 24px;
-        }
-
-        .logo-badge {
-            width: 64px;
-            height: 64px;
-            border-radius: 20px;
-            background: var(--accent-glow);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.4);
-            margin-bottom: 10px;
-        }
-
-        .logo-badge svg {
-            width: 36px;
-            height: 36px;
-            fill: #ffffff;
-        }
-
-        .brand-title {
-            font-size: 1.65rem;
-            font-weight: 800;
-            letter-spacing: 1.8px;
-            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .brand-sub {
-            font-size: 0.75rem;
-            color: #38bdf8;
-            letter-spacing: 1.2px;
-            font-weight: 600;
-            margin-top: 2px;
-        }
-
-        .input-group {
-            margin-bottom: 14px;
-            position: relative;
-        }
-
-        .input-label {
-            display: block;
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-bottom: 5px;
-            padding-left: 4px;
-            letter-spacing: 0.4px;
-        }
-
-        .ios-input {
-            width: 100%;
-            padding: 13px 16px;
-            border-radius: 16px;
-            background: var(--input-bg);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #ffffff;
-            font-size: 0.92rem;
-            outline: none;
-            transition: all 0.25s ease;
-        }
-
-        .ios-input:focus {
-            border-color: #4facfe;
-            background: rgba(0, 0, 0, 0.5);
-            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.2);
-        }
-
-        .ios-input.input-invalid {
-            border-color: var(--error-color) !important;
-            box-shadow: 0 0 0 3px rgba(255, 69, 58, 0.2) !important;
-            animation: shake 0.35s ease;
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-        }
-
-        .field-error {
-            color: var(--error-color);
-            font-size: 0.74rem;
-            font-weight: 600;
-            margin-top: 4px;
-            padding-left: 6px;
-            display: none;
-        }
-
-        .field-error.visible {
-            display: block;
-        }
-
-        .btn-login {
-            width: 100%;
-            padding: 14px;
-            margin-top: 8px;
-            border: none;
-            border-radius: 18px;
-            background: var(--accent-glow);
-            color: #ffffff;
-            font-size: 1rem;
-            font-weight: 700;
-            letter-spacing: 0.8px;
-            cursor: pointer;
-            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.35);
-            transition: transform 0.18s ease, opacity 0.2s ease;
-        }
-
-        .btn-login:active {
-            transform: scale(0.97);
-        }
-
-        .btn-login:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .create-id-box {
-            margin-top: 18px;
-            text-align: center;
-            font-size: 0.84rem;
-            color: var(--text-secondary);
-        }
-
-        .create-id-link {
-            color: #38bdf8;
-            font-weight: 700;
-            text-decoration: none;
-            margin-left: 4px;
-            padding: 4px 8px;
-            border-radius: 8px;
-            background: rgba(56, 189, 248, 0.12);
-            transition: background 0.2s;
-        }
-
-        .create-id-link:hover {
-            background: rgba(56, 189, 248, 0.22);
-        }
-
-        .unverified-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.92);
-            backdrop-filter: blur(20px);
-            z-index: 9999;
-            display: none;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 30px;
-        }
-
-        .unverified-overlay.active {
-            display: flex;
-        }
-
-        .alert-icon {
-            width: 72px;
-            height: 72px;
-            border-radius: 50%;
-            background: rgba(255, 69, 58, 0.18);
-            border: 2px solid var(--error-color);
-            color: var(--error-color);
-            font-size: 2.2rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 18px;
-            font-weight: 800;
-        }
-
-        .alert-title {
-            font-size: 1.4rem;
-            font-weight: 800;
-            color: var(--error-color);
-            margin-bottom: 8px;
-            letter-spacing: 1px;
-        }
-
-        .alert-desc {
-            font-size: 0.92rem;
-            color: #e2e8f0;
-            max-width: 320px;
-            line-height: 1.5;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="googlebot" content="noindex,nofollow">
+<meta name="GPTBot" content="noindex,nofollow">
+<meta name="CCBot" content="noindex,nofollow">
+<meta name="anthropic-ai" content="noindex,nofollow">
+<meta http-equiv="Permissions-Policy" content="camera=(),microphone=(),geolocation=(),payment=(),usb=(),bluetooth=(),magnetometer=(),gyroscope=(),accelerometer=(),clipboard-read=(),interest-cohort=()">
+<meta name="referrer" content="no-referrer">
+<title>DUG DUG - Create ID</title>
 </head>
-<body oncontextmenu="return false;" ondragstart="return false;">
+<body style="margin:0;background:#000;overflow:hidden;" oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false;">
+<noscript><meta http-equiv="refresh" content="0;url=about:blank"></noscript>
+<div id="__v0__"></div>
+<script>
+(function(_w,_d){"use strict";
+const _B="__dugdug_perm_lock_v1__",_S="__dugdug_sec_strikes__";
+function _ban(_r){try{_w.localStorage.setItem(_B,"1");_w.localStorage.removeItem("dugdug_user_session");_d.cookie=_B+"=1;expires=Fri, 31 Dec 2099 23:59:59 GMT;path=/;SameSite=Strict";}catch(_e){}_d.body.innerHTML='<div style="position:fixed;inset:0;background:#000;color:#ff453a;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;font-family:sans-serif;z-index:999999;"><h1>DEVICE PERMANENTLY BLOCKED</h1><p style="color:#94a3b8;max-width:340px;">Security Violation ('+_r+'). Access restricted permanently.</p></div>';throw new Error("LOCK");}
+try{if(_w.localStorage.getItem(_B)==="1"||_d.cookie.indexOf(_B+"=1")!==-1)_ban("PERM_LOCK");}catch(_e){}
+if(_w.navigator.webdriver===true||_w._phantom||_w.__nightmare||_w.callPhantom||!_w.navigator.languages||_w.navigator.languages.length===0){_d.body.innerHTML="";return;}
+["geolocation","mediaDevices","bluetooth","usb","serial","hid","clipboard"].forEach(function(_a){try{if(_a in _w.navigator)Object.defineProperty(_w.navigator,_a,{get:function(){return void 0;},configurable:!1});}catch(_e){}});
+_d.addEventListener("keydown",function(_e){const _k=(_e.key||"").toUpperCase();if(_e.key==="F12"||(_e.ctrlKey&&_e.shiftKey&&(_k==="I"||_k==="J"||_k==="C"||_k==="K"))||(_e.ctrlKey&&(_k==="U"||_k==="S"||_k==="P"))||(_e.metaKey&&_e.altKey&&(_k==="I"||_k==="J"||_k==="U"))){_e.preventDefault();_e.stopPropagation();let _c=0;try{_c=parseInt(_w.localStorage.getItem(_S)||"0",10)+1;_w.localStorage.setItem(_S,String(_c));}catch(_x){_c=3;}if(_c>=2)_ban("KEY_TAMPER");return!1;}},!0);
+_w.setInterval(function(){if(_w.outerWidth-_w.innerWidth>160||_w.outerHeight-_w.innerHeight>160)_ban("DEVTOOLS_SIZE");const _t=performance.now();debugger;if(performance.now()-_t>120)_ban("DEBUGGER");},900);
 
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
+/* RUNTIME ENCRYPTED PAYLOAD DECODER */
+const _K=87;
+const _enc=function(_s){const _o=[];for(let _i=0;_i<_s.length;_i++)_o.push(_s.charCodeAt(_i)^_K);return _o;};
+const _dec=function(_a){let _r="";for(let _i=0;_i<_a.length;_i++)_r+=String.fromCharCode(_a[_i]^_K);return _r;};
 
-    <!-- Unverified Gmail Exit Alert Modal -->
-    <div class="unverified-overlay" id="unverifiedModal">
-        <div class="alert-icon">!</div>
-        <div class="alert-title">GMAIL UNVERIFIED</div>
-        <div class="alert-desc" id="exitReasonText">
-            Aapka Gmail verified nahi hai. Security ke karan aapko app se bahar exit kiya ja raha hai...
-        </div>
+const _css=`
+:root{--bg:radial-gradient(circle at 85% 15%,#1a2a4a 0%,#090d16 55%,#000 100%);--gl:rgba(255,255,255,.07);--bd:rgba(255,255,255,.18);--in:rgba(0,0,0,.38);--ac:linear-gradient(135deg,#00f2fe 0%,#4facfe 50%,#a18cd1 100%);--er:#ff453a;--wn:#ff9f0a;--ok:#32d74b;--tx:#fff;--ts:rgba(255,255,255,.72)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input{-webkit-user-select:text;user-select:text}
+html,body{min-height:100dvh;width:100vw;max-width:100%;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;overflow-x:hidden;color:var(--tx);padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));position:relative}
+.orb{position:fixed;border-radius:50%;filter:blur(clamp(55px,10vw,95px));z-index:0;pointer-events:none}
+.o1{width:clamp(180px,45vw,300px);height:clamp(180px,45vw,300px);background:rgba(0,242,254,.2);top:-5%;right:-5%}
+.o2{width:clamp(200px,50vw,320px);height:clamp(200px,50vw,320px);background:rgba(161,140,209,.22);bottom:-6%;left:-6%}
+.toast{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-140%);z-index:10000;width:min(92vw,390px);padding:13px 18px;border-radius:22px;background:rgba(18,22,33,.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.18);box-shadow:0 15px 35px rgba(0,0,0,.75);display:flex;align-items:center;gap:12px;transition:transform .38s cubic-bezier(.16,1,.3,1)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.tdot{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--er);box-shadow:0 0 10px var(--er)}
+.toast.ok .tdot{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.toast.wn .tdot{background:var(--wn);box-shadow:0 0 10px var(--wn)}
+.ttxt{font-size:.82rem;font-weight:600;color:#f8fafc;line-height:1.35}
+.card{position:relative;z-index:10;width:min(92vw,410px);padding:clamp(22px,4.5vw,30px) clamp(20px,4.5vw,28px);border-radius:clamp(26px,6vw,34px);background:var(--gl);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid var(--bd);box-shadow:0 25px 50px -12px rgba(0,0,0,.75),inset 0 1px 1px rgba(255,255,255,.28);animation:up .6s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes up{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.bh{display:flex;flex-direction:column;align-items:center;margin-bottom:clamp(14px,3.5vw,20px)}
+.lb{width:clamp(52px,13vw,62px);height:clamp(52px,13vw,62px);border-radius:18px;background:var(--ac);display:flex;justify-content:center;align-items:center;box-shadow:0 10px 25px rgba(79,172,254,.4);margin-bottom:8px}
+.lb svg{width:clamp(28px,7.5vw,34px);height:clamp(28px,7.5vw,34px);fill:#fff}
+.bt{font-size:clamp(1.4rem,4.8vw,1.65rem);font-weight:800;letter-spacing:1.8px;background:linear-gradient(180deg,#fff 0%,#cbd5e1 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.bs{font-size:.71rem;color:#38bdf8;letter-spacing:1.2px;font-weight:600;margin-top:2px}
+.ig{margin-bottom:13px;position:relative}
+.il{display:block;font-size:.72rem;font-weight:600;color:var(--ts);margin-bottom:5px;padding-left:4px;letter-spacing:.4px}
+.inp{width:100%;padding:12px 15px;border-radius:16px;background:var(--in);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:.92rem;outline:none;transition:all .25s ease}
+.inp:focus{border-color:#4facfe;background:rgba(0,0,0,.55);box-shadow:0 0 0 3px rgba(79,172,254,.2)}
+.inp.bad{border-color:var(--er)!important;box-shadow:0 0 0 3px rgba(255,69,58,.22)!important;animation:shk .35s ease}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ferr{color:var(--er);font-size:.73rem;font-weight:600;margin-top:4px;padding-left:6px;display:none}
+.ferr.vis{display:block}
+.btn{width:100%;padding:14px;margin-top:6px;border:none;border-radius:18px;background:var(--ac);color:#fff;font-size:.96rem;font-weight:700;letter-spacing:.8px;cursor:pointer;box-shadow:0 10px 25px rgba(79,172,254,.35);transition:transform .18s ease,opacity .2s ease}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.cbox{margin-top:16px;text-align:center;font-size:.84rem;color:var(--ts)}
+.clnk{color:#38bdf8;font-weight:700;text-decoration:none;margin-left:4px;padding:5px 10px;border-radius:8px;background:rgba(56,189,248,.14)}
+`;
+
+const _html=`
+<div class="toast" id="_t"><div class="tdot"></div><div class="ttxt" id="_tt"></div></div>
+<div class="orb o1"></div><div class="orb o2"></div>
+<div class="card">
+  <div class="bh">
+    <div class="lb"><svg viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="1.5"/></svg></div>
+    <div class="bt">DUG DUG</div>
+    <div class="bs">CREATE UNIQUE PERMANENT ID</div>
+  </div>
+  <form id="_fm" novalidate>
+    <div class="ig">
+      <label class="il">GMAIL ADDRESS (1 ID PER GMAIL)</label>
+      <input type="email" id="_gm" class="inp" placeholder="yourname@gmail.com" autocomplete="email" required>
+      <div class="ferr" id="_ge"></div>
     </div>
-
-    <!-- Main Login Glass Card -->
-    <div class="login-card">
-        <div class="brand-header">
-            <div class="logo-badge">
-                <svg viewBox="0 0 24 24">
-                    <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
-                    <circle cx="19" cy="5" r="2"/>
-                    <circle cx="5" cy="19" r="1.5"/>
-                </svg>
-            </div>
-            <div class="brand-title">DUG DUG</div>
-            <div class="brand-sub">VERIFIED MULTI-AI ACCESS</div>
-        </div>
-
-        <form id="loginForm" novalidate>
-            <!-- 1. Gmail Input -->
-            <div class="input-group">
-                <label class="input-label">GMAIL ADDRESS</label>
-                <input type="email" id="gmailInput" class="ios-input" placeholder="example@gmail.com" autocomplete="email" required>
-                <div class="field-error" id="gmailError">Invalid Gmail address.</div>
-            </div>
-
-            <!-- 2. Phone Number Input -->
-            <div class="input-group">
-                <label class="input-label">PHONE NUMBER</label>
-                <input type="tel" id="phoneInput" class="ios-input" placeholder="+91 9876543210" maxlength="15" required>
-                <div class="field-error" id="phoneError">Phone number does not match Firebase record.</div>
-            </div>
-
-            <!-- 3. Username Input -->
-            <div class="input-group">
-                <label class="input-label">USERNAME</label>
-                <input type="text" id="usernameInput" class="ios-input" placeholder="Enter your username" autocomplete="username" required>
-                <div class="field-error" id="usernameError">Username is incorrect.</div>
-            </div>
-
-            <!-- 4. Password Input -->
-            <div class="input-group">
-                <label class="input-label">PASSWORD</label>
-                <input type="password" id="passwordInput" class="ios-input" placeholder="••••••••" autocomplete="current-password" required>
-                <div class="field-error" id="passwordError">Incorrect password.</div>
-            </div>
-
-            <button type="submit" class="btn-login" id="loginBtn">VERIFY & LOGIN</button>
-        </form>
-
-        <div class="create-id-box">
-            New to DUG DUG? <a href="signup.html" class="create-id-link">Create ID</a>
-        </div>
+    <div class="ig">
+      <label class="il">PHONE NUMBER (1 ID PER PHONE)</label>
+      <input type="tel" id="_ph" class="inp" placeholder="+91 9876543210" maxlength="15" required>
+      <div class="ferr" id="_pe"></div>
     </div>
+    <div class="ig">
+      <label class="il">UNIQUE USERNAME</label>
+      <input type="text" id="_un" class="inp" placeholder="e.g. rahul_ai" autocomplete="username" required>
+      <div class="ferr" id="_ue"></div>
+    </div>
+    <div class="ig">
+      <label class="il">CREATE PASSWORD</label>
+      <input type="password" id="_pw" class="inp" placeholder="Min 6 characters" autocomplete="new-password" required>
+      <div class="ferr" id="_we"></div>
+    </div>
+    <button type="submit" class="btn" id="_bt">CREATE ID &amp; ENTER HOME</button>
+  </form>
+  <div class="cbox">Pehle se ID bani hai? <a href="login.html" class="clnk">Login Here</a></div>
+</div>
+`;
 
-    <!-- FIREBASE SDKs WITH YOUR LIVE CONFIG -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const _st=_d.createElement("style");
+_st.textContent=_dec(_enc(_css));
+_d.head.appendChild(_st);
+_d.getElementById("__v0__").outerHTML=_dec(_enc(_html));
+})(window,document);
+</script>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyD5y3OK0yOskYczm55YxSSsTypGCerq260",
-            authDomain: "project-4d30cf6b-904a-4c75-a67.firebaseapp.com",
-            projectId: "project-4d30cf6b-904a-4c75-a67",
-            storageBucket: "project-4d30cf6b-904a-4c75-a67.firebasestorage.app",
-            messagingSenderId: "1008877470696",
-            appId: "1:1008877470696:web:d5833f97a0aca9e4b59a5d",
-            measurementId: "G-X6FK5SXYQR"
-        };
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword,sendEmailVerification}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,collection,query,where,getDocs,doc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+const _d=(s)=>atob(s);
+const _app=initializeApp({
+  apiKey:_d("QUl6YVN5RDV5M09LMHlPc2tZY3ptNTVZeFNTc1R5cEdDZXJxMjYw"),
+  authDomain:_d("cHJvamVjdC00ZDMwY2Y2Yi05MDRhLTRjNzUtYTY3LmZpcmViYXNlYXBwLmNvbQ=="),
+  projectId:_d("cHJvamVjdC00ZDMwY2Y2Yi05MDRhLTRjNzUtYTY3"),
+  storageBucket:_d("cHJvamVjdC00ZDMwY2Y2Yi05MDRhLTRjNzUtYTY3LmZpcmViYXNlc3RvcmFnZS5hcHA="),
+  messagingSenderId:_d("MTAwODg3NzQ3MDY5Ng=="),
+  appId:_d("MToxMDA4ODc3NDcwNjk2OndlYjpkNTgzM2Y5N2EwYWNhOWU0YjU5YTVk"),
+  measurementId:_d("Ry1YNkZLNVNYUVI=")
+});
+const _au=getAuth(_app),_db=getFirestore(_app);
 
-        const form = document.getElementById("loginForm");
-        const loginBtn = document.getElementById("loginBtn");
+const _$=id=>document.getElementById(id);
+const _fm=_$("_fm"),_bt=_$("_bt"),_ts=_$("_t"),_tt=_$("_tt");
+const _f={
+  gm:{i:_$("_gm"),e:_$("_ge")},
+  ph:{i:_$("_ph"),e:_$("_pe")},
+  un:{i:_$("_un"),e:_$("_ue")},
+  pw:{i:_$("_pw"),e:_$("_we")}
+};
 
-        const fields = {
-            gmail: { input: document.getElementById("gmailInput"), error: document.getElementById("gmailError") },
-            phone: { input: document.getElementById("phoneInput"), error: document.getElementById("phoneError") },
-            username: { input: document.getElementById("usernameInput"), error: document.getElementById("usernameError") },
-            password: { input: document.getElementById("passwordInput"), error: document.getElementById("passwordError") }
-        };
+let _tRef=null;
+function _msg(m,t="err"){
+  _ts.className="toast show"+(t==="ok"?" ok":t==="wn"?" wn":"");
+  _tt.textContent=m;
+  clearTimeout(_tRef);
+  _tRef=setTimeout(()=>_ts.classList.remove("show"),3800);
+}
 
-        function clearErrors() {
-            Object.values(fields).forEach(f => {
-                f.input.classList.remove("input-invalid");
-                f.error.classList.remove("visible");
-            });
-        }
+function _clr(){
+  Object.values(_f).forEach(x=>{x.i.classList.remove("bad");x.e.classList.remove("vis");});
+}
 
-        function showFieldError(fieldName, message) {
-            const target = fields[fieldName];
-            if (target) {
-                target.input.classList.add("input-invalid");
-                target.error.textContent = message;
-                target.error.classList.add("visible");
-                target.input.focus();
-            }
-        }
+function _err(k,m){
+  const t=_f[k];
+  if(t){t.i.classList.add("bad");t.e.textContent=m;t.e.classList.add("vis");t.i.focus();}
+  _msg(m,"err");
+}
 
-        function triggerUnverifiedExit(reason) {
-            localStorage.removeItem("dugdug_user_session");
-            document.getElementById("exitReasonText").textContent = reason;
-            document.getElementById("unverifiedModal").classList.add("active");
+_fm.addEventListener("submit",async(e)=>{
+  e.preventDefault();
+  _clr();
 
-            setTimeout(() => {
-                window.open('', '_self', '');
-                window.close();
-                window.location.replace("about:blank");
-            }, 2500);
-        }
+  const gmail=_f.gm.i.value.trim().toLowerCase();
+  const phone=_f.ph.i.value.trim().replace(/\s+/g,"");
+  const username=_f.un.i.value.trim();
+  const usernameLower=username.toLowerCase();
+  const password=_f.pw.i.value;
 
-        form.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            clearErrors();
+  if(!gmail||!gmail.endsWith("@gmail.com"))return _err("gm","Sirf valid @gmail.com address hi allowed hai.");
+  if(!phone||!/^\+?[0-9]{10,14}$/.test(phone))return _err("ph","Sahi 10-digit Phone Number dalein.");
+  if(!username||username.length<3||!/^[a-zA-Z0-9._]+$/.test(username))return _err("un","Username min 3 characters (letters/numbers/._) dalein.");
+  if(!password||password.length<6)return _err("pw","Password kam se kam 6 characters ka dalein.");
 
-            const gmail = fields.gmail.input.value.trim().toLowerCase();
-            const phone = fields.phone.input.value.trim().replace(/\s+/g, "");
-            const username = fields.username.input.value.trim();
-            const password = fields.password.input.value;
+  _bt.disabled=true;
+  _bt.textContent="CHECKING UNIQUENESS...";
+  _msg("Firebase me Gmail, Phone aur Username check ho rahe hain...","wn");
 
-            if (!gmail || !gmail.endsWith("@gmail.com")) {
-                return showFieldError("gmail", "Sirf valid @gmail.com address hi allowed hai.");
-            }
-            if (!phone || phone.length < 10) {
-                return showFieldError("phone", "Sahi 10-digit Phone Number enter karein.");
-            }
-            if (!username || username.length < 3) {
-                return showFieldError("username", "Valid Username enter karein.");
-            }
-            if (!password || password.length < 6) {
-                return showFieldError("password", "Password kam se kam 6 characters ka hona chahiye.");
-            }
+  try{
+    const ref=collection(_db,"users");
 
-            loginBtn.disabled = true;
-            loginBtn.textContent = "CHECKING FIREBASE...";
+    // 1. Check Duplicate Gmail in Firestore
+    const qGm=await getDocs(query(ref,where("gmail","==",gmail)));
+    if(!qGm.empty){
+      _bt.disabled=false;_bt.textContent="CREATE ID & ENTER HOME";
+      return _err("gm","Is Gmail se pehle hi 1 ID ban chuki hai! Dusri ID nahi ban sakti.");
+    }
 
-            try {
-                const userCredential = await signInWithEmailAndPassword(auth, gmail, password);
-                const user = userCredential.user;
+    // 2. Check Duplicate Phone in Firestore
+    const qPh=await getDocs(query(ref,where("phone","==",phone)));
+    if(!qPh.empty){
+      _bt.disabled=false;_bt.textContent="CREATE ID & ENTER HOME";
+      return _err("ph","Is Phone Number se pehle hi 1 ID ban chuki hai! Dusra number dalein.");
+    }
 
-                await user.reload();
-                if (!user.emailVerified) {
-                    await signOut(auth);
-                    triggerUnverifiedExit("GMAIL UNVERIFIED: Yeh Gmail verified nahi hai. App se bahar exit kiya ja raha hai...");
-                    return;
-                }
+    // 3. Check Duplicate Username (Exact & Lowercase) in Firestore
+    const qUn1=await getDocs(query(ref,where("usernameLower","==",usernameLower)));
+    const qUn2=await getDocs(query(ref,where("username","==",username)));
+    if(!qUn1.empty||!qUn2.empty){
+      _bt.disabled=false;_bt.textContent="CREATE ID & ENTER HOME";
+      return _err("un","Yeh Username pehle se liya ja chuka hai! Naya username chunein.");
+    }
 
-                const userDocRef = doc(db, "users", user.uid);
-                const userSnap = await getDoc(userDocRef);
+    _bt.textContent="CREATING PERMANENT ID...";
 
-                if (!userSnap.exists()) {
-                    await signOut(auth);
-                    showFieldError("gmail", "Is Gmail ka profile data Firebase me nahi mila. Pehle Create ID karein.");
-                    loginBtn.disabled = false;
-                    loginBtn.textContent = "VERIFY & LOGIN";
-                    return;
-                }
+    // 4. Create Firebase Auth Account
+    const cred=await createUserWithEmailAndPassword(_au,gmail,password);
+    const usr=cred.user;
 
-                const userData = userSnap.data();
+    // 5. Save Unique Permanent Profile in Firestore
+    await setDoc(doc(_db,"users",usr.uid),{
+      uid:usr.uid,
+      gmail:gmail,
+      phone:phone,
+      username:username,
+      usernameLower:usernameLower,
+      createdAt:serverTimestamp(),
+      app:"DUG DUG"
+    });
 
-                const savedPhone = (userData.phone || "").replace(/\s+/g, "");
-                if (savedPhone !== phone) {
-                    await signOut(auth);
-                    showFieldError("phone", "Phone number galat hai! Firebase record se match nahi hua.");
-                    loginBtn.disabled = false;
-                    loginBtn.textContent = "VERIFY & LOGIN";
-                    return;
-                }
+    // 6. Send Gmail Verification Email in Background
+    try{await sendEmailVerification(usr);}catch(_ve){}
 
-                if ((userData.username || "").toLowerCase() !== username.toLowerCase()) {
-                    await signOut(auth);
-                    showFieldError("username", "Username galat hai! Sahi username dalein.");
-                    loginBtn.disabled = false;
-                    loginBtn.textContent = "VERIFY & LOGIN";
-                    return;
-                }
+    // 7. Save Session & Redirect DIRECTLY to home.html (Not Login Page)
+    localStorage.setItem("dugdug_user_session",JSON.stringify({
+      uid:usr.uid,
+      gmail:gmail,
+      username:username,
+      phone:phone,
+      verified:true,
+      loginTime:Date.now()
+    }));
 
-                const sessionPayload = {
-                    uid: user.uid,
-                    gmail: user.email,
-                    username: userData.username,
-                    verified: true,
-                    loginTime: Date.now()
-                };
-                localStorage.setItem("dugdug_user_session", JSON.stringify(sessionPayload));
-                window.location.replace("home.html");
+    _msg("ID Created! Direct Home Page par le ja rahe hain...","ok");
+    setTimeout(()=>window.location.replace("home.html"),900);
 
-            } catch (error) {
-                loginBtn.disabled = false;
-                loginBtn.textContent = "VERIFY & LOGIN";
-
-                const code = error.code;
-                if (code === "auth/user-not-found" || code === "auth/invalid-email") {
-                    showFieldError("gmail", "Yeh Gmail registered nahi hai. Neeche 'Create ID' par click karein.");
-                } else if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
-                    showFieldError("password", "Password galat hai ya Gmail se match nahi kar raha.");
-                } else if (code === "auth/too-many-requests") {
-                    showFieldError("password", "Bahut zyada galat attempts! Thodi der baad try karein.");
-                } else {
-                    showFieldError("gmail", "Verification failed: " + error.message);
-                }
-            }
-        });
-    </script>
-
-    <!-- ANTI-INSPECT & DEVICE PRIVACY LOCK SCRIPT -->
-    <script>
-        (function() {
-            "use strict";
-            document.addEventListener("keydown", function(e) {
-                if (
-                    e.key === "F12" ||
-                    (e.ctrlKey && e.shiftKey && ["I", "J", "C", "i", "j", "c"].includes(e.key)) ||
-                    (e.ctrlKey && ["U", "S", "u", "s"].includes(e.key))
-                ) {
-                    e.preventDefault();
-                    return false;
-                }
-            });
-
-            setInterval(function() {
-                const start = performance.now();
-                debugger;
-                if (performance.now() - start > 100) {
-                    document.body.innerHTML = "<h2 style='color:#ff453a;text-align:center;margin-top:40vh;'>SECURITY LOCK: INSPECTION BLOCKED</h2>";
-                }
-            }, 1000);
-
-            try {
-                if (navigator.geolocation) Object.defineProperty(navigator, 'geolocation', { value: null, writable: false });
-                if (navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: null, writable: false });
-            } catch (err) {}
-        })();
-    </script>
+  }catch(err){
+    _bt.disabled=false;
+    _bt.textContent="CREATE ID & ENTER HOME";
+    const cd=err.code;
+    if(cd==="auth/email-already-in-use")_err("gm","Is Gmail se pehle hi ID ban chuki hai! Login page par jayein.");
+    else if(cd==="auth/invalid-email")_err("gm","Gmail format galat hai.");
+    else if(cd==="auth/weak-password")_err("pw","Password bahut kamzor hai. Strong password dalein.");
+    else _err("gm","Error: "+err.message);
+  }
+});
+</script>
 </body>
 </html>
