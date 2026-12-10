@@ -2,25 +2,30 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DUG DUG - Flexible Secure Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <meta name="googlebot" content="noindex, nofollow">
+    <meta name="GPTBot" content="noindex, nofollow">
+    <meta name="CCBot" content="noindex, nofollow">
+    <title>DUG DUG - Secure Login</title>
 
-    <!-- STRICT DEVICE PRIVACY & ANTI-TAMPER HEADERS -->
-    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()">
+    <!-- STRICT DEVICE PRIVACY & HARDWARE LOCK HEADERS -->
+    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), magnetometer=(), gyroscope=(), accelerometer=(), clipboard-read=(), interest-cohort=()">
     <meta name="referrer" content="no-referrer">
 
     <style>
-        /* iOS 27 ULTRA-GLASS & SPATIAL UI THEME */
+        /* UNIVERSAL 100% RESPONSIVE & iOS 27 SPATIAL GLASS THEME */
         :root {
             --bg-gradient: radial-gradient(circle at 15% 15%, #1a2a4a 0%, #090d16 55%, #000000 100%);
             --glass-bg: rgba(255, 255, 255, 0.07);
             --glass-border: rgba(255, 255, 255, 0.18);
-            --input-bg: rgba(0, 0, 0, 0.35);
+            --input-bg: rgba(0, 0, 0, 0.38);
             --accent-glow: linear-gradient(135deg, #00f2fe 0%, #4facfe 50%, #a18cd1 100%);
             --error-color: #ff453a;
+            --warning-color: #ff9f0a;
             --success-color: #32d74b;
             --text-primary: #ffffff;
-            --text-secondary: rgba(255, 255, 255, 0.68);
+            --text-secondary: rgba(255, 255, 255, 0.72);
         }
 
         * {
@@ -29,17 +34,23 @@
             box-sizing: border-box;
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
             -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
             user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
         input {
             -webkit-user-select: text;
+            -moz-user-select: text;
             user-select: text;
         }
 
-        body {
-            min-height: 100vh;
+        html, body {
+            min-height: 100dvh;
             width: 100vw;
+            max-width: 100%;
             background: var(--bg-gradient);
             display: flex;
             flex-direction: column;
@@ -47,39 +58,90 @@
             align-items: center;
             overflow-x: hidden;
             color: var(--text-primary);
-            padding: 24px 16px;
+            padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
             position: relative;
         }
 
         .orb {
             position: fixed;
             border-radius: 50%;
-            filter: blur(85px);
+            filter: blur(clamp(55px, 10vw, 95px));
             z-index: 0;
             pointer-events: none;
         }
         .orb-1 {
-            width: 260px;
-            height: 260px;
+            width: clamp(180px, 45vw, 300px);
+            height: clamp(180px, 45vw, 300px);
             background: rgba(79, 172, 254, 0.22);
-            top: -40px;
-            left: -40px;
+            top: -5%;
+            left: -5%;
         }
         .orb-2 {
-            width: 280px;
-            height: 280px;
+            width: clamp(200px, 50vw, 320px);
+            height: clamp(200px, 50vw, 320px);
             background: rgba(161, 140, 209, 0.2);
-            bottom: -50px;
-            right: -50px;
+            bottom: -6%;
+            right: -6%;
         }
 
+        /* LIVE TOP iOS DYNAMIC ISLAND NOTIFICATION TOAST */
+        .live-toast {
+            position: fixed;
+            top: max(16px, env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%) translateY(-130%);
+            z-index: 10000;
+            width: min(92vw, 390px);
+            padding: 13px 18px;
+            border-radius: 22px;
+            background: rgba(18, 22, 33, 0.92);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.75);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .live-toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: var(--error-color);
+            box-shadow: 0 0 10px var(--error-color);
+        }
+
+        .live-toast.toast-success .toast-dot {
+            background: var(--success-color);
+            box-shadow: 0 0 10px var(--success-color);
+        }
+
+        .live-toast.toast-warn .toast-dot {
+            background: var(--warning-color);
+            box-shadow: 0 0 10px var(--warning-color);
+        }
+
+        .toast-text {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #f8fafc;
+            line-height: 1.35;
+        }
+
+        /* Main Glass Card */
         .login-card {
             position: relative;
             z-index: 10;
-            width: 100%;
-            max-width: 410px;
-            padding: 34px 26px;
-            border-radius: 34px;
+            width: min(92vw, 410px);
+            padding: clamp(24px, 5vw, 34px) clamp(20px, 4.5vw, 28px);
+            border-radius: clamp(26px, 6vw, 34px);
             background: var(--glass-bg);
             backdrop-filter: blur(28px) saturate(180%);
             -webkit-backdrop-filter: blur(28px) saturate(180%);
@@ -89,7 +151,7 @@
         }
 
         @keyframes slideUp {
-            from { opacity: 0; transform: translateY(24px) scale(0.96); }
+            from { opacity: 0; transform: translateY(22px) scale(0.96); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
@@ -97,12 +159,12 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            margin-bottom: 24px;
+            margin-bottom: clamp(18px, 4vw, 24px);
         }
 
         .logo-badge {
-            width: 64px;
-            height: 64px;
+            width: clamp(56px, 14vw, 66px);
+            height: clamp(56px, 14vw, 66px);
             border-radius: 20px;
             background: var(--accent-glow);
             display: flex;
@@ -113,13 +175,13 @@
         }
 
         .logo-badge svg {
-            width: 36px;
-            height: 36px;
+            width: clamp(30px, 8vw, 36px);
+            height: clamp(30px, 8vw, 36px);
             fill: #ffffff;
         }
 
         .brand-title {
-            font-size: 1.65rem;
+            font-size: clamp(1.45rem, 5vw, 1.7rem);
             font-weight: 800;
             letter-spacing: 1.8px;
             background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
@@ -128,25 +190,24 @@
         }
 
         .brand-sub {
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             color: #38bdf8;
             letter-spacing: 1.2px;
             font-weight: 600;
             margin-top: 2px;
         }
 
-        /* 3-in-1 Indicator Pills */
         .method-pills {
             display: flex;
             justify-content: center;
             gap: 8px;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .pill {
             font-size: 0.7rem;
             font-weight: 600;
-            padding: 4px 10px;
+            padding: 4px 11px;
             border-radius: 20px;
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(255, 255, 255, 0.14);
@@ -155,20 +216,20 @@
         }
 
         .pill.active-pill {
-            background: rgba(56, 189, 248, 0.2);
+            background: rgba(56, 189, 248, 0.22);
             border-color: #38bdf8;
             color: #ffffff;
         }
 
         .input-group {
-            margin-bottom: 16px;
+            margin-bottom: 15px;
             position: relative;
         }
 
         .input-label {
             display: flex;
             justify-content: space-between;
-            font-size: 0.75rem;
+            font-size: 0.73rem;
             font-weight: 600;
             color: var(--text-secondary);
             margin-bottom: 6px;
@@ -184,7 +245,7 @@
 
         .ios-input {
             width: 100%;
-            padding: 14px 16px;
+            padding: 13px 15px;
             border-radius: 16px;
             background: var(--input-bg);
             border: 1px solid rgba(255, 255, 255, 0.14);
@@ -196,13 +257,13 @@
 
         .ios-input:focus {
             border-color: #4facfe;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.55);
             box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.2);
         }
 
         .ios-input.input-invalid {
             border-color: var(--error-color) !important;
-            box-shadow: 0 0 0 3px rgba(255, 69, 58, 0.2) !important;
+            box-shadow: 0 0 0 3px rgba(255, 69, 58, 0.22) !important;
             animation: shake 0.35s ease;
         }
 
@@ -214,7 +275,7 @@
 
         .field-error {
             color: var(--error-color);
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: 600;
             margin-top: 5px;
             padding-left: 6px;
@@ -225,15 +286,23 @@
             display: block;
         }
 
+        .attempt-counter {
+            text-align: right;
+            font-size: 0.72rem;
+            color: var(--warning-color);
+            font-weight: 600;
+            margin-bottom: 8px;
+            min-height: 16px;
+        }
+
         .btn-login {
             width: 100%;
-            padding: 15px;
-            margin-top: 8px;
+            padding: 14px;
             border: none;
             border-radius: 18px;
             background: var(--accent-glow);
             color: #ffffff;
-            font-size: 1rem;
+            font-size: 0.98rem;
             font-weight: 700;
             letter-spacing: 0.8px;
             cursor: pointer;
@@ -251,9 +320,9 @@
         }
 
         .create-id-box {
-            margin-top: 20px;
+            margin-top: 18px;
             text-align: center;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             color: var(--text-secondary);
         }
 
@@ -265,29 +334,25 @@
             padding: 5px 10px;
             border-radius: 8px;
             background: rgba(56, 189, 248, 0.14);
-            transition: background 0.2s;
         }
 
-        .create-id-link:hover {
-            background: rgba(56, 189, 248, 0.25);
-        }
-
-        /* Critical Unverified Gmail Lockout Overlay */
-        .unverified-overlay {
+        /* LOCKOUT / EXIT OVERLAY (2-Hour Temp Block OR Unverified Gmail OR Permanent Ban) */
+        .lockout-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.92);
-            backdrop-filter: blur(20px);
-            z-index: 9999;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            z-index: 99999;
             display: none;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 30px;
+            padding: 28px;
         }
 
-        .unverified-overlay.active {
+        .lockout-overlay.active {
             display: flex;
         }
 
@@ -307,37 +372,54 @@
         }
 
         .alert-title {
-            font-size: 1.4rem;
+            font-size: clamp(1.25rem, 4.5vw, 1.5rem);
             font-weight: 800;
             color: var(--error-color);
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             letter-spacing: 1px;
         }
 
         .alert-desc {
             font-size: 0.92rem;
             color: #e2e8f0;
-            max-width: 320px;
-            line-height: 1.5;
+            max-width: 340px;
+            line-height: 1.55;
+        }
+
+        .timer-pill {
+            margin-top: 16px;
+            padding: 8px 18px;
+            border-radius: 20px;
+            background: rgba(255, 69, 58, 0.15);
+            border: 1px solid rgba(255, 69, 58, 0.4);
+            color: #ff9f0a;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
         }
     </style>
 </head>
-<body oncontextmenu="return false;" ondragstart="return false;">
+<body oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false;">
+
+    <!-- LIVE TOP NOTIFICATION TOAST -->
+    <div class="live-toast" id="liveToast">
+        <div class="toast-dot"></div>
+        <div class="toast-text" id="liveToastText">Notification</div>
+    </div>
+
+    <!-- LOCKOUT & AUTO-EXIT SCREEN -->
+    <div class="lockout-overlay" id="lockoutModal">
+        <div class="alert-icon">!</div>
+        <div class="alert-title" id="lockoutTitle">ACCESS BLOCKED</div>
+        <div class="alert-desc" id="lockoutReasonText">Security restriction active.</div>
+        <div class="timer-pill" id="lockoutTimerText" style="display:none;"></div>
+    </div>
 
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
 
-    <!-- Unverified Gmail Exit Alert Modal -->
-    <div class="unverified-overlay" id="unverifiedModal">
-        <div class="alert-icon">!</div>
-        <div class="alert-title">GMAIL UNVERIFIED</div>
-        <div class="alert-desc" id="exitReasonText">
-            Aapka Gmail verified nahi hai. Security ke karan aapko app se bahar exit kiya ja raha hai...
-        </div>
-    </div>
-
     <!-- Main Login Glass Card -->
-    <div class="login-card">
+    <div class="login-card" id="mainLoginCard">
         <div class="brand-header">
             <div class="logo-badge">
                 <svg viewBox="0 0 24 24">
@@ -350,7 +432,6 @@
             <div class="brand-sub">3-IN-1 VERIFIED LOGIN</div>
         </div>
 
-        <!-- Visual 3-in-1 Indicator -->
         <div class="method-pills">
             <span class="pill" id="pillGmail">Gmail</span>
             <span class="pill" id="pillPhone">Phone</span>
@@ -358,7 +439,6 @@
         </div>
 
         <form id="loginForm" novalidate>
-            <!-- 1. Flexible Identifier (Gmail OR Phone OR Username) -->
             <div class="input-group">
                 <label class="input-label">
                     <span>GMAIL / PHONE / USERNAME</span>
@@ -368,12 +448,13 @@
                 <div class="field-error" id="identifierError">Yeh ID Firebase me nahi mili.</div>
             </div>
 
-            <!-- 2. Password Input -->
             <div class="input-group">
                 <label class="input-label"><span>PASSWORD</span></label>
                 <input type="password" id="passwordInput" class="ios-input" placeholder="••••••••" autocomplete="current-password" required>
                 <div class="field-error" id="passwordError">Password galat hai.</div>
             </div>
+
+            <div class="attempt-counter" id="attemptCounter"></div>
 
             <button type="submit" class="btn-login" id="loginBtn">VERIFY & LOGIN</button>
         </form>
@@ -383,11 +464,11 @@
         </div>
     </div>
 
-    <!-- FIREBASE SDKs WITH YOUR LIVE CONFIG -->
+    <!-- FIREBASE SDKs + 2-HOUR BRUTE-FORCE LOCK + LIVE NOTIFICATIONS -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { getFirestore, collection, query, where, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD5y3OK0yOskYczm55YxSSsTypGCerq260",
@@ -403,6 +484,13 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        // Security Constants
+        const TEMP_BLOCK_KEY = "__dugdug_temp_block_until__";
+        const FAIL_COUNT_KEY = "__dugdug_failed_attempts__";
+        const MAX_FAILED_ATTEMPTS = 3;
+        const TWO_HOURS_MS = 2 * 60 * 60 * 1000; // 2 Hours = 7,200,000 ms
+
+        // UI Elements
         const form = document.getElementById("loginForm");
         const loginBtn = document.getElementById("loginBtn");
         const identifierInput = document.getElementById("identifierInput");
@@ -410,6 +498,9 @@
         const identifierError = document.getElementById("identifierError");
         const passwordError = document.getElementById("passwordError");
         const detectedType = document.getElementById("detectedType");
+        const attemptCounter = document.getElementById("attemptCounter");
+        const liveToast = document.getElementById("liveToast");
+        const liveToastText = document.getElementById("liveToastText");
 
         const pills = {
             gmail: document.getElementById("pillGmail"),
@@ -417,7 +508,103 @@
             username: document.getElementById("pillUsername")
         };
 
-        // Detect whether user is typing Gmail, Phone, or Username
+        let toastTimeout = null;
+        function showLiveNotification(message, type = "error") {
+            liveToast.className = "live-toast show";
+            if (type === "success") liveToast.classList.add("toast-success");
+            if (type === "warn") liveToast.classList.add("toast-warn");
+            liveToastText.textContent = message;
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                liveToast.classList.remove("show");
+            }, 3800);
+        }
+
+        // Force Exit Browser / App
+        function forceExitApp(title, reason, remainingMs = 0) {
+            localStorage.removeItem("dugdug_user_session");
+            document.getElementById("lockoutTitle").textContent = title;
+            document.getElementById("lockoutReasonText").textContent = reason;
+
+            const timerEl = document.getElementById("lockoutTimerText");
+            if (remainingMs > 0) {
+                const mins = Math.ceil(remainingMs / 60000);
+                timerEl.style.display = "inline-block";
+                timerEl.textContent = "UNBLOCK IN: " + mins + " MINUTES";
+            } else {
+                timerEl.style.display = "none";
+            }
+
+            document.getElementById("lockoutModal").classList.add("active");
+
+            setTimeout(() => {
+                window.open('', '_self', '');
+                window.close();
+                window.location.replace("about:blank");
+            }, 2600);
+        }
+
+        // Check 2-Hour Block Status on Page Load
+        function checkTempBlockStatus() {
+            const blockUntil = parseInt(localStorage.getItem(TEMP_BLOCK_KEY) || "0", 10);
+            const now = Date.now();
+            if (blockUntil > now) {
+                const leftMs = blockUntil - now;
+                forceExitApp(
+                    "DEVICE BLOCKED FOR 2 HOURS",
+                    "Baar-baar galat details dalne ke karan yeh device 2 ghante ke liye block hai. Automatic exit kiya ja raha hai...",
+                    leftMs
+                );
+                return true;
+            } else if (blockUntil > 0 && blockUntil <= now) {
+                // 2 Hours completed -> Reset lock
+                localStorage.removeItem(TEMP_BLOCK_KEY);
+                localStorage.removeItem(FAIL_COUNT_KEY);
+            }
+            return false;
+        }
+
+        // Run block check immediately when page opens
+        if (checkTempBlockStatus()) {
+            throw new Error("TEMP_BLOCKED");
+        }
+
+        // Record Failed Attempt & Lock for 2 Hours after 3 Mistakes
+        function handleFailedAttempt(field, errorMsg) {
+            let fails = parseInt(localStorage.getItem(FAIL_COUNT_KEY) || "0", 10) + 1;
+            localStorage.setItem(FAIL_COUNT_KEY, String(fails));
+
+            const remainingAttempts = MAX_FAILED_ATTEMPTS - fails;
+
+            if (remainingAttempts <= 0) {
+                const blockUntil = Date.now() + TWO_HOURS_MS;
+                localStorage.setItem(TEMP_BLOCK_KEY, String(blockUntil));
+                showLiveNotification("3 Galat Attempts! Device 2 ghante ke liye block kar diya gaya hai.", "error");
+                forceExitApp(
+                    "DEVICE BLOCKED (2 HOURS)",
+                    "Aapne 3 baar galat details dali hain jo Firebase me nahi mili. Ab yeh device 2 ghante ke liye block hai. Exiting...",
+                    TWO_HOURS_MS
+                );
+                return;
+            }
+
+            attemptCounter.textContent = "Warning: " + remainingAttempts + " attempt(s) bache hain (2-Hr Lock ke pehle)";
+            showLiveNotification(errorMsg + " (" + remainingAttempts + " try bacha hai)", "warn");
+
+            if (field === "identifier") {
+                identifierInput.classList.add("input-invalid");
+                identifierError.textContent = errorMsg;
+                identifierError.classList.add("visible");
+                identifierInput.focus();
+            } else {
+                passwordInput.classList.add("input-invalid");
+                passwordError.textContent = errorMsg;
+                passwordError.classList.add("visible");
+                passwordInput.focus();
+            }
+        }
+
         function detectInputType(val) {
             const clean = val.trim();
             if (!clean) return null;
@@ -444,69 +631,52 @@
             passwordError.classList.remove("visible");
         }
 
-        function showError(field, message) {
-            if (field === "identifier") {
-                identifierInput.classList.add("input-invalid");
-                identifierError.textContent = message;
-                identifierError.classList.add("visible");
-                identifierInput.focus();
-            } else {
-                passwordInput.classList.add("input-invalid");
-                passwordError.textContent = message;
-                passwordError.classList.add("visible");
-                passwordInput.focus();
-            }
-        }
-
-        function triggerUnverifiedExit(reason) {
-            localStorage.removeItem("dugdug_user_session");
-            document.getElementById("exitReasonText").textContent = reason;
-            document.getElementById("unverifiedModal").classList.add("active");
-
-            setTimeout(() => {
-                window.open('', '_self', '');
-                window.close();
-                window.location.replace("about:blank");
-            }, 2500);
-        }
-
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
+            if (checkTempBlockStatus()) return;
             clearErrors();
 
             const rawIdentifier = identifierInput.value.trim();
             const password = passwordInput.value;
 
             if (!rawIdentifier) {
-                return showError("identifier", "Apna Gmail, Phone Number, ya Username dalein.");
+                showLiveNotification("Pehle apna Gmail, Phone Number, ya Username dalein.", "error");
+                identifierInput.classList.add("input-invalid");
+                identifierError.textContent = "Yeh field khali nahi chhod sakte.";
+                identifierError.classList.add("visible");
+                return;
             }
             if (!password || password.length < 6) {
-                return showError("password", "Password kam se kam 6 characters ka dalein.");
+                showLiveNotification("Password kam se kam 6 characters ka hona chahiye.", "error");
+                passwordInput.classList.add("input-invalid");
+                passwordError.textContent = "Minimum 6 characters password dalein.";
+                passwordError.classList.add("visible");
+                return;
             }
 
             const inputType = detectInputType(rawIdentifier);
             loginBtn.disabled = true;
-            loginBtn.textContent = "CHECKING FIREBASE...";
+            loginBtn.textContent = "VERIFYING FIREBASE...";
+            showLiveNotification("Firebase database me aapki ID check ki ja rahi hai...", "warn");
 
             try {
                 let targetGmail = "";
                 let userProfile = null;
                 const usersRef = collection(db, "users");
 
-                // STEP 1: Resolve Gmail from Firebase Firestore based on 3-in-1 input
                 if (inputType === "gmail") {
                     const cleanGmail = rawIdentifier.toLowerCase();
                     if (!cleanGmail.endsWith("@gmail.com")) {
                         loginBtn.disabled = false;
                         loginBtn.textContent = "VERIFY & LOGIN";
-                        return showError("identifier", "Sirf valid @gmail.com address hi allowed hai.");
+                        return handleFailedAttempt("identifier", "Sirf valid @gmail.com address hi allowed hai.");
                     }
                     const q = query(usersRef, where("gmail", "==", cleanGmail));
                     const snap = await getDocs(q);
                     if (snap.empty) {
                         loginBtn.disabled = false;
                         loginBtn.textContent = "VERIFY & LOGIN";
-                        return showError("identifier", "Is Gmail se koi ID create nahi hai! Neeche 'Create ID' karein.");
+                        return handleFailedAttempt("identifier", "Yeh Gmail Firebase me registered nahi hai! Pehle Create ID karein.");
                     }
                     userProfile = snap.docs[0].data();
                     targetGmail = userProfile.gmail;
@@ -518,37 +688,43 @@
                     if (snap.empty) {
                         loginBtn.disabled = false;
                         loginBtn.textContent = "VERIFY & LOGIN";
-                        return showError("identifier", "Is Phone Number se koi ID create nahi hai! Pehle 'Create ID' karein.");
+                        return handleFailedAttempt("identifier", "Is Phone Number se koi ID nahi bani hai!");
                     }
                     userProfile = snap.docs[0].data();
                     targetGmail = userProfile.gmail;
 
                 } else {
-                    // Username check (case-insensitive check across fetched docs or exact match)
                     const q = query(usersRef, where("username", "==", rawIdentifier));
                     const snap = await getDocs(q);
                     if (snap.empty) {
                         loginBtn.disabled = false;
                         loginBtn.textContent = "VERIFY & LOGIN";
-                        return showError("identifier", "Yeh Username Firebase me nahi mila! Pehle 'Create ID' karein.");
+                        return handleFailedAttempt("identifier", "Yeh Username Firebase me nahi mila!");
                     }
                     userProfile = snap.docs[0].data();
                     targetGmail = userProfile.gmail;
                 }
 
-                // STEP 2: Verify Password via Firebase Authentication
+                // Verify Password in Firebase Auth
                 const userCredential = await signInWithEmailAndPassword(auth, targetGmail, password);
                 const user = userCredential.user;
 
-                // STEP 3: CRITICAL GMAIL VERIFICATION CHECK
+                // Check Gmail Verification
                 await user.reload();
                 if (!user.emailVerified) {
                     await signOut(auth);
-                    triggerUnverifiedExit("GMAIL UNVERIFIED: Aapka Gmail verified nahi hai. Security ke karan aapko app se bahar exit kiya ja raha hai...");
+                    showLiveNotification("GMAIL UNVERIFIED! App se exit kiya ja raha hai.", "error");
+                    forceExitApp(
+                        "GMAIL UNVERIFIED",
+                        "Aapka Gmail verified nahi hai. Security ke karan aapko app se bahar exit kiya ja raha hai..."
+                    );
                     return;
                 }
 
-                // STEP 4: Save Verified Session & Enter Home Page
+                // ALL VERIFIED -> Reset Failed Counter & Save Session
+                localStorage.removeItem(FAIL_COUNT_KEY);
+                localStorage.removeItem(TEMP_BLOCK_KEY);
+
                 const sessionPayload = {
                     uid: user.uid,
                     gmail: user.email,
@@ -558,7 +734,11 @@
                     loginTime: Date.now()
                 };
                 localStorage.setItem("dugdug_user_session", JSON.stringify(sessionPayload));
-                window.location.replace("home.html");
+
+                showLiveNotification("Login Verified! Welcome to DUG DUG, " + userProfile.username, "success");
+                setTimeout(() => {
+                    window.location.replace("home.html");
+                }, 900);
 
             } catch (error) {
                 loginBtn.disabled = false;
@@ -566,45 +746,83 @@
 
                 const code = error.code;
                 if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
-                    showError("password", "Password galat hai! Sahi password enter karein.");
+                    handleFailedAttempt("password", "Password galat hai! Sahi password dalein.");
                 } else if (code === "auth/user-not-found") {
-                    showError("identifier", "Yeh ID Firebase me exist nahi karti. Pehle 'Create ID' karein.");
+                    handleFailedAttempt("identifier", "ID Firebase me nahi mili! Pehle Create ID karein.");
                 } else if (code === "auth/too-many-requests") {
-                    showError("password", "Bahut zyada galat attempts! Thodi der baad try karein.");
+                    handleFailedAttempt("password", "Firebase ne zyada galat attempts detect kiye hain!");
                 } else {
-                    showError("identifier", "Login Error: " + error.message);
+                    handleFailedAttempt("identifier", "Verification Error: " + error.message);
                 }
             }
         });
     </script>
 
-    <!-- SAME 6-LAYER ANTI-INSPECT & DEVICE PRIVACY LOCK -->
+    <!-- PERMANENT ANTI-TAMPER & HARDWARE DATA ISOLATION SHIELD -->
     <script>
         (function() {
             "use strict";
-            document.addEventListener("keydown", function(e) {
-                if (
-                    e.key === "F12" ||
-                    (e.ctrlKey && e.shiftKey && ["I", "J", "C", "i", "j", "c"].includes(e.key)) ||
-                    (e.ctrlKey && ["U", "S", "u", "s"].includes(e.key))
-                ) {
-                    e.preventDefault();
-                    return false;
-                }
+
+            const BAN_KEY = "__dugdug_perm_lock_v1__";
+            const STRIKE_KEY = "__dugdug_sec_strikes__";
+
+            function triggerPermanentBan(reason) {
+                try {
+                    localStorage.setItem(BAN_KEY, "1");
+                    localStorage.removeItem("dugdug_user_session");
+                    document.cookie = BAN_KEY + "=1; expires=Fri, 31 Dec 2099 23:59:59 GMT; path=/; SameSite=Strict";
+                } catch (e) {}
+
+                document.body.innerHTML =
+                    '<div style="position:fixed;inset:0;background:#000;color:#ff453a;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;z-index:999999;">' +
+                    '<h1 style="font-size:1.6rem;margin-bottom:10px;">DEVICE PERMANENTLY BLOCKED</h1>' +
+                    '<p style="color:#94a3b8;max-width:340px;">Security Violation (' + reason + '). Yeh device permanent block ho chuka hai.</p>' +
+                    '</div>';
+                throw new Error("SECURITY_LOCKOUT");
+            }
+
+            if (localStorage.getItem(BAN_KEY) === "1" || document.cookie.indexOf(BAN_KEY + "=1") !== -1) {
+                triggerPermanentBan("PREVIOUS_TAMPER");
+            }
+
+            if (navigator.webdriver === true || window._phantom || window.__nightmare) {
+                document.body.innerHTML = "";
+                return;
+            }
+
+            // Hardware Privacy Lock
+            ["geolocation", "mediaDevices", "bluetooth", "usb", "serial", "hid", "clipboard"].forEach(function(api) {
+                try {
+                    if (api in navigator) {
+                        Object.defineProperty(navigator, api, { get: function() { return undefined; }, configurable: false });
+                    }
+                } catch (e) {}
             });
 
-            setInterval(function() {
-                const start = performance.now();
-                debugger;
-                if (performance.now() - start > 100) {
-                    document.body.innerHTML = "<h2 style='color:#ff453a;text-align:center;margin-top:40vh;'>SECURITY LOCK: INSPECTION BLOCKED</h2>";
+            // Block Inspect & View Source
+            document.addEventListener("keydown", function(e) {
+                const k = (e.key || "").toUpperCase();
+                if (
+                    e.key === "F12" ||
+                    (e.ctrlKey && e.shiftKey && (k === "I" || k === "J" || k === "C" || k === "K")) ||
+                    (e.ctrlKey && (k === "U" || k === "S" || k === "P")) ||
+                    (e.metaKey && e.altKey && (k === "I" || k === "J" || k === "U"))
+                ) {
+                    e.preventDefault();
+                    let s = parseInt(localStorage.getItem(STRIKE_KEY) || "0", 10) + 1;
+                    localStorage.setItem(STRIKE_KEY, String(s));
+                    if (s >= 2) triggerPermanentBan("INSPECT_ATTEMPT");
+                    return false;
                 }
-            }, 1000);
+            }, true);
 
-            try {
-                if (navigator.geolocation) Object.defineProperty(navigator, 'geolocation', { value: null, writable: false });
-                if (navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: null, writable: false });
-            } catch (err) {}
+            setInterval(function() {
+                const t0 = performance.now();
+                debugger;
+                if (performance.now() - t0 > 120) {
+                    triggerPermanentBan("DEBUGGER_DETECTED");
+                }
+            }, 900);
         })();
     </script>
 </body>
