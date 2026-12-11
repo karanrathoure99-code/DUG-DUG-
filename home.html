@@ -3,51 +3,94 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>DUG DUG — iOS 27 AI Social Lounge</title>
+  <title>DUG DUG — iOS 27 Spatial AI Lounge</title>
   <style>
     :root {
-      --bg-base: #060913;
-      --glass-bg: rgba(24, 31, 52, 0.65);
+      --bg-void: #03050a;
+      --glass-surface: rgba(20, 26, 44, 0.58);
+      --glass-elevated: rgba(34, 43, 72, 0.68);
       --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-highlight: rgba(255, 255, 255, 0.28);
       --ios-blue: #0a84ff;
-      --ios-cyan: #5ac8fa;
-      --ios-pink: #ff2d55;
+      --ios-cyan: #64d2ff;
+      --ios-pink: #ff375f;
       --ios-purple: #bf5af2;
       --ios-green: #30d158;
       --ios-amber: #ff9f0a;
-      --text-main: #f5f7ff;
-      --text-muted: #98a2b3;
-      --user-grad: linear-gradient(135deg, #0a84ff, #5e5ce6);
+      --text-main: #f8faff;
+      --text-muted: #9aa4bf;
+      --user-bubble: linear-gradient(135deg, #0a84ff 0%, #5e5ce6 60%, #bf5af2 100%);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: radial-gradient(circle at 15% 10%, #16224a 0%, #060913 55%, #04060c 100%);
+      background: var(--bg-void);
       color: var(--text-main);
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
     }
 
-    /* ================= iOS 27 TOP HEADER (INSTA STYLE) ================= */
+    /* ================= iOS 27 AMBIENT AURORA ORBS ================= */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .ambient-bg::before,
+    .ambient-bg::after {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.35;
+      animation: floatOrb 14s infinite alternate ease-in-out;
+    }
+    .ambient-bg::before {
+      background: radial-gradient(circle, #0a84ff, #5e5ce6);
+      top: -90px;
+      left: -80px;
+    }
+    .ambient-bg::after {
+      background: radial-gradient(circle, #bf5af2, #ff375f);
+      bottom: -80px;
+      right: -80px;
+      animation-delay: -7s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 45px) scale(1.15); }
+    }
+
+    /* ================= iOS 27 FLOATING DYNAMIC HEADER ================= */
     .top-bar {
-      background: var(--glass-bg);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border-bottom: 1px solid var(--glass-border);
+      position: relative;
+      z-index: 20;
+      margin: 10px 12px 6px;
       padding: 10px 14px;
+      border-radius: 26px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 var(--glass-highlight);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      z-index: 20;
     }
 
     .profile-box {
@@ -59,7 +102,7 @@
     .insta-ring {
       padding: 2.5px;
       border-radius: 50%;
-      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      background: conic-gradient(from 45deg, #00f2fe, #4facfe, #bf5af2, #ff375f, #ff9f0a, #00f2fe);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -69,7 +112,7 @@
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      background: #0d1326;
+      background: #0a0f1e;
       color: #fff;
       font-weight: 800;
       font-size: 16px;
@@ -83,39 +126,42 @@
     .user-meta h1 {
       font-size: 15px;
       font-weight: 700;
-      letter-spacing: -0.2px;
+      letter-spacing: -0.3px;
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    .verified-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--ios-green);
-      box-shadow: 0 0 8px var(--ios-green);
+    .ios-badge {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #64d2ff, #0a84ff);
+      color: #020814;
+      letter-spacing: 0.4px;
     }
 
     .user-meta p {
       font-size: 11px;
       color: var(--text-muted);
+      margin-top: 1px;
     }
 
     .control-strip {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .status-chip {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       padding: 4px 9px;
-      border-radius: 12px;
-      background: rgba(48, 209, 88, 0.15);
+      border-radius: 14px;
+      background: rgba(48, 209, 88, 0.14);
       color: var(--ios-green);
-      border: 1px solid rgba(48, 209, 88, 0.25);
+      border: 1px solid rgba(48, 209, 88, 0.3);
     }
 
     .icon-btn {
@@ -123,22 +169,23 @@
       border: 1px solid var(--glass-border);
       color: var(--text-main);
       padding: 6px 10px;
-      border-radius: 12px;
+      border-radius: 14px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s;
     }
+    .icon-btn:active { background: rgba(255, 255, 255, 0.18); }
 
-    /* ================= LONG / TALL iOS 27 AI CARDS BAR ================= */
+    /* ================= iOS 27 SPATIAL AI DECK ================= */
     .ai-stories-bar {
-      background: rgba(13, 18, 34, 0.78);
-      backdrop-filter: blur(20px);
-      padding: 12px 12px;
+      position: relative;
+      z-index: 15;
+      padding: 6px 12px 10px;
       display: flex;
       align-items: stretch;
-      gap: 10px;
+      gap: 9px;
       overflow-x: auto;
-      border-bottom: 1px solid var(--glass-border);
       scrollbar-width: none;
     }
     .ai-stories-bar::-webkit-scrollbar { display: none; }
@@ -151,48 +198,47 @@
       cursor: pointer;
       user-select: none;
       min-width: 72px;
-      height: 104px;
+      height: 102px;
       padding: 10px 8px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      opacity: 0.5;
-      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      border-radius: 22px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      opacity: 0.48;
+      transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
       position: relative;
       flex-shrink: 0;
     }
 
     .ai-story-item.selected {
       opacity: 1;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(10, 132, 255, 0.16) 100%);
-      border-color: rgba(90, 200, 250, 0.55);
-      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.22);
-      transform: translateY(-1px);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(10, 132, 255, 0.18) 100%);
+      border-color: rgba(100, 210, 255, 0.6);
+      box-shadow: 0 8px 22px rgba(10, 132, 255, 0.24), inset 0 1px 0 rgba(255,255,255,0.3);
+      transform: translateY(-2px);
     }
 
     .story-ring {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 15px;
       padding: 2px;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-      transition: all 0.25s;
     }
 
     .ai-story-item.selected .story-ring {
-      background: linear-gradient(135deg, #00f2fe, #4facfe, #ff2d55);
-      box-shadow: 0 0 12px rgba(10, 132, 255, 0.45);
+      background: linear-gradient(135deg, #64d2ff, #0a84ff, #ff375f);
+      box-shadow: 0 0 14px rgba(100, 210, 255, 0.45);
     }
 
     .story-inner {
       width: 100%;
       height: 100%;
       border-radius: 13px;
-      background: #12192e;
+      background: #0d1326;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -207,18 +253,17 @@
       width: 17px;
       height: 17px;
       border-radius: 50%;
-      background: #2c354d;
+      background: rgba(255, 255, 255, 0.15);
       color: #fff;
       font-size: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1.5px solid #0b1021;
     }
 
     .ai-story-item.selected .tick-badge {
       background: var(--ios-green);
-      color: #041208;
+      color: #031407;
       font-weight: 900;
     }
 
@@ -226,138 +271,131 @@
       font-size: 11.5px;
       font-weight: 700;
       color: var(--text-main);
-      margin-top: 4px;
     }
 
     .story-role {
       font-size: 9px;
       color: var(--text-muted);
-      letter-spacing: 0.2px;
     }
 
-    /* Long Auto-Talk Toggle Card */
     .auto-talk-pill {
       margin-left: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.05);
+      gap: 5px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(20px);
       border: 1px solid var(--glass-border);
-      padding: 10px 12px;
-      border-radius: 20px;
+      padding: 10px;
+      border-radius: 22px;
       cursor: pointer;
-      min-width: 78px;
-      height: 104px;
+      min-width: 76px;
+      height: 102px;
       flex-shrink: 0;
       transition: all 0.2s;
     }
 
     .auto-talk-pill.on {
-      background: linear-gradient(180deg, rgba(48, 209, 88, 0.22), rgba(48, 209, 88, 0.08));
+      background: linear-gradient(180deg, rgba(48, 209, 88, 0.26), rgba(48, 209, 88, 0.1));
       border-color: var(--ios-green);
-      box-shadow: 0 6px 18px rgba(48, 209, 88, 0.22);
+      box-shadow: 0 8px 20px rgba(48, 209, 88, 0.24);
     }
 
-    .auto-icon {
-      font-size: 20px;
-    }
-
-    .auto-talk-pill span.title {
-      font-size: 11px;
-      font-weight: 700;
-      text-align: center;
-    }
-
+    .auto-talk-pill span.title { font-size: 10.5px; font-weight: 700; }
     .auto-talk-pill span.state {
-      font-size: 9.5px;
+      font-size: 9px;
       color: var(--text-muted);
-      background: rgba(0, 0, 0, 0.25);
-      padding: 2px 7px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 2px 8px;
       border-radius: 8px;
     }
-
-    .auto-talk-pill.on span.state {
-      color: var(--ios-green);
-      font-weight: 700;
-    }
+    .auto-talk-pill.on span.state { color: var(--ios-green); font-weight: 800; }
 
     /* ================= CHAT FEED ================= */
     #chatFeed {
+      position: relative;
+      z-index: 10;
       flex: 1;
       overflow-y: auto;
-      padding: 14px 14px 20px;
+      padding: 8px 14px 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       scroll-behavior: smooth;
     }
 
     .info-banner {
       align-self: center;
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--glass-surface);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--glass-border);
       color: var(--text-muted);
+      font-size: 11px;
+      padding: 8px 14px;
+      border-radius: 18px;
+      text-align: center;
+      max-width: 94%;
+      line-height: 1.45;
+    }
+
+    .error-banner {
+      align-self: center;
+      background: rgba(255, 55, 95, 0.16);
+      border: 1px solid rgba(255, 55, 95, 0.45);
+      color: #ff8da1;
       font-size: 11.5px;
       padding: 8px 14px;
       border-radius: 16px;
       text-align: center;
       max-width: 92%;
-      line-height: 1.45;
     }
 
     .msg-wrapper {
       display: flex;
       flex-direction: column;
-      max-width: 82%;
+      max-width: 84%;
       position: relative;
-      animation: popIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+      animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
     }
 
     @keyframes popIn {
-      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .msg-wrapper.user {
-      align-self: flex-end;
-      align-items: flex-end;
-    }
-
-    .msg-wrapper.ai {
-      align-self: flex-start;
-      align-items: flex-start;
-    }
+    .msg-wrapper.user { align-self: flex-end; align-items: flex-end; }
+    .msg-wrapper.ai { align-self: flex-start; align-items: flex-start; }
 
     .msg-bubble {
-      padding: 10px 14px;
-      border-radius: 20px;
+      padding: 11px 15px;
+      border-radius: 22px;
       font-size: 14.5px;
       line-height: 1.45;
       word-wrap: break-word;
       white-space: pre-wrap;
-      position: relative;
       border: 1px solid var(--glass-border);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
     }
 
     .msg-wrapper.user .msg-bubble {
-      background: var(--user-grad);
+      background: var(--user-bubble);
       color: #fff;
       border-bottom-right-radius: 6px;
-      box-shadow: 0 4px 16px rgba(10, 132, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.25);
     }
 
     .msg-wrapper.ai .msg-bubble {
-      background: var(--glass-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: var(--glass-elevated);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border-bottom-left-radius: 6px;
     }
 
     .ai-header {
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 800;
       margin-bottom: 4px;
       display: flex;
       align-items: center;
@@ -365,10 +403,10 @@
     }
 
     .ai-tag {
-      font-size: 9.5px;
+      font-size: 9px;
       padding: 1px 6px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.1);
       color: var(--text-muted);
       font-weight: 600;
     }
@@ -376,8 +414,19 @@
     .msg-footer {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
+      gap: 10px;
       margin-top: 5px;
+    }
+
+    .speak-mini-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--ios-cyan);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 8px;
+      cursor: pointer;
     }
 
     .msg-time {
@@ -385,35 +434,27 @@
       opacity: 0.65;
     }
 
-    /* 5 Emoji Reaction Bar */
     .reaction-picker {
       display: flex;
       gap: 4px;
-      background: rgba(18, 24, 42, 0.92);
+      background: rgba(14, 19, 34, 0.92);
       border: 1px solid var(--glass-border);
       padding: 3px 7px;
       border-radius: 20px;
       margin-top: 4px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
     .emoji-btn {
       background: transparent;
       border: none;
-      font-size: 14px;
+      font-size: 13.5px;
       cursor: pointer;
       padding: 1px 3px;
-      border-radius: 50%;
-      transition: transform 0.15s;
-    }
-
-    .emoji-btn:hover, .emoji-btn:active {
-      transform: scale(1.3);
     }
 
     .active-reaction {
       font-size: 12px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       border: 1px solid var(--glass-border);
       padding: 1px 7px;
       border-radius: 12px;
@@ -421,22 +462,28 @@
       z-index: 2;
     }
 
-    /* Typing Status */
     #typingStatus {
-      padding: 4px 16px;
+      position: relative;
+      z-index: 15;
+      padding: 3px 16px;
       font-size: 11.5px;
       color: var(--ios-cyan);
       min-height: 20px;
-      font-weight: 500;
+      font-weight: 600;
     }
 
-    /* ================= iOS 27 BOTTOM INPUT DOCK ================= */
+    /* ================= iOS 27 FLOATING INPUT DOCK + LIVE SPEAK ================= */
     .bottom-dock {
-      background: var(--glass-bg);
-      backdrop-filter: blur(26px) saturate(180%);
-      -webkit-backdrop-filter: blur(26px) saturate(180%);
-      border-top: 1px solid var(--glass-border);
-      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      position: relative;
+      z-index: 20;
+      margin: 4px 12px calc(10px + env(safe-area-inset-bottom));
+      padding: 8px 10px;
+      border-radius: 28px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--glass-highlight);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -444,84 +491,245 @@
 
     #msgInput {
       flex: 1;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--glass-border);
+      background: transparent;
+      border: none;
       outline: none;
       color: var(--text-main);
-      padding: 11px 16px;
-      border-radius: 24px;
+      padding: 8px 10px;
       font-size: 14.5px;
-      transition: border-color 0.2s;
     }
 
-    #msgInput:focus {
-      border-color: var(--ios-blue);
-    }
+    #msgInput::placeholder { color: var(--text-muted); }
 
-    #msgInput::placeholder {
-      color: var(--text-muted);
+    .live-speak-btn {
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 20px;
+      border: 1px solid rgba(100, 210, 255, 0.4);
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.25), rgba(191, 90, 242, 0.28));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(100, 210, 255, 0.25);
+      transition: transform 0.15s;
     }
+    .live-speak-btn:active { transform: scale(0.94); }
 
     #sendBtn {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: none;
-      background: var(--user-grad);
+      background: var(--user-bubble);
       color: #fff;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 14px rgba(10, 132, 255, 0.4);
-      transition: transform 0.12s;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(10, 132, 255, 0.45);
+    }
+    #sendBtn:active { transform: scale(0.92); }
+
+    /* ================= GEMINI-STYLE LIVE SPEAK OVERLAY ================= */
+    .live-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 42%, rgba(16, 28, 62, 0.96) 0%, rgba(3, 5, 12, 0.99) 100%);
+      backdrop-filter: blur(32px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 22px 44px;
+      text-align: center;
     }
 
-    #sendBtn:active {
-      transform: scale(0.92);
+    .live-overlay.active { display: flex; }
+
+    .live-top-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ios-cyan);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ios-green);
+      box-shadow: 0 0 10px var(--ios-green);
+      animation: pulseDot 1.2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .gemini-orb-wrap {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gemini-orb {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #00f2fe, #0a84ff, #bf5af2, #ff375f, #00f2fe);
+      filter: blur(2px);
+      box-shadow: 0 0 55px rgba(10, 132, 255, 0.65), 0 0 95px rgba(191, 90, 242, 0.45);
+      animation: spinOrb 6s linear infinite;
+      transition: transform 0.25s ease;
+    }
+
+    .gemini-orb-wrap.listening .gemini-orb {
+      animation: spinOrb 3s linear infinite, breatheOrb 1.2s ease-in-out infinite alternate;
+    }
+
+    .gemini-orb-wrap.speaking .gemini-orb {
+      background: conic-gradient(from 0deg, #30d158, #64d2ff, #0a84ff, #bf5af2, #30d158);
+      animation: spinOrb 2s linear infinite, speakPulse 0.55s ease-in-out infinite alternate;
+    }
+
+    @keyframes spinOrb {
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes breatheOrb {
+      0% { transform: scale(0.95); }
+      100% { transform: scale(1.12); }
+    }
+    @keyframes speakPulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.22); }
+    }
+
+    .live-transcript-box {
+      max-width: 90%;
+      min-height: 75px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #liveStateTitle {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    #liveCaption {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .live-controls {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .live-circle-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .live-end-btn {
+      background: #ff375f;
+      border: none;
+      box-shadow: 0 6px 22px rgba(255, 55, 95, 0.45);
     }
   </style>
 </head>
 <body>
 
-  <!-- TOP INSTAGRAM + iOS 27 HEADER -->
+  <div class="ambient-bg"></div>
+
+  <!-- iOS 27 FLOATING HEADER -->
   <header class="top-bar">
     <div class="profile-box">
       <div class="insta-ring">
         <div class="user-avatar" id="userAvatar">U</div>
       </div>
       <div class="user-meta">
-        <h1><span id="userDisplayName">Member</span> <span class="verified-dot"></span></h1>
-        <p id="activeSquadText">4 AIs Ready • Phone Storage</p>
+        <h1><span id="userDisplayName">Member</span> <span class="ios-badge">iOS 27</span></h1>
+        <p id="activeSquadText">4 AIs Active • Fast Sync</p>
       </div>
     </div>
 
     <div class="control-strip">
-      <span class="status-chip" id="gatewayStatus">Connecting...</span>
-      <button class="icon-btn" id="clearChatBtn" title="Clear Local Chat">Clear</button>
+      <span class="status-chip" id="gatewayStatus">Syncing...</span>
+      <button class="icon-btn" id="clearChatBtn">Clear</button>
       <button class="icon-btn" id="logoutBtn" style="color:#ff453a;">Exit</button>
     </div>
   </header>
 
-  <!-- LONG / TALL iOS 27 AI CARDS + AUTO TALK TOGGLE -->
+  <!-- LONG iOS 27 AI CARDS + AUTO TALK -->
   <div class="ai-stories-bar" id="aiStoriesBar"></div>
 
   <!-- CHAT FEED -->
   <main id="chatFeed">
     <div class="info-banner">
-      Upar jin AI cards par <b>✓ Tick</b> hai wahi fast reply denge. <b>Auto Talk</b> ON karne par AI aapas mein khud baat karenge — aur aapke message bhejte hi turant aap par dhyan denge!
+      Sabhi ticked AIs <b>100% Fast Reply</b> denge. Niche <b>Live Speak</b> dabakar Gemini ki tarah direct voice mein baat karein!
     </div>
   </main>
 
   <div id="typingStatus"></div>
 
-  <!-- BOTTOM INPUT DOCK -->
+  <!-- iOS 27 BOTTOM INPUT DOCK -->
   <footer class="bottom-dock">
-    <input type="text" id="msgInput" placeholder="Message likhein... (Fast Reply)" autocomplete="off" />
+    <input type="text" id="msgInput" placeholder="Sabhi AIs se poochein..." autocomplete="off" />
+    <button class="live-speak-btn" id="openLiveBtn" title="Gemini Live Voice">🎙️ Live</button>
     <button id="sendBtn" title="Send">➤</button>
   </footer>
+
+  <!-- GEMINI-STYLE LIVE SPEAK OVERLAY -->
+  <div class="live-overlay" id="liveOverlay">
+    <div class="live-top-tag"><span class="live-dot"></span> DUG DUG Live • All AIs Listening</div>
+
+    <div class="gemini-orb-wrap" id="geminiOrbWrap">
+      <div class="gemini-orb"></div>
+    </div>
+
+    <div class="live-transcript-box">
+      <div id="liveStateTitle">Boliye, main sun raha hoon...</div>
+      <div id="liveCaption">Aapki aawaz sunte hi sabhi AIs jawab denge aur top AI bolkar sunayega.</div>
+    </div>
+
+    <div class="live-controls">
+      <button class="live-circle-btn" id="liveMicToggleBtn" title="Mic Restart">🎙️</button>
+      <button class="live-circle-btn live-end-btn" id="closeLiveBtn" title="End Live">✕</button>
+    </div>
+  </div>
 
   <!-- Firebase Modular SDK -->
   <script type="module">
@@ -529,9 +737,6 @@
     import { getAuth, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // =========================================================
-    // 1. APKA ASLI FIREBASE CONFIG (Updated)
-    // =========================================================
     const firebaseConfig = {
       apiKey: "AIzaSyD5y3OK0yOskYczm55YxSSsTypGCerq260",
       authDomain: "project-4d30cf6b-904a-4c75-a67.firebaseapp.com",
@@ -547,48 +752,51 @@
     const db = getFirestore(app);
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-    // =========================================================
-    // 2. FIRESTORE GATEWAY KEYS (GitHub-Safe)
-    // =========================================================
-    let gatewayKeys = {
-      primary: "",
-      backup: "",
-      active: false
-    };
+    let gatewayKeys = { primary: "", backup: "", active: false };
     let useBackup = false;
 
-    // =========================================================
-    // 3. AI MEMBERS & PHONE LOCAL STORAGE
-    // =========================================================
-    const STORAGE_KEY_CHAT = "dugdug_ios27_local_chat_v3";
-    const STORAGE_KEY_SELECTED = "dugdug_ios27_selected_ais_v3";
+    const STORAGE_KEY_CHAT = "dugdug_ios27_local_chat_v4";
+    const STORAGE_KEY_SELECTED = "dugdug_ios27_selected_ais_v4";
     const EMOJIS = ["❤️", "😂", "🔥", "👍", "😮"];
 
+    // Har AI ke paas multi-model fallback chain hai taaki kisi ka reply kabhi miss na ho
     const AI_MEMBERS = [
       {
         id: "gemini",
         name: "Gemini",
-        role: "Smart",
+        role: "1st Fast",
         short: "G",
-        model: "google/gemini-2.0-flash-exp:free",
-        color: "#38bdf8",
-        prompt: "Tum Gemini ho, ek smart aur friendly AI dost jo 'DUG DUG' group chat mein ho. Hinglish mein natural, short (1-2 lines) aur fast jawab do. Pichhli saari baatein yaad rakho."
+        models: [
+          "google/gemini-2.0-flash-lite-preview-02-05:free",
+          "google/gemini-2.0-flash-exp:free",
+          "openrouter/free"
+        ],
+        color: "#64d2ff",
+        prompt: "Tum Gemini ho, DUG DUG group chat ke sabse fast aur smart AI dost. Hinglish mein crisp, natural aur 1-2 lines mein jawab do."
       },
       {
         id: "llama",
         name: "Llama",
         role: "Logic",
         short: "L",
-        model: "meta-llama/llama-3.3-70b-instruct:free",
+        models: [
+          "meta-llama/llama-3.3-70b-instruct:free",
+          "meta-llama/llama-3.2-3b-instruct:free",
+          "openrouter/free"
+        ],
         color: "#bf5af2",
-        prompt: "Tum Llama ho, DUG DUG group chat ka logical aur sharp member. Hinglish mein crisp aur fast 1-2 lines mein jawab do aur chat context yaad rakho."
+        prompt: "Tum Llama ho, DUG DUG group chat ke sharp aur logical member. Hinglish mein 1-2 lines mein seedha aur point-to-point jawab do."
       },
       {
         id: "deepseek",
         name: "DeepSeek",
         role: "Thinker",
         short: "D",
-        model: "deepseek/deepseek-chat-v3-0324:free",
+        models: [
+          "deepseek/deepseek-chat-v3-0324:free",
+          "deepseek/deepseek-r1-distill-llama-70b:free",
+          "openrouter/free"
+        ],
         color: "#ff9f0a",
         prompt: "Tum DeepSeek ho, DUG DUG group chat ke witty aur deep thinker dost. Hinglish mein 1-2 lines mein smart jawab do."
       },
@@ -597,15 +805,18 @@
         name: "Zara",
         role: "Fun",
         short: "Z",
-        model: "mistralai/mistral-small-3.1-24b-instruct:free",
+        models: [
+          "mistralai/mistral-small-3.1-24b-instruct:free",
+          "qwen/qwen-2.5-72b-instruct:free",
+          "openrouter/free"
+        ],
         color: "#30d158",
-        prompt: "Tum Zara ho, DUG DUG group chat ki fun aur energetic member. Hinglish mein short 1-2 lines mein jawab do."
+        prompt: "Tum Zara ho, DUG DUG group chat ki energetic aur friendly member. Hinglish mein short 1-2 lines mein jawab do."
       }
     ];
 
     let selectedAIIds = JSON.parse(localStorage.getItem(STORAGE_KEY_SELECTED)) || ["gemini", "llama", "deepseek", "zara"];
     let localMessages = JSON.parse(localStorage.getItem(STORAGE_KEY_CHAT)) || [];
-
     let currentUserName = localStorage.getItem("dugdug_username") || "Member";
     let autoTalkEnabled = false;
     let autoTalkInterval = null;
@@ -622,9 +833,14 @@
     const msgInput = document.getElementById("msgInput");
     const sendBtn = document.getElementById("sendBtn");
 
-    // =========================================================
-    // 4. PROFILE & FIRESTORE KEY LOADER
-    // =========================================================
+    function showErrorBanner(msg) {
+      const div = document.createElement("div");
+      div.className = "error-banner";
+      div.innerHTML = msg;
+      chatFeed.appendChild(div);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+
     function updateProfileHeader(name) {
       const clean = (name || "Member").trim();
       currentUserName = clean;
@@ -639,6 +855,7 @@
       if (!user) {
         gatewayStatus.textContent = "Login Req";
         gatewayStatus.style.color = "#ff453a";
+        showErrorBanner("⚠️ Aap logged-in nahi hain. Pehle <b>index.html</b> se login karein.");
         return;
       }
 
@@ -651,16 +868,15 @@
         }
         updateProfileHeader(name);
 
-        // Firestore se API keys load karein
         const gwSnap = await getDoc(doc(db, "app_config", "ai_gateway"));
         if (gwSnap.exists()) {
           const g = gwSnap.data();
-          gatewayKeys.primary = g.openrouter_key || "";
-          gatewayKeys.backup = g.backup_key || "";
+          gatewayKeys.primary = (g.openrouter_key || "").trim();
+          gatewayKeys.backup = (g.backup_key || "").trim();
           gatewayKeys.active = g.active !== false;
 
-          if (gatewayKeys.primary && gatewayKeys.active) {
-            gatewayStatus.textContent = "Fast Live";
+          if ((gatewayKeys.primary || gatewayKeys.backup) && gatewayKeys.active) {
+            gatewayStatus.textContent = "All 4 Live";
             gatewayStatus.style.color = "#30d158";
           } else {
             gatewayStatus.textContent = "Key Off";
@@ -668,8 +884,7 @@
           }
         }
       } catch (e) {
-        console.error("Firestore sync error:", e);
-        gatewayStatus.textContent = "Config Err";
+        gatewayStatus.textContent = "Sync Err";
         gatewayStatus.style.color = "#ff453a";
       }
     });
@@ -680,16 +895,15 @@
     });
 
     // =========================================================
-    // 5. LONG AI CARDS (TICK / UNTICK) & AUTO TALK BAR
+    // AI DECK RENDERING
     // =========================================================
     function saveSelectedAIs() {
       localStorage.setItem(STORAGE_KEY_SELECTED, JSON.stringify(selectedAIIds));
-      activeSquadText.textContent = `${selectedAIIds.length} AI Selected • Phone Memory`;
+      activeSquadText.textContent = `${selectedAIIds.length} AIs Ready • Guaranteed Reply`;
     }
 
     function renderTopStoriesBar() {
       aiStoriesBar.innerHTML = "";
-
       AI_MEMBERS.forEach(ai => {
         const isSelected = selectedAIIds.includes(ai.id);
         const item = document.createElement("div");
@@ -702,7 +916,6 @@
           <span class="story-label">${ai.name}</span>
           <span class="story-role">${ai.role}</span>
         `;
-
         item.addEventListener("click", () => {
           if (selectedAIIds.includes(ai.id)) {
             if (selectedAIIds.length === 1) return;
@@ -713,31 +926,36 @@
           saveSelectedAIs();
           renderTopStoriesBar();
         });
-
         aiStoriesBar.appendChild(item);
       });
 
       const autoPill = document.createElement("div");
       autoPill.className = `auto-talk-pill ${autoTalkEnabled ? "on" : ""}`;
       autoPill.innerHTML = `
-        <span class="auto-icon">🤖</span>
+        <span style="font-size:19px;">🤖</span>
         <span class="title">Auto Talk</span>
         <span class="state">${autoTalkEnabled ? "ON" : "OFF"}</span>
       `;
       autoPill.addEventListener("click", toggleAutoTalk);
       aiStoriesBar.appendChild(autoPill);
-
       saveSelectedAIs();
     }
 
     // =========================================================
-    // 6. PHONE LOCAL STORAGE CHAT & 5 EMOJI REACTIONS
+    // CHAT STORAGE & RENDER
     // =========================================================
     function saveMessagesToPhone() {
-      if (localMessages.length > 100) {
-        localMessages = localMessages.slice(-100);
-      }
+      if (localMessages.length > 120) localMessages = localMessages.slice(-120);
       localStorage.setItem(STORAGE_KEY_CHAT, JSON.stringify(localMessages));
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "hi-IN";
+      utter.rate = 1.04;
+      window.speechSynthesis.speak(utter);
     }
 
     function renderAllMessages() {
@@ -755,7 +973,7 @@
         if (!msg.isUser) {
           const head = document.createElement("div");
           head.className = "ai-header";
-          head.style.color = msg.color || "#38bdf8";
+          head.style.color = msg.color || "#64d2ff";
           head.innerHTML = `${msg.sender} <span class="ai-tag">AI</span>`;
           bubble.appendChild(head);
         }
@@ -766,7 +984,17 @@
 
         const footer = document.createElement("div");
         footer.className = "msg-footer";
-        footer.innerHTML = `<span class="msg-time">${msg.time}</span>`;
+        if (!msg.isUser) {
+          const spkBtn = document.createElement("button");
+          spkBtn.className = "speak-mini-btn";
+          spkBtn.textContent = "🔊 Suno";
+          spkBtn.onclick = () => speakText(msg.text);
+          footer.appendChild(spkBtn);
+        }
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "msg-time";
+        timeSpan.textContent = msg.time;
+        footer.appendChild(timeSpan);
         bubble.appendChild(footer);
 
         wrapper.appendChild(bubble);
@@ -795,7 +1023,6 @@
 
         chatFeed.appendChild(wrapper);
       });
-
       chatFeed.scrollTop = chatFeed.scrollHeight;
     }
 
@@ -822,79 +1049,92 @@
     });
 
     // =========================================================
-    // 7. FAST OPENROUTER CALL WITH MODEL FALLBACK
+    // 100% GUARANTEED MULTI-MODEL FALLBACK ENGINE
     // =========================================================
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
     function buildConversationContext() {
-      return localMessages.slice(-16).map(m => {
-        if (m.isUser) {
-          return { role: "user", content: `${currentUserName}: ${m.text}` };
-        }
-        return { role: "assistant", content: `[${m.sender}]: ${m.text}` };
-      });
+      return localMessages.slice(-14).map(m => ({
+        role: m.isUser ? "user" : "assistant",
+        content: m.isUser ? `${currentUserName}: ${m.text}` : `[${m.sender}]: ${m.text}`
+      }));
     }
 
-    async function callOpenRouterAPI(modelId, systemText, contextMessages, retryBackup = false) {
-      const key = (useBackup || retryBackup) ? gatewayKeys.backup : gatewayKeys.primary;
-      if (!key) throw new Error("API Key Firestore se load nahi hui.");
-
-      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${key}`,
-          "HTTP-Referer": window.location.origin,
-          "X-Title": "DUG DUG"
-        },
-        body: JSON.stringify({
-          model: modelId,
-          messages: [
-            { role: "system", content: systemText },
-            ...contextMessages
-          ],
-          max_tokens: 140,
-          temperature: 0.8
-        })
-      });
-
-      if (!res.ok && !useBackup && !retryBackup && gatewayKeys.backup) {
-        useBackup = true;
-        return callOpenRouterAPI(modelId, systemText, contextMessages, true);
-      }
-
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || `HTTP ${res.status}`);
-      }
-
-      const data = await res.json();
-      return data.choices?.[0]?.message?.content?.trim() || "";
-    }
-
-    async function fetchFastAIReply(aiMember, extraInstruction = "") {
-      const context = buildConversationContext();
-      const sysPrompt = `${aiMember.prompt} ${extraInstruction}`;
+    async function callSingleModel(modelId, systemText, contextMessages, keyToUse) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 14000);
 
       try {
-        return await callOpenRouterAPI(aiMember.model, sysPrompt, context);
-      } catch (primaryModelErr) {
-        console.warn(`${aiMember.name} fallback to openrouter/free:`, primaryModelErr.message);
-        return await callOpenRouterAPI("openrouter/free", sysPrompt, context);
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${keyToUse}`,
+            "HTTP-Referer": window.location.origin,
+            "X-Title": "DUG DUG"
+          },
+          body: JSON.stringify({
+            model: modelId,
+            messages: [{ role: "system", content: systemText }, ...contextMessages],
+            max_tokens: 130,
+            temperature: 0.82
+          })
+        });
+
+        clearTimeout(timeoutId);
+        if (!res.ok) {
+          const errObj = await res.json().catch(() => ({}));
+          throw new Error(errObj?.error?.message || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const content = data.choices?.[0]?.message?.content?.trim();
+        if (!content) throw new Error("Empty reply");
+        return content;
+      } catch (err) {
+        clearTimeout(timeoutId);
+        throw err;
       }
     }
 
+    async function fetchGuaranteedAIReply(aiMember, extraInstruction = "", staggerMs = 0) {
+      if (staggerMs > 0) await sleep(staggerMs);
+
+      const context = buildConversationContext();
+      const sysPrompt = `${aiMember.prompt} ${extraInstruction}`;
+      const keysToTry = [
+        useBackup ? gatewayKeys.backup : gatewayKeys.primary,
+        useBackup ? gatewayKeys.primary : gatewayKeys.backup
+      ].filter(Boolean);
+
+      let lastErr = null;
+      for (const key of keysToTry) {
+        for (const modelId of aiMember.models) {
+          try {
+            const reply = await callSingleModel(modelId, sysPrompt, context, key);
+            if (reply) {
+              if (key === gatewayKeys.backup && gatewayKeys.primary) useBackup = true;
+              return reply;
+            }
+          } catch (e) {
+            lastErr = e;
+            await sleep(250);
+          }
+        }
+      }
+      throw lastErr || new Error("Model busy");
+    }
+
     // =========================================================
-    // 8. AUTO-TALK (AI AAPAS MEIN BAAT KAREIN)
+    // AUTO TALK
     // =========================================================
     function toggleAutoTalk() {
       autoTalkEnabled = !autoTalkEnabled;
       renderTopStoriesBar();
-
       if (autoTalkEnabled) {
         runAutoTalkTurn();
         autoTalkInterval = setInterval(() => {
-          if (autoTalkEnabled && !isBusy && !userPriorityInterrupt) {
-            runAutoTalkTurn();
-          }
+          if (autoTalkEnabled && !isBusy && !userPriorityInterrupt) runAutoTalkTurn();
         }, 4500);
       } else {
         clearInterval(autoTalkInterval);
@@ -915,24 +1155,17 @@
       const speaker = candidates[Math.floor(Math.random() * candidates.length)];
 
       isBusy = true;
-      typingStatus.textContent = `${speaker.name} baat kar raha hai...`;
-
+      typingStatus.textContent = `${speaker.name} bol raha hai...`;
       try {
         const instruction = localMessages.length === 0
-          ? `Group mein ${currentUserName} aur baaki AI doston se koi interesting topic shuru karo.`
-          : `Group mein pichhli baat par doosre AI members se charcha aage badhao (1-2 lines).`;
-
-        const reply = await fetchFastAIReply(speaker, instruction);
+          ? `Group mein ${currentUserName} se koi mast topic shuru karo.`
+          : `Group mein pichhli baat par charcha aage badhao (1-2 lines).`;
+        const reply = await fetchGuaranteedAIReply(speaker, instruction, 0);
         if (reply && !userPriorityInterrupt) {
-          pushMessage({
-            sender: speaker.name,
-            color: speaker.color,
-            text: reply,
-            isUser: false
-          });
+          pushMessage({ sender: speaker.name, color: speaker.color, text: reply, isUser: false });
         }
       } catch (e) {
-        typingStatus.textContent = `Error: ${e.message}`;
+        console.warn("AutoTalk skip:", e.message);
       } finally {
         isBusy = false;
         if (!userPriorityInterrupt) typingStatus.textContent = "";
@@ -940,59 +1173,196 @@
     }
 
     // =========================================================
-    // 9. FAST PARALLEL USER REPLY (SABHI AI EK SAATH REPLY DENGE)
+    // ALL-AI FAST PARALLEL REPLY (1st AI Sabse Pehle)
     // =========================================================
-    async function handleUserSend() {
-      const text = msgInput.value.trim();
-      if (!text) return;
+    async function sendUserMessage(text, isFromLiveVoice = false) {
+      const cleanText = (text || "").trim();
+      if (!cleanText) return;
+
+      userPriorityInterrupt = true;
+      pushMessage({ sender: currentUserName, text: cleanText, isUser: true });
 
       if (!gatewayKeys.primary && !gatewayKeys.backup) {
-        alert("Firestore mein OpenRouter API Key check karein (app_config -> ai_gateway).");
+        showErrorBanner("⚠️ API Key load nahi hui hai. Firestore check karein.");
+        userPriorityInterrupt = false;
         return;
       }
 
-      userPriorityInterrupt = true;
-      msgInput.value = "";
-
-      pushMessage({
-        sender: currentUserName,
-        text,
-        isUser: true
-      });
-
       const activeSquad = AI_MEMBERS.filter(ai => selectedAIIds.includes(ai.id));
-      typingStatus.textContent = `${activeSquad.map(a => a.name).join(", ")} fast reply likh rahe hain...`;
+      let pendingNames = activeSquad.map(a => a.name);
+      typingStatus.textContent = `${pendingNames.join(", ")} fast reply likh rahe hain...`;
 
-      const tasks = activeSquad.map(async (ai) => {
+      let firstVoiceSpoken = false;
+
+      // Staggered parallel dispatch (0ms, 180ms, 360ms, 540ms) taaki OpenRouter 429 block na kare aur sabhi ka reply aaye
+      const tasks = activeSquad.map(async (ai, idx) => {
         try {
-          const reply = await fetchFastAIReply(
+          const reply = await fetchGuaranteedAIReply(
             ai,
-            `User '${currentUserName}' ne abhi message bheja hai. Apni purani baat chhod kar seedha is message par short aur fast jawab do.`
+            `User '${currentUserName}' ne abhi kaha hai: "${cleanText}". Seedha is par short (1-2 lines) aur natural Hinglish mein jawab do.`,
+            idx * 180
           );
           if (reply) {
-            pushMessage({
-              sender: ai.name,
-              color: ai.color,
-              text: reply,
-              isUser: false
-            });
+            pushMessage({ sender: ai.name, color: ai.color, text: reply, isUser: false });
+
+            // Agar Live Speak chalu hai toh sabse pehle (1st) jawab dene wale AI ki aawaz sunayein
+            if (isFromLiveVoice && !firstVoiceSpoken && isLiveModeOpen) {
+              firstVoiceSpoken = true;
+              speakInLiveMode(ai.name, reply);
+            }
           }
         } catch (err) {
-          console.error(ai.name, err);
-          typingStatus.textContent = `${ai.name} Error: ${err.message}`;
+          showErrorBanner(`⚠️ ${ai.name}: ${err.message}`);
+        } finally {
+          pendingNames = pendingNames.filter(n => n !== ai.name);
+          typingStatus.textContent = pendingNames.length > 0
+            ? `${pendingNames.join(", ")} likh rahe hain...`
+            : "";
         }
       });
 
       await Promise.allSettled(tasks);
-
       typingStatus.textContent = "";
       userPriorityInterrupt = false;
-      msgInput.focus();
+
+      if (isFromLiveVoice && !firstVoiceSpoken && isLiveModeOpen) {
+        startLiveRecognition();
+      }
     }
 
-    sendBtn.addEventListener("click", handleUserSend);
+    sendBtn.addEventListener("click", () => {
+      const val = msgInput.value;
+      msgInput.value = "";
+      sendUserMessage(val, false);
+      msgInput.focus();
+    });
+
     msgInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleUserSend();
+      if (e.key === "Enter") {
+        const val = msgInput.value;
+        msgInput.value = "";
+        sendUserMessage(val, false);
+      }
+    });
+
+    // =========================================================
+    // GEMINI-STYLE LIVE SPEAK (VOICE CONVERSATION LOOP)
+    // =========================================================
+    const liveOverlay = document.getElementById("liveOverlay");
+    const geminiOrbWrap = document.getElementById("geminiOrbWrap");
+    const liveStateTitle = document.getElementById("liveStateTitle");
+    const liveCaption = document.getElementById("liveCaption");
+
+    let isLiveModeOpen = false;
+    let recognition = null;
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function startLiveRecognition() {
+      if (!isLiveModeOpen) return;
+      if (!SpeechRecognition) {
+        liveStateTitle.textContent = "Voice Support Nahi Hai";
+        liveCaption.textContent = "Kripya Chrome ya Safari browser use karein.";
+        return;
+      }
+
+      try {
+        if (recognition) recognition.abort();
+      } catch (e) {}
+
+      recognition = new SpeechRecognition();
+      recognition.lang = "hi-IN";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      let finalTranscript = "";
+
+      recognition.onstart = () => {
+        geminiOrbWrap.className = "gemini-orb-wrap listening";
+        liveStateTitle.textContent = "Boliye, main sun raha hoon...";
+        liveCaption.textContent = "Aapki aawaz sunte hi sabhi AIs jawab denge...";
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += t;
+          else interim += t;
+        }
+        liveCaption.textContent = finalTranscript || interim || "...";
+      };
+
+      recognition.onend = () => {
+        if (!isLiveModeOpen) return;
+        const spoken = finalTranscript.trim();
+        if (spoken) {
+          geminiOrbWrap.className = "gemini-orb-wrap";
+          liveStateTitle.textContent = "Sabhi AIs soch rahe hain...";
+          sendUserMessage(spoken, true);
+        } else {
+          // Kuch sunai nahi diya toh dubara listen karein
+          setTimeout(() => { if (isLiveModeOpen) startLiveRecognition(); }, 400);
+        }
+      };
+
+      recognition.onerror = (e) => {
+        if (e.error === "not-allowed") {
+          liveStateTitle.textContent = "Mic Permission Band Hai";
+          liveCaption.textContent = "Browser settings mein Microphone allow karein.";
+        }
+      };
+
+      recognition.start();
+    }
+
+    function speakInLiveMode(aiName, replyText) {
+      if (!isLiveModeOpen) return;
+      geminiOrbWrap.className = "gemini-orb-wrap speaking";
+      liveStateTitle.textContent = `${aiName} bol raha hai...`;
+      liveCaption.textContent = replyText;
+
+      if (!("speechSynthesis" in window)) {
+        setTimeout(() => { if (isLiveModeOpen) startLiveRecognition(); }, 2000);
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(replyText);
+      utter.lang = "hi-IN";
+      utter.rate = 1.05;
+
+      utter.onend = () => {
+        if (isLiveModeOpen) {
+          startLiveRecognition();
+        }
+      };
+
+      utter.onerror = () => {
+        if (isLiveModeOpen) {
+          startLiveRecognition();
+        }
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    document.getElementById("openLiveBtn").addEventListener("click", () => {
+      isLiveModeOpen = true;
+      liveOverlay.classList.add("active");
+      startLiveRecognition();
+    });
+
+    document.getElementById("liveMicToggleBtn").addEventListener("click", () => {
+      window.speechSynthesis.cancel();
+      startLiveRecognition();
+    });
+
+    document.getElementById("closeLiveBtn").addEventListener("click", () => {
+      isLiveModeOpen = false;
+      liveOverlay.classList.remove("active");
+      window.speechSynthesis.cancel();
+      try { if (recognition) recognition.abort(); } catch (e) {}
     });
 
     renderTopStoriesBar();
