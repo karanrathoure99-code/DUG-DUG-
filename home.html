@@ -699,7 +699,7 @@
   <!-- CHAT FEED -->
   <main id="chatFeed">
     <div class="info-banner">
-      Sabhi ticked AIs <b>100% Fast Reply</b> denge. Niche <b>Live Speak</b> dabakar Gemini ki tarah direct voice mein baat karein!
+      Sabhi ticked AIs <b>Fast Reply</b> denge. Niche <b>Live Speak</b> dabakar Gemini ki tarah direct voice mein baat karein!
     </div>
   </main>
 
@@ -759,7 +759,6 @@
     const STORAGE_KEY_SELECTED = "dugdug_ios27_selected_ais_v4";
     const EMOJIS = ["❤️", "😂", "🔥", "👍", "😮"];
 
-    // Har AI ke paas multi-model fallback chain hai taaki kisi ka reply kabhi miss na ho
     const AI_MEMBERS = [
       {
         id: "gemini",
@@ -767,12 +766,11 @@
         role: "1st Fast",
         short: "G",
         models: [
-          "google/gemini-2.0-flash-lite-preview-02-05:free",
           "google/gemini-2.0-flash-exp:free",
           "openrouter/free"
         ],
         color: "#64d2ff",
-        prompt: "Tum Gemini ho, DUG DUG group chat ke sabse fast aur smart AI dost. Hinglish mein crisp, natural aur 1-2 lines mein jawab do."
+        prompt: "Tum Gemini ho, DUG DUG group chat ke sabse fast aur smart AI dost. Hinglish mein crisp, natural aur 1-2 lines mein seedha jawab do."
       },
       {
         id: "llama",
@@ -794,7 +792,6 @@
         short: "D",
         models: [
           "deepseek/deepseek-chat-v3-0324:free",
-          "deepseek/deepseek-r1-distill-llama-70b:free",
           "openrouter/free"
         ],
         color: "#ff9f0a",
@@ -899,7 +896,7 @@
     // =========================================================
     function saveSelectedAIs() {
       localStorage.setItem(STORAGE_KEY_SELECTED, JSON.stringify(selectedAIIds));
-      activeSquadText.textContent = `${selectedAIIds.length} AIs Ready • Guaranteed Reply`;
+      activeSquadText.textContent = `${selectedAIIds.length} AIs Ready • Fast Reply`;
     }
 
     function renderTopStoriesBar() {
@@ -1049,7 +1046,7 @@
     });
 
     // =========================================================
-    // 100% GUARANTEED MULTI-MODEL FALLBACK ENGINE
+    // MULTI-MODEL FALLBACK ENGINE (NON-EMPTY REPLY FIX)
     // =========================================================
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -1062,7 +1059,7 @@
 
     async function callSingleModel(modelId, systemText, contextMessages, keyToUse) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 14000);
+      const timeoutId = setTimeout(() => controller.abort(), 16000);
 
       try {
         const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -1077,8 +1074,8 @@
           body: JSON.stringify({
             model: modelId,
             messages: [{ role: "system", content: systemText }, ...contextMessages],
-            max_tokens: 130,
-            temperature: 0.82
+            max_tokens: 500,
+            temperature: 0.8
           })
         });
 
@@ -1088,7 +1085,15 @@
           throw new Error(errObj?.error?.message || `HTTP ${res.status}`);
         }
         const data = await res.json();
-        const content = data.choices?.[0]?.message?.content?.trim();
+        const msgObj = data.choices?.[0]?.message || {};
+        let content = (msgObj.content || "").trim();
+
+        // Agar model ne reasoning mein likha aur content khali chhoda ho
+        if (!content && msgObj.reasoning) {
+          const lines = msgObj.reasoning.trim().split("\n").filter(Boolean);
+          content = lines[lines.length - 1].slice(0, 180);
+        }
+
         if (!content) throw new Error("Empty reply");
         return content;
       } catch (err) {
@@ -1194,18 +1199,16 @@
 
       let firstVoiceSpoken = false;
 
-      // Staggered parallel dispatch (0ms, 180ms, 360ms, 540ms) taaki OpenRouter 429 block na kare aur sabhi ka reply aaye
       const tasks = activeSquad.map(async (ai, idx) => {
         try {
           const reply = await fetchGuaranteedAIReply(
             ai,
             `User '${currentUserName}' ne abhi kaha hai: "${cleanText}". Seedha is par short (1-2 lines) aur natural Hinglish mein jawab do.`,
-            idx * 180
+            idx * 220
           );
           if (reply) {
             pushMessage({ sender: ai.name, color: ai.color, text: reply, isUser: false });
 
-            // Agar Live Speak chalu hai toh sabse pehle (1st) jawab dene wale AI ki aawaz sunayein
             if (isFromLiveVoice && !firstVoiceSpoken && isLiveModeOpen) {
               firstVoiceSpoken = true;
               speakInLiveMode(ai.name, reply);
@@ -1301,7 +1304,6 @@
           liveStateTitle.textContent = "Sabhi AIs soch rahe hain...";
           sendUserMessage(spoken, true);
         } else {
-          // Kuch sunai nahi diya toh dubara listen karein
           setTimeout(() => { if (isLiveModeOpen) startLiveRecognition(); }, 400);
         }
       };
