@@ -81,7 +81,7 @@
       position: relative;
       z-index: 20;
       margin: 10px 12px 6px;
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-radius: 26px;
       background: var(--glass-surface);
       backdrop-filter: blur(28px) saturate(190%);
@@ -91,12 +91,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
     }
 
     .profile-box {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
+      min-width: 0;
     }
 
     .insta-ring {
@@ -106,16 +108,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .user-avatar {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: #0a0f1e;
       color: #fff;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -123,17 +126,22 @@
       text-transform: uppercase;
     }
 
+    .user-meta {
+      min-width: 0;
+    }
+
     .user-meta h1 {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       letter-spacing: -0.3px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      white-space: nowrap;
     }
 
     .ios-badge {
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 800;
       padding: 2px 6px;
       border-radius: 8px;
@@ -143,22 +151,56 @@
     }
 
     .user-meta p {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-muted);
       margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .control-strip {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Voice Language Selector Pills (1 Hindi / 2 English) */
+    .voice-lang-switch {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-opt-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .lang-opt-btn.active {
+      background: linear-gradient(135deg, #ff375f, #bf5af2);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(255, 55, 95, 0.35);
     }
 
     .status-chip {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 14px;
+      padding: 4px 7px;
+      border-radius: 12px;
       background: rgba(48, 209, 88, 0.14);
       color: var(--ios-green);
       border: 1px solid rgba(48, 209, 88, 0.3);
@@ -168,9 +210,9 @@
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--glass-border);
       color: var(--text-main);
-      padding: 6px 10px;
-      border-radius: 14px;
-      font-size: 11px;
+      padding: 5px 8px;
+      border-radius: 12px;
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s;
@@ -674,7 +716,7 @@
 
   <div class="ambient-bg"></div>
 
-  <!-- iOS 27 FLOATING HEADER -->
+  <!-- iOS 27 FLOATING HEADER WITH 1 HINDI / 2 ENGLISH GIRL VOICE OPTION -->
   <header class="top-bar">
     <div class="profile-box">
       <div class="insta-ring">
@@ -682,11 +724,16 @@
       </div>
       <div class="user-meta">
         <h1><span id="userDisplayName">Member</span> <span class="ios-badge">iOS 27</span></h1>
-        <p id="activeSquadText">4 AIs Active • Fast Sync</p>
+        <p id="activeSquadText">4 AIs Active • Permanent Save</p>
       </div>
     </div>
 
     <div class="control-strip">
+      <!-- 1 Hindi / 2 English Natural Female Voice Toggle -->
+      <div class="voice-lang-switch" title="Natural Girl Voice Language">
+        <button class="lang-opt-btn active" id="voiceHindiBtn">1 Hindi</button>
+        <button class="lang-opt-btn" id="voiceEnglishBtn">2 English</button>
+      </div>
       <span class="status-chip" id="gatewayStatus">Syncing...</span>
       <button class="icon-btn" id="clearChatBtn">Clear</button>
       <button class="icon-btn" id="logoutBtn" style="color:#ff453a;">Exit</button>
@@ -699,7 +746,7 @@
   <!-- CHAT FEED -->
   <main id="chatFeed">
     <div class="info-banner">
-      Sabhi ticked AIs <b>Fast Reply</b> denge. Niche <b>Live Speak</b> dabakar Gemini ki tarah direct voice mein baat karein!
+      Sabhi ticked AIs <b>Fast Reply</b> denge. Upar se <b>1 Hindi</b> ya <b>2 English</b> natural girl voice chunein — chat permanent save rahegi!
     </div>
   </main>
 
@@ -714,7 +761,7 @@
 
   <!-- GEMINI-STYLE LIVE SPEAK OVERLAY -->
   <div class="live-overlay" id="liveOverlay">
-    <div class="live-top-tag"><span class="live-dot"></span> DUG DUG Live • All AIs Listening</div>
+    <div class="live-top-tag" id="liveModeBadge"><span class="live-dot"></span> DUG DUG Live • Hindi Girl Voice</div>
 
     <div class="gemini-orb-wrap" id="geminiOrbWrap">
       <div class="gemini-orb"></div>
@@ -722,7 +769,7 @@
 
     <div class="live-transcript-box">
       <div id="liveStateTitle">Boliye, main sun raha hoon...</div>
-      <div id="liveCaption">Aapki aawaz sunte hi sabhi AIs jawab denge aur top AI bolkar sunayega.</div>
+      <div id="liveCaption">Aapki aawaz sunte hi sabhi AIs jawab denge aur natural girl voice mein sunayegi.</div>
     </div>
 
     <div class="live-controls">
@@ -755,10 +802,12 @@
     let gatewayKeys = { primary: "", backup: "", active: false };
     let useBackup = false;
 
-    const STORAGE_KEY_CHAT = "dugdug_ios27_local_chat_v4";
+    const STORAGE_KEY_CHAT = "dugdug_ios27_permanent_chat_v1";
     const STORAGE_KEY_SELECTED = "dugdug_ios27_selected_ais_v4";
+    const STORAGE_KEY_VOICE_LANG = "dugdug_ios27_voice_lang_v1";
     const EMOJIS = ["❤️", "😂", "🔥", "👍", "😮"];
 
+    // All 4 AI Models + DeepSeek multi-fallback fix
     const AI_MEMBERS = [
       {
         id: "gemini",
@@ -767,10 +816,11 @@
         short: "G",
         models: [
           "google/gemini-2.0-flash-exp:free",
+          "google/gemini-2.0-flash-lite-preview-02-05:free",
           "openrouter/free"
         ],
         color: "#64d2ff",
-        prompt: "Tum Gemini ho, DUG DUG group chat ke sabse fast aur smart AI dost. Hinglish mein crisp, natural aur 1-2 lines mein seedha jawab do."
+        prompt: "Tum Gemini ho, DUG DUG group chat ke sabse fast aur smart AI dost. Crisp, natural aur 1-2 lines mein seedha jawab do."
       },
       {
         id: "llama",
@@ -783,7 +833,7 @@
           "openrouter/free"
         ],
         color: "#bf5af2",
-        prompt: "Tum Llama ho, DUG DUG group chat ke sharp aur logical member. Hinglish mein 1-2 lines mein seedha aur point-to-point jawab do."
+        prompt: "Tum Llama ho, DUG DUG group chat ke sharp aur logical member. 1-2 lines mein seedha aur point-to-point jawab do."
       },
       {
         id: "deepseek",
@@ -791,11 +841,13 @@
         role: "Thinker",
         short: "D",
         models: [
+          "deepseek/deepseek-chat:free",
           "deepseek/deepseek-chat-v3-0324:free",
+          "qwen/qwen-2.5-72b-instruct:free",
           "openrouter/free"
         ],
         color: "#ff9f0a",
-        prompt: "Tum DeepSeek ho, DUG DUG group chat ke witty aur deep thinker dost. Hinglish mein 1-2 lines mein smart jawab do."
+        prompt: "Tum DeepSeek ho, DUG DUG group chat ke witty aur deep thinker dost. 1-2 lines mein smart aur direct jawab do."
       },
       {
         id: "zara",
@@ -808,13 +860,14 @@
           "openrouter/free"
         ],
         color: "#30d158",
-        prompt: "Tum Zara ho, DUG DUG group chat ki energetic aur friendly member. Hinglish mein short 1-2 lines mein jawab do."
+        prompt: "Tum Zara ho, DUG DUG group chat ki energetic aur friendly member. Short 1-2 lines mein jawab do."
       }
     ];
 
     let selectedAIIds = JSON.parse(localStorage.getItem(STORAGE_KEY_SELECTED)) || ["gemini", "llama", "deepseek", "zara"];
     let localMessages = JSON.parse(localStorage.getItem(STORAGE_KEY_CHAT)) || [];
     let currentUserName = localStorage.getItem("dugdug_username") || "Member";
+    let voiceLangMode = localStorage.getItem(STORAGE_KEY_VOICE_LANG) || "hi"; // 'hi' = 1 Hindi, 'en' = 2 English
     let autoTalkEnabled = false;
     let autoTalkInterval = null;
     let userPriorityInterrupt = false;
@@ -829,7 +882,98 @@
     const typingStatus = document.getElementById("typingStatus");
     const msgInput = document.getElementById("msgInput");
     const sendBtn = document.getElementById("sendBtn");
+    const voiceHindiBtn = document.getElementById("voiceHindiBtn");
+    const voiceEnglishBtn = document.getElementById("voiceEnglishBtn");
+    const liveModeBadge = document.getElementById("liveModeBadge");
 
+    // =========================================================
+    // NATURAL HUMAN GIRL VOICE ENGINE (1 HINDI / 2 ENGLISH)
+    // =========================================================
+    let availableVoices = [];
+    function loadSystemVoices() {
+      if ("speechSynthesis" in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+    }
+    loadSystemVoices();
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = loadSystemVoices;
+    }
+
+    function pickBestGirlVoice(langMode) {
+      if (!availableVoices.length) loadSystemVoices();
+      const femaleHints = [
+        "female", "woman", "girl", "swara", "neerja", "heera", "kalpana", "lekha",
+        "aditi", "raveena", "aria", "jenny", "samantha", "zira", "susan", "hazel",
+        "victoria", "karen", "moira", "tessa", "veena", "google हिन्दी", "google uk english female"
+      ];
+
+      if (langMode === "hi") {
+        const hindiVoices = availableVoices.filter(v =>
+          v.lang.toLowerCase().includes("hi") || v.name.toLowerCase().includes("hindi") || v.name.toLowerCase().includes("हिन्दी")
+        );
+        const hiFemale = hindiVoices.find(v => femaleHints.some(h => v.name.toLowerCase().includes(h)));
+        if (hiFemale) return hiFemale;
+        if (hindiVoices.length) return hindiVoices[0];
+      }
+
+      const enVoices = availableVoices.filter(v => v.lang.toLowerCase().startsWith("en"));
+      const enFemale = enVoices.find(v => femaleHints.some(h => v.name.toLowerCase().includes(h)));
+      if (enFemale) return enFemale;
+      return enVoices[0] || availableVoices[0] || null;
+    }
+
+    function updateVoiceLangUI() {
+      if (voiceLangMode === "hi") {
+        voiceHindiBtn.classList.add("active");
+        voiceEnglishBtn.classList.remove("active");
+        liveModeBadge.innerHTML = `<span class="live-dot"></span> DUG DUG Live • Hindi Girl Voice`;
+      } else {
+        voiceEnglishBtn.classList.add("active");
+        voiceHindiBtn.classList.remove("active");
+        liveModeBadge.innerHTML = `<span class="live-dot"></span> DUG DUG Live • English Girl Voice`;
+      }
+      localStorage.setItem(STORAGE_KEY_VOICE_LANG, voiceLangMode);
+    }
+
+    voiceHindiBtn.addEventListener("click", () => {
+      voiceLangMode = "hi";
+      updateVoiceLangUI();
+    });
+
+    voiceEnglishBtn.addEventListener("click", () => {
+      voiceLangMode = "en";
+      updateVoiceLangUI();
+    });
+
+    updateVoiceLangUI();
+
+    function buildNaturalUtterance(text) {
+      // Clean emojis & markdown symbols for smooth human-like speech
+      const cleanSpeech = text
+        .replace(/[\u{1F600}-\u{1F6FF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}|\u{1F900}-\u{1F9FF}]/gu, "")
+        .replace(/[*#_`~]/g, "")
+        .trim();
+
+      const utter = new SpeechSynthesisUtterance(cleanSpeech || text);
+      const chosenVoice = pickBestGirlVoice(voiceLangMode);
+      if (chosenVoice) utter.voice = chosenVoice;
+      utter.lang = voiceLangMode === "hi" ? "hi-IN" : "en-US";
+      utter.pitch = 1.14; // Soft natural female pitch
+      utter.rate = 1.02;  // Smooth human cadence
+      return utter;
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = buildNaturalUtterance(text);
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================
+    // PROFILE & FIRESTORE GATEWAY
+    // =========================================================
     function showErrorBanner(msg) {
       const div = document.createElement("div");
       div.className = "error-banner";
@@ -896,7 +1040,7 @@
     // =========================================================
     function saveSelectedAIs() {
       localStorage.setItem(STORAGE_KEY_SELECTED, JSON.stringify(selectedAIIds));
-      activeSquadText.textContent = `${selectedAIIds.length} AIs Ready • Fast Reply`;
+      activeSquadText.textContent = `${selectedAIIds.length} AIs Ready • Permanent Save`;
     }
 
     function renderTopStoriesBar() {
@@ -939,20 +1083,14 @@
     }
 
     // =========================================================
-    // CHAT STORAGE & RENDER
+    // PERMANENT LOCAL STORAGE CHAT (NO AUTO-DELETE)
     // =========================================================
     function saveMessagesToPhone() {
-      if (localMessages.length > 120) localMessages = localMessages.slice(-120);
-      localStorage.setItem(STORAGE_KEY_CHAT, JSON.stringify(localMessages));
-    }
-
-    function speakText(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "hi-IN";
-      utter.rate = 1.04;
-      window.speechSynthesis.speak(utter);
+      try {
+        localStorage.setItem(STORAGE_KEY_CHAT, JSON.stringify(localMessages));
+      } catch (err) {
+        console.warn("Storage full warning:", err);
+      }
     }
 
     function renderAllMessages() {
@@ -1038,7 +1176,7 @@
     }
 
     document.getElementById("clearChatBtn").addEventListener("click", () => {
-      if (confirm("Phone se chat history clear karein?")) {
+      if (confirm("Kya aap permanent saved chat history clear karna chahte hain?")) {
         localMessages = [];
         localStorage.removeItem(STORAGE_KEY_CHAT);
         renderAllMessages();
@@ -1046,7 +1184,7 @@
     });
 
     // =========================================================
-    // MULTI-MODEL FALLBACK ENGINE (NON-EMPTY REPLY FIX)
+    // MULTI-MODEL FALLBACK ENGINE (DEEPSEEK + ALL MODELS FIXED)
     // =========================================================
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -1074,7 +1212,7 @@
           body: JSON.stringify({
             model: modelId,
             messages: [{ role: "system", content: systemText }, ...contextMessages],
-            max_tokens: 500,
+            max_tokens: 550,
             temperature: 0.8
           })
         });
@@ -1088,7 +1226,6 @@
         const msgObj = data.choices?.[0]?.message || {};
         let content = (msgObj.content || "").trim();
 
-        // Agar model ne reasoning mein likha aur content khali chhoda ho
         if (!content && msgObj.reasoning) {
           const lines = msgObj.reasoning.trim().split("\n").filter(Boolean);
           content = lines[lines.length - 1].slice(0, 180);
@@ -1105,8 +1242,12 @@
     async function fetchGuaranteedAIReply(aiMember, extraInstruction = "", staggerMs = 0) {
       if (staggerMs > 0) await sleep(staggerMs);
 
+      const langRule = voiceLangMode === "hi"
+        ? "Hinglish / Hindi mein natural aur sweet female friend ki tarah jawab do."
+        : "Reply in natural, friendly conversational English like a warm female friend.";
+
       const context = buildConversationContext();
-      const sysPrompt = `${aiMember.prompt} ${extraInstruction}`;
+      const sysPrompt = `${aiMember.prompt} ${langRule} ${extraInstruction}`;
       const keysToTry = [
         useBackup ? gatewayKeys.backup : gatewayKeys.primary,
         useBackup ? gatewayKeys.primary : gatewayKeys.backup
@@ -1203,7 +1344,7 @@
         try {
           const reply = await fetchGuaranteedAIReply(
             ai,
-            `User '${currentUserName}' ne abhi kaha hai: "${cleanText}". Seedha is par short (1-2 lines) aur natural Hinglish mein jawab do.`,
+            `User '${currentUserName}' ne abhi kaha hai: "${cleanText}". Seedha is par short (1-2 lines) jawab do.`,
             idx * 220
           );
           if (reply) {
@@ -1249,7 +1390,7 @@
     });
 
     // =========================================================
-    // GEMINI-STYLE LIVE SPEAK (VOICE CONVERSATION LOOP)
+    // GEMINI-STYLE LIVE SPEAK (NATURAL GIRL VOICE LOOP)
     // =========================================================
     const liveOverlay = document.getElementById("liveOverlay");
     const geminiOrbWrap = document.getElementById("geminiOrbWrap");
@@ -1274,7 +1415,7 @@
       } catch (e) {}
 
       recognition = new SpeechRecognition();
-      recognition.lang = "hi-IN";
+      recognition.lang = voiceLangMode === "hi" ? "hi-IN" : "en-US";
       recognition.interimResults = true;
       recognition.continuous = false;
 
@@ -1282,8 +1423,10 @@
 
       recognition.onstart = () => {
         geminiOrbWrap.className = "gemini-orb-wrap listening";
-        liveStateTitle.textContent = "Boliye, main sun raha hoon...";
-        liveCaption.textContent = "Aapki aawaz sunte hi sabhi AIs jawab denge...";
+        liveStateTitle.textContent = voiceLangMode === "hi" ? "Boliye, main sun rahi hoon..." : "Speak now, I'm listening...";
+        liveCaption.textContent = voiceLangMode === "hi"
+          ? "Aapki aawaz sunte hi sabhi AIs jawab denge..."
+          : "All AIs will reply as soon as you finish speaking...";
       };
 
       recognition.onresult = (event) => {
@@ -1301,7 +1444,7 @@
         const spoken = finalTranscript.trim();
         if (spoken) {
           geminiOrbWrap.className = "gemini-orb-wrap";
-          liveStateTitle.textContent = "Sabhi AIs soch rahe hain...";
+          liveStateTitle.textContent = voiceLangMode === "hi" ? "Sabhi AIs soch rahe hain..." : "AIs are thinking...";
           sendUserMessage(spoken, true);
         } else {
           setTimeout(() => { if (isLiveModeOpen) startLiveRecognition(); }, 400);
@@ -1321,7 +1464,7 @@
     function speakInLiveMode(aiName, replyText) {
       if (!isLiveModeOpen) return;
       geminiOrbWrap.className = "gemini-orb-wrap speaking";
-      liveStateTitle.textContent = `${aiName} bol raha hai...`;
+      liveStateTitle.textContent = voiceLangMode === "hi" ? `${aiName} bol rahi hai...` : `${aiName} is speaking...`;
       liveCaption.textContent = replyText;
 
       if (!("speechSynthesis" in window)) {
@@ -1330,9 +1473,7 @@
       }
 
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(replyText);
-      utter.lang = "hi-IN";
-      utter.rate = 1.05;
+      const utter = buildNaturalUtterance(replyText);
 
       utter.onend = () => {
         if (isLiveModeOpen) {
