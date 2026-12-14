@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="no-referrer" />
 
   <title>Login — Dug Dug + AI</title>
@@ -23,7 +22,6 @@
       box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
-      -webkit-touch-callout: none;
     }
 
     html, body {
@@ -36,13 +34,6 @@
       inset: 0;
       background: #060811;
       color: #ffffff;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    input {
-      user-select: text;
-      -webkit-user-select: text;
     }
 
     .liquid-canvas {
@@ -428,30 +419,9 @@
       font-size: 0.72rem;
       color: rgba(255, 255, 255, 0.52);
     }
-
-    #security-lock-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 999999;
-      background: #060811;
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 24px;
-      color: #ff6b81;
-      font-weight: 700;
-    }
   </style>
 </head>
 <body>
-
-  <!-- Tamper & Inspection Shield Overlay -->
-  <div id="security-lock-screen">
-    <p style="font-size: 1.25rem; margin-bottom: 8px;">🔒 Security Shield Active</p>
-    <p style="font-size: 0.88rem; color: rgba(255,255,255,0.68); font-weight: 500;">Unauthorized inspection, source viewing, or tampering is strictly blocked.</p>
-  </div>
 
   <div class="liquid-canvas">
     <div class="orb orb-1"></div>
@@ -536,7 +506,7 @@
       </form>
 
       <div class="security-footer">
-        <span>🛡️ Tamper-Shielded • Server Verified</span>
+        <span>🛡️ Hash-Shielded • Server Verified</span>
       </div>
     </main>
   </div>
@@ -561,79 +531,6 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    /* =========================================================
-       1. ANTI-TAMPERING, ANTI-INSPECTION & DOM INTEGRITY GUARD
-       ========================================================= */
-    const lockScreen = document.getElementById("security-lock-screen");
-    const triggerLock = () => {
-      if (lockScreen) {
-        lockScreen.style.display = "flex";
-      }
-      document.body.innerHTML = "";
-      document.body.appendChild(lockScreen);
-    };
-
-    // Prevent iframe embedding (Clickjacking protection)
-    if (window.top !== window.self) {
-      try {
-        window.top.location = window.self.location;
-      } catch (_) {
-        triggerLock();
-      }
-    }
-
-    // Block right-click, drag, save, source view, and DevTools shortcuts
-    ["contextmenu", "dragstart", "copy", "cut"].forEach((evt) => {
-      document.addEventListener(evt, (e) => {
-        if (e.target && e.target.tagName === "INPUT") return;
-        e.preventDefault();
-      }, true);
-    });
-
-    document.addEventListener("keydown", (e) => {
-      const k = (e.key || "").toUpperCase();
-      if (
-        e.key === "F12" ||
-        (e.ctrlKey && e.shiftKey && ["I", "J", "C", "K", "M"].includes(k)) ||
-        (e.metaKey && e.altKey && ["I", "J", "C", "U"].includes(k)) ||
-        (e.ctrlKey && ["U", "S", "P"].includes(k)) ||
-        (e.metaKey && ["U", "S", "P"].includes(k))
-      ) {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
-      }
-    }, true);
-
-    // Desktop-only docked DevTools detection (safe on mobile keyboards)
-    const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-    if (!isMobileDevice) {
-      setInterval(() => {
-        console.clear();
-        if (window.outerWidth - window.innerWidth > 180 || window.outerHeight - window.innerHeight > 180) {
-          triggerLock();
-        }
-      }, 1500);
-    }
-
-    // Protect critical DOM nodes & scripts from live tampering/injection
-    const domGuard = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        for (const node of m.addedNodes) {
-          if (node.nodeName === "SCRIPT" || node.nodeName === "IFRAME") {
-            triggerLock();
-          }
-        }
-        if (m.target && m.target.id === "security-lock-screen") {
-          triggerLock();
-        }
-      }
-    });
-    domGuard.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
-
-    /* =========================================================
-       2. HEX-XOR CIPHER VAULT FOR FIREBASE CREDENTIALS
-       ========================================================= */
     const cipherVault = Object.freeze({
       key: [0x44, 0x75, 0x67, 0x44, 0x75, 0x67, 0x41, 0x49],
       data: {
@@ -674,16 +571,13 @@
     const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
     Object.keys(firebaseConfig).forEach((k) => { firebaseConfig[k] = null; });
 
-    /* =========================================================
-       3. SANITIZATION, AUTHENTICATION & UI STATE
-       ========================================================= */
     const sanitizeInput = (str) => str.replace(/[<>"'`;(){}\[\]\\]/g, "").trim();
 
     let isSignupMode = false;
     let failedAttempts = 0;
     let lockUntil = 0;
 
-    const ui = Object.freeze({
+    const ui = {
       card: document.getElementById("auth-card"),
       tabs: document.getElementById("mode-tabs"),
       form: document.getElementById("auth-form"),
@@ -705,7 +599,7 @@
       submitBtn: document.getElementById("submit-btn"),
       errorAlert: document.getElementById("auth-error-alert"),
       togglePass: document.getElementById("toggle-pass")
-    });
+    };
 
     function showError(msg = "⚠️ Please check your details") {
       ui.errorAlert.textContent = msg;
