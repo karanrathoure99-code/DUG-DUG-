@@ -157,7 +157,7 @@
       40%, 60% { transform: translate3d(6px, 0, 0); }
     }
 
-    /* --- HEADER (Side-By-Side in Sign-Up Mode so Logo Never Cuts) --- */
+    /* --- HEADER --- */
     .auth-header {
       text-align: center;
       margin-bottom: clamp(12px, 2vh, 18px);
@@ -252,6 +252,7 @@
       background: rgba(0, 0, 0, 0.32);
       border: 1px solid rgba(255, 255, 255, 0.16);
       margin-bottom: clamp(10px, 1.8vh, 16px);
+      transition: opacity 0.35s var(--spring-ease), transform 0.35s var(--spring-ease);
     }
 
     .tab-btn {
@@ -270,6 +271,17 @@
       background: rgba(255, 255, 255, 0.2);
       color: #ffffff;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    }
+
+    /* Form Container with Smooth Vanish Transition */
+    #auth-form {
+      transition: opacity 0.4s var(--spring-ease), transform 0.4s var(--spring-ease);
+    }
+
+    .form-vanish {
+      opacity: 0 !important;
+      transform: scale(0.9) translateY(-10px) !important;
+      pointer-events: none;
     }
 
     /* Form Inputs */
@@ -423,6 +435,70 @@
       to { transform: rotate(360deg); }
     }
 
+    /* --- LIQUID GLASS SUCCESS CHECKMARK OVERLAY --- */
+    #success-checkmark-view {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 10px;
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 0.45s var(--bounce-ease), transform 0.45s var(--bounce-ease);
+    }
+
+    #success-checkmark-view.active {
+      display: flex;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .check-glass-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(0, 255, 170, 0.28), rgba(0, 225, 255, 0.14));
+      border: 2px solid rgba(110, 255, 200, 0.75);
+      box-shadow:
+        0 16px 35px rgba(0, 255, 170, 0.35),
+        inset 0 2px 4px rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      animation: popCheck 0.6s var(--bounce-ease) forwards;
+    }
+
+    @keyframes popCheck {
+      0% { transform: scale(0.4); }
+      70% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    .check-svg path {
+      stroke-dasharray: 50;
+      stroke-dashoffset: 50;
+      animation: drawTick 0.55s var(--spring-ease) forwards 0.2s;
+    }
+
+    @keyframes drawTick {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .success-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .success-sub {
+      font-size: 0.84rem;
+      color: #8affd4;
+      font-weight: 500;
+    }
+
     .security-footer {
       margin-top: 10px;
       text-align: center;
@@ -482,13 +558,24 @@
       </div>
 
       <!-- Mode Switcher -->
-      <div class="mode-tabs">
+      <div class="mode-tabs" id="mode-tabs">
         <button type="button" class="tab-btn active" id="tab-login">Login</button>
         <button type="button" class="tab-btn" id="tab-signup">Create Account</button>
       </div>
 
       <!-- Error Alert -->
       <div id="auth-error-alert" role="alert">⚠️ Please check your details</div>
+
+      <!-- Success Tick Animation View (Shown after Server Confirms Account Creation) -->
+      <div id="success-checkmark-view" aria-live="polite">
+        <div class="check-glass-circle">
+          <svg class="check-svg" width="42" height="42" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13L9 17L19 7" stroke="#6EFFC8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="success-title">Account Created!</div>
+        <div class="success-sub">Server Verified • Shifting to Login...</div>
+      </div>
 
       <form id="auth-form" autocomplete="off" novalidate>
         <div class="form-group signup-only" id="group-username">
@@ -536,19 +623,21 @@
     </main>
   </div>
 
-  <!-- Verified Hex-Stream Ciphered Firebase Runtime -->
+  <!-- Fast-Connect Hex-Stream Ciphered Firebase Runtime -->
   <script type="module">
     import { initializeApp as _0x1a } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAnalytics as _0x1b } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
     import {
       getAuth as _0x1c,
       signInWithEmailAndPassword as _0x1d,
-      createUserWithEmailAndPassword as _0x1e
+      createUserWithEmailAndPassword as _0x1e,
+      signOut as _0x1g
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
-      getFirestore as _0x1f,
+      initializeFirestore as _0x1f,
       doc as _0x2a,
       setDoc as _0x2b,
+      getDoc as _0x2g,
       collection as _0x2c,
       query as _0x2d,
       where as _0x2e,
@@ -557,7 +646,7 @@
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     /* =========================================================
-       100% ACCURATE HEX-XOR CIPHER VAULT
+       HEX-XOR CIPHER VAULT
        ========================================================= */
     const _0xVault = Object.freeze({
       _k: [0x44, 0x75, 0x67, 0x44, 0x75, 0x67, 0x41, 0x49],
@@ -598,7 +687,8 @@
     } catch (_) {}
 
     const _0xAuth = _0x1c(_0xApp);
-    const _0xDb = _0x1f(_0xApp);
+    // Auto-detect long-polling prevents 10s WebSocket hangs on mobile networks
+    const _0xDb = _0x1f(_0xApp, { experimentalAutoDetectLongPolling: true });
 
     Object.keys(_0xCfg).forEach((k) => { _0xCfg[k] = null; });
 
@@ -640,7 +730,7 @@
     const _0xClean = (s) => s.replace(/[<>"'`;(){}\[\]\\]/g, "").trim();
 
     /* =========================================================
-       UI STATE, SIDE-LOGO SHIFT, FORGOT PASSWORD & SERVER AUTH
+       UI STATE, PARALLEL SERVER CHECK & SUCCESS CHECKMARK FLOW
        ========================================================= */
     let _0xMode = false;
     let _0xTries = 0;
@@ -648,6 +738,9 @@
 
     const _0xEl = {
       card: document.getElementById("auth-card"),
+      tabs: document.getElementById("mode-tabs"),
+      form: document.getElementById("auth-form"),
+      tick: document.getElementById("success-checkmark-view"),
       tLog: document.getElementById("tab-login"),
       tReg: document.getElementById("tab-signup"),
       gUsr: document.getElementById("group-username"),
@@ -677,17 +770,17 @@
 
     const _0xHideErr = () => _0xEl.err.classList.remove("show");
 
-    const _0xBusy = (st) => {
+    const _0xBusy = (st, customLabel = "") => {
       _0xEl.sBtn.disabled = st;
       _0xEl.bSpn.style.display = st ? "inline-block" : "none";
       _0xEl.bTxt.textContent = st
-        ? "Verifying on Server..."
+        ? (customLabel || "Verifying on Server...")
         : _0xMode
           ? "Create Permanent Account"
           : "Verify & Login";
     };
 
-    _0xEl.tLog.addEventListener("click", () => {
+    function _0xSwitchToLogin(prefillEmail = "") {
       _0xMode = false;
       _0xHideErr();
       _0xEl.card.classList.remove("compact-mode");
@@ -698,9 +791,13 @@
       _0xEl.fRow.style.display = "flex";
       _0xEl.iLbl.textContent = "Gmail, Phone Number or Username";
       _0xEl.iInp.placeholder = "Enter Gmail, Phone or Username";
+      if (prefillEmail) _0xEl.iInp.value = prefillEmail;
+      _0xEl.pInp.value = "";
       _0xEl.sub.textContent = "Sign in securely to your permanent account";
       _0xEl.bTxt.textContent = "Verify & Login";
-    });
+    }
+
+    _0xEl.tLog.addEventListener("click", () => _0xSwitchToLogin());
 
     _0xEl.tReg.addEventListener("click", () => {
       _0xMode = true;
@@ -740,7 +837,7 @@
       return !sU.empty ? sU.docs[0].data().email : null;
     }
 
-    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+    _0xEl.form.addEventListener("submit", async (e) => {
       e.preventDefault();
       _0xHideErr();
 
@@ -758,7 +855,7 @@
         return;
       }
 
-      _0xBusy(true);
+      _0xBusy(true, _0xMode ? "Creating & Verifying ID..." : "Verifying on Server...");
 
       try {
         if (_0xMode) {
@@ -776,8 +873,11 @@
             return;
           }
 
-          const exU = await _0x2f(_0x2d(_0x2c(_0xDb, "users"), _0x2e("username", "==", uName)));
-          const exP = await _0x2f(_0x2d(_0x2c(_0xDb, "users"), _0x2e("phone", "==", pNum)));
+          // 1. Parallel Check for Username & Phone (2x Faster)
+          const [exU, exP] = await Promise.all([
+            _0x2f(_0x2d(_0x2c(_0xDb, "users"), _0x2e("username", "==", uName))),
+            _0x2f(_0x2d(_0x2c(_0xDb, "users"), _0x2e("phone", "==", pNum)))
+          ]);
 
           if (!exU.empty || !exP.empty) {
             _0xBusy(false);
@@ -785,9 +885,11 @@
             return;
           }
 
+          // 2. Create Auth Account & Save Profile to Firestore
           const cred = await _0x1e(_0xAuth, mail, pwVal);
+          const userRef = _0x2a(_0xDb, "users", cred.user.uid);
 
-          await _0x2b(_0x2a(_0xDb, "users", cred.user.uid), {
+          await _0x2b(userRef, {
             uid: cred.user.uid,
             username: uName,
             phone: pNum,
@@ -795,10 +897,43 @@
             createdAt: _0x3a()
           });
 
-          localStorage.setItem("dugdug_user_token", cred.user.uid);
-          window.location.replace("home.html");
+          // 3. Confirm Data Exists on Firebase Server before Showing Success
+          const confirmSnap = await _0x2g(userRef);
+          if (!confirmSnap.exists()) {
+            throw new Error("SERVER_CONFIRM_FAILED");
+          }
+
+          // Sign out temporary signup session so user explicitly logs in
+          await _0x1g(_0xAuth);
+          _0xBusy(false);
+
+          // 4. Vanish Create Account Form & Show Liquid Glass Tick Animation
+          _0xEl.form.classList.add("form-vanish");
+          _0xEl.tabs.classList.add("form-vanish");
+
+          setTimeout(() => {
+            _0xEl.form.style.display = "none";
+            _0xEl.tabs.style.display = "none";
+            _0xEl.tick.classList.add("active");
+
+            // 5. Auto-Shift to Login Tab after 2 Seconds (2000ms)
+            setTimeout(() => {
+              _0xEl.tick.classList.remove("active");
+              _0xEl.form.style.display = "block";
+              _0xEl.tabs.style.display = "grid";
+              _0xEl.uInp.value = "";
+              _0xEl.mInp.value = "";
+              _0xSwitchToLogin(mail);
+
+              requestAnimationFrame(() => {
+                _0xEl.form.classList.remove("form-vanish");
+                _0xEl.tabs.classList.remove("form-vanish");
+              });
+            }, 2000);
+          }, 350);
 
         } else {
+          // --- LOGIN FLOW ---
           const targetMail = await _0xResolve(idVal);
           if (!targetMail) throw new Error("auth/user-not-found");
 
