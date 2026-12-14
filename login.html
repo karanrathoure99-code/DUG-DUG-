@@ -252,7 +252,6 @@
       background: rgba(0, 0, 0, 0.32);
       border: 1px solid rgba(255, 255, 255, 0.16);
       margin-bottom: clamp(10px, 1.8vh, 16px);
-      transition: opacity 0.35s var(--spring-ease), transform 0.35s var(--spring-ease);
     }
 
     .tab-btn {
@@ -273,15 +272,20 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.5);
     }
 
-    /* Form Container with Smooth Vanish Transition */
-    #auth-form {
-      transition: opacity 0.4s var(--spring-ease), transform 0.4s var(--spring-ease);
+    /* Smooth Fade-In for Form */
+    .fade-in-view {
+      animation: viewFadeIn 0.38s var(--spring-ease) forwards;
     }
 
-    .form-vanish {
-      opacity: 0 !important;
-      transform: scale(0.9) translateY(-10px) !important;
-      pointer-events: none;
+    @keyframes viewFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     /* Form Inputs */
@@ -435,7 +439,7 @@
       to { transform: rotate(360deg); }
     }
 
-    /* --- LIQUID GLASS SUCCESS CHECKMARK OVERLAY --- */
+    /* --- LIQUID GLASS SUCCESS CHECKMARK OVERLAY (Guaranteed Visible & Smooth) --- */
     #success-checkmark-view {
       display: none;
       flex-direction: column;
@@ -443,15 +447,22 @@
       justify-content: center;
       padding: 28px 10px;
       text-align: center;
-      opacity: 0;
-      transform: scale(0.7);
-      transition: opacity 0.45s var(--bounce-ease), transform 0.45s var(--bounce-ease);
     }
 
     #success-checkmark-view.active {
       display: flex;
-      opacity: 1;
-      transform: scale(1);
+      animation: successReveal 0.45s var(--bounce-ease) forwards;
+    }
+
+    @keyframes successReveal {
+      from {
+        opacity: 0;
+        transform: scale(0.75);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
 
     .check-glass-circle {
@@ -467,19 +478,12 @@
       align-items: center;
       justify-content: center;
       margin-bottom: 16px;
-      animation: popCheck 0.6s var(--bounce-ease) forwards;
-    }
-
-    @keyframes popCheck {
-      0% { transform: scale(0.4); }
-      70% { transform: scale(1.12); }
-      100% { transform: scale(1); }
     }
 
     .check-svg path {
       stroke-dasharray: 50;
       stroke-dashoffset: 50;
-      animation: drawTick 0.55s var(--spring-ease) forwards 0.2s;
+      animation: drawTick 0.5s var(--spring-ease) forwards 0.15s;
     }
 
     @keyframes drawTick {
@@ -577,6 +581,7 @@
         <div class="success-sub">Server Verified • Shifting to Login...</div>
       </div>
 
+      <!-- Main Login / Create Account Form -->
       <form id="auth-form" autocomplete="off" novalidate>
         <div class="form-group signup-only" id="group-username">
           <label class="input-label" for="reg-username">Unique Username</label>
@@ -623,74 +628,72 @@
     </main>
   </div>
 
-  <!-- Fast-Connect Hex-Stream Ciphered Firebase Runtime -->
+  <!-- Clean, Reliable & Ciphered Firebase Runtime -->
   <script type="module">
-    import { initializeApp as _0x1a } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getAnalytics as _0x1b } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
     import {
-      getAuth as _0x1c,
-      signInWithEmailAndPassword as _0x1d,
-      createUserWithEmailAndPassword as _0x1e,
-      signOut as _0x1g
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
-      initializeFirestore as _0x1f,
-      doc as _0x2a,
-      setDoc as _0x2b,
-      getDoc as _0x2g,
-      collection as _0x2c,
-      query as _0x2d,
-      where as _0x2e,
-      getDocs as _0x2f,
-      serverTimestamp as _0x3a
+      initializeFirestore,
+      doc,
+      setDoc,
+      collection,
+      query,
+      where,
+      getDocs,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     /* =========================================================
-       HEX-XOR CIPHER VAULT
+       HEX-XOR CIPHER VAULT FOR FIREBASE CREDENTIALS
        ========================================================= */
-    const _0xVault = Object.freeze({
-      _k: [0x44, 0x75, 0x67, 0x44, 0x75, 0x67, 0x41, 0x49],
-      _d: {
-        _a: "053c1d1c260e053a75392a47413772053e12207371280c740e3f25360f09133b2e07132f1103311c",
-        _b: "3407082e10043564747571157600222a691712214d6c751326587e7725692720361005250412317d271a0a",
-        _c: "3407082e10043564747571157600222a691712214d6c751326587e7725",
-        _d: "3407082e10043564747571157600222a691712214d6c751326587e77256927203610052504123167301a152612026f283405",
-        _e: "764474702212797f76477773",
-        _f: "754f747646424447415d764770527b252354424143462571754f757e465c727370",
-        _g: "03580b1522517779714d5f14"
+    const cipherVault = Object.freeze({
+      key: [0x44, 0x75, 0x67, 0x44, 0x75, 0x67, 0x41, 0x49],
+      data: {
+        a: "053c1d1c260e053a75392a47413772053e12207371280c740e3f25360f09133b2e07132f1103311c",
+        b: "3407082e10043564747571157600222a691712214d6c751326587e7725692720361005250412317d271a0a",
+        c: "3407082e10043564747571157600222a691712214d6c751326587e7725",
+        d: "3407082e10043564747571157600222a691712214d6c751326587e77256927203610052504123167301a152612026f283405",
+        e: "764474702212797f76477773",
+        f: "754f747646424447415d764770527b252354424143462571754f757e465c727370",
+        g: "03580b1522517779714d5f14"
       },
-      _u(hex) {
+      unlock(hex) {
         let out = "";
         for (let i = 0; i < hex.length; i += 2) {
           const byte = parseInt(hex.substr(i, 2), 16);
-          out += String.fromCharCode(byte ^ this._k[(i / 2) % this._k.length]);
+          out += String.fromCharCode(byte ^ this.key[(i / 2) % this.key.length]);
         }
         return out;
       }
     });
 
-    const _0xCfg = {
-      apiKey: _0xVault._u(_0xVault._d._a),
-      authDomain: _0xVault._u(_0xVault._d._b),
-      projectId: _0xVault._u(_0xVault._d._c),
-      storageBucket: _0xVault._u(_0xVault._d._d),
-      messagingSenderId: _0xVault._u(_0xVault._d._e),
-      appId: _0xVault._u(_0xVault._d._f),
-      measurementId: _0xVault._u(_0xVault._d._g)
+    const firebaseConfig = {
+      apiKey: cipherVault.unlock(cipherVault.data.a),
+      authDomain: cipherVault.unlock(cipherVault.data.b),
+      projectId: cipherVault.unlock(cipherVault.data.c),
+      storageBucket: cipherVault.unlock(cipherVault.data.d),
+      messagingSenderId: cipherVault.unlock(cipherVault.data.e),
+      appId: cipherVault.unlock(cipherVault.data.f),
+      measurementId: cipherVault.unlock(cipherVault.data.g)
     };
 
-    const _0xApp = _0x1a(_0xCfg);
+    const app = initializeApp(firebaseConfig);
     try {
       if (location.protocol.startsWith("http")) {
-        _0x1b(_0xApp);
+        getAnalytics(app);
       }
     } catch (_) {}
 
-    const _0xAuth = _0x1c(_0xApp);
-    // Auto-detect long-polling prevents 10s WebSocket hangs on mobile networks
-    const _0xDb = _0x1f(_0xApp, { experimentalAutoDetectLongPolling: true });
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 
-    Object.keys(_0xCfg).forEach((k) => { _0xCfg[k] = null; });
+    Object.keys(firebaseConfig).forEach((k) => { firebaseConfig[k] = null; });
 
     /* =========================================================
        ANTI-TAMPER, NO-ZOOM & INPUT SANITIZATION SHIELD
@@ -719,148 +722,166 @@
       }
     }, true);
 
-    const _0xLock = document.getElementById("security-lock-screen");
+    const lockScreen = document.getElementById("security-lock-screen");
     setInterval(() => {
       console.clear();
       if (window.outerWidth - window.innerWidth > 170 || window.outerHeight - window.innerHeight > 170) {
-        _0xLock.style.display = "flex";
+        lockScreen.style.display = "flex";
       }
     }, 1200);
 
-    const _0xClean = (s) => s.replace(/[<>"'`;(){}\[\]\\]/g, "").trim();
+    const sanitizeInput = (str) => str.replace(/[<>"'`;(){}\[\]\\]/g, "").trim();
 
     /* =========================================================
-       UI STATE, PARALLEL SERVER CHECK & SUCCESS CHECKMARK FLOW
+       UI STATE, PARALLEL SERVER CHECK & NON-BLOCKING SUCCESS TICK
        ========================================================= */
-    let _0xMode = false;
-    let _0xTries = 0;
-    let _0xWait = 0;
+    let isSignupMode = false;
+    let failedAttempts = 0;
+    let lockUntil = 0;
 
-    const _0xEl = {
+    const ui = {
       card: document.getElementById("auth-card"),
       tabs: document.getElementById("mode-tabs"),
       form: document.getElementById("auth-form"),
-      tick: document.getElementById("success-checkmark-view"),
-      tLog: document.getElementById("tab-login"),
-      tReg: document.getElementById("tab-signup"),
-      gUsr: document.getElementById("group-username"),
-      gPhn: document.getElementById("group-phone"),
-      fRow: document.getElementById("forgot-row"),
-      fBtn: document.getElementById("forgot-btn"),
-      iLbl: document.getElementById("identifier-label"),
-      iInp: document.getElementById("auth-identifier"),
-      pInp: document.getElementById("auth-password"),
-      uInp: document.getElementById("reg-username"),
-      mInp: document.getElementById("reg-phone"),
-      sub: document.getElementById("auth-subtitle"),
-      bTxt: document.getElementById("btn-text"),
-      bSpn: document.getElementById("btn-spinner"),
-      sBtn: document.getElementById("submit-btn"),
-      err: document.getElementById("auth-error-alert"),
-      tPas: document.getElementById("toggle-pass")
+      tickView: document.getElementById("success-checkmark-view"),
+      tabLogin: document.getElementById("tab-login"),
+      tabSignup: document.getElementById("tab-signup"),
+      groupUsername: document.getElementById("group-username"),
+      groupPhone: document.getElementById("group-phone"),
+      forgotRow: document.getElementById("forgot-row"),
+      forgotBtn: document.getElementById("forgot-btn"),
+      identifierLabel: document.getElementById("identifier-label"),
+      identifierInput: document.getElementById("auth-identifier"),
+      passwordInput: document.getElementById("auth-password"),
+      usernameInput: document.getElementById("reg-username"),
+      phoneInput: document.getElementById("reg-phone"),
+      subtitle: document.getElementById("auth-subtitle"),
+      btnText: document.getElementById("btn-text"),
+      btnSpinner: document.getElementById("btn-spinner"),
+      submitBtn: document.getElementById("submit-btn"),
+      errorAlert: document.getElementById("auth-error-alert"),
+      togglePass: document.getElementById("toggle-pass")
     };
 
-    const _0xShowErr = (m = "⚠️ Please check your details") => {
-      _0xEl.err.textContent = m;
-      _0xEl.err.classList.add("show");
-      _0xEl.card.classList.remove("shake-error");
-      void _0xEl.card.offsetWidth;
-      _0xEl.card.classList.add("shake-error");
-    };
-
-    const _0xHideErr = () => _0xEl.err.classList.remove("show");
-
-    const _0xBusy = (st, customLabel = "") => {
-      _0xEl.sBtn.disabled = st;
-      _0xEl.bSpn.style.display = st ? "inline-block" : "none";
-      _0xEl.bTxt.textContent = st
-        ? (customLabel || "Verifying on Server...")
-        : _0xMode
-          ? "Create Permanent Account"
-          : "Verify & Login";
-    };
-
-    function _0xSwitchToLogin(prefillEmail = "") {
-      _0xMode = false;
-      _0xHideErr();
-      _0xEl.card.classList.remove("compact-mode");
-      _0xEl.tLog.classList.add("active");
-      _0xEl.tReg.classList.remove("active");
-      _0xEl.gUsr.classList.remove("visible");
-      _0xEl.gPhn.classList.remove("visible");
-      _0xEl.fRow.style.display = "flex";
-      _0xEl.iLbl.textContent = "Gmail, Phone Number or Username";
-      _0xEl.iInp.placeholder = "Enter Gmail, Phone or Username";
-      if (prefillEmail) _0xEl.iInp.value = prefillEmail;
-      _0xEl.pInp.value = "";
-      _0xEl.sub.textContent = "Sign in securely to your permanent account";
-      _0xEl.bTxt.textContent = "Verify & Login";
+    function showError(msg = "⚠️ Please check your details") {
+      ui.errorAlert.textContent = msg;
+      ui.errorAlert.classList.add("show");
+      ui.card.classList.remove("shake-error");
+      void ui.card.offsetWidth;
+      ui.card.classList.add("shake-error");
     }
 
-    _0xEl.tLog.addEventListener("click", () => _0xSwitchToLogin());
+    function hideError() {
+      ui.errorAlert.classList.remove("show");
+    }
 
-    _0xEl.tReg.addEventListener("click", () => {
-      _0xMode = true;
-      _0xHideErr();
-      _0xEl.card.classList.add("compact-mode");
-      _0xEl.tReg.classList.add("active");
-      _0xEl.tLog.classList.remove("active");
-      _0xEl.gUsr.classList.add("visible");
-      _0xEl.gPhn.classList.add("visible");
-      _0xEl.fRow.style.display = "none";
-      _0xEl.iLbl.textContent = "Gmail Address";
-      _0xEl.iInp.placeholder = "example@gmail.com";
-      _0xEl.bTxt.textContent = "Create Permanent Account";
+    function setBusy(isBusy, label = "") {
+      ui.submitBtn.disabled = isBusy;
+      ui.btnSpinner.style.display = isBusy ? "inline-block" : "none";
+      ui.btnText.textContent = isBusy
+        ? (label || "Verifying on Server...")
+        : isSignupMode
+          ? "Create Permanent Account"
+          : "Verify & Login";
+    }
+
+    function switchToLogin(prefillEmail = "") {
+      isSignupMode = false;
+      hideError();
+
+      // Ensure Success Tick is hidden and Form/Tabs are visible
+      ui.tickView.classList.remove("active");
+      ui.tickView.style.display = "none";
+      ui.tabs.style.display = "grid";
+      ui.form.style.display = "block";
+      ui.form.classList.add("fade-in-view");
+
+      ui.card.classList.remove("compact-mode");
+      ui.tabLogin.classList.add("active");
+      ui.tabSignup.classList.remove("active");
+      ui.groupUsername.classList.remove("visible");
+      ui.groupPhone.classList.remove("visible");
+      ui.forgotRow.style.display = "flex";
+      ui.identifierLabel.textContent = "Gmail, Phone Number or Username";
+      ui.identifierInput.placeholder = "Enter Gmail, Phone or Username";
+
+      if (prefillEmail) {
+        ui.identifierInput.value = prefillEmail;
+      }
+      ui.passwordInput.value = "";
+      ui.subtitle.textContent = "Sign in securely to your permanent account";
+      ui.btnText.textContent = "Verify & Login";
+    }
+
+    ui.tabLogin.addEventListener("click", () => switchToLogin());
+
+    ui.tabSignup.addEventListener("click", () => {
+      isSignupMode = true;
+      hideError();
+      ui.tickView.classList.remove("active");
+      ui.tickView.style.display = "none";
+      ui.tabs.style.display = "grid";
+      ui.form.style.display = "block";
+
+      ui.card.classList.add("compact-mode");
+      ui.tabSignup.classList.add("active");
+      ui.tabLogin.classList.remove("active");
+      ui.groupUsername.classList.add("visible");
+      ui.groupPhone.classList.add("visible");
+      ui.forgotRow.style.display = "none";
+      ui.identifierLabel.textContent = "Gmail Address";
+      ui.identifierInput.placeholder = "example@gmail.com";
+      ui.btnText.textContent = "Create Permanent Account";
     });
 
-    _0xEl.fBtn.addEventListener("click", () => {
+    ui.forgotBtn.addEventListener("click", () => {
       window.location.href = "forgot-password.html";
     });
 
-    _0xEl.tPas.addEventListener("click", () => {
-      const h = _0xEl.pInp.type === "password";
-      _0xEl.pInp.type = h ? "text" : "password";
-      _0xEl.tPas.textContent = h ? "Hide" : "Show";
+    ui.togglePass.addEventListener("click", () => {
+      const hidden = ui.passwordInput.type === "password";
+      ui.passwordInput.type = hidden ? "text" : "password";
+      ui.togglePass.textContent = hidden ? "Hide" : "Show";
     });
 
-    async function _0xResolve(raw) {
-      const c = _0xClean(raw).toLowerCase();
-      if (c.includes("@")) return c;
+    async function resolveLoginEmail(raw) {
+      const clean = sanitizeInput(raw).toLowerCase();
+      if (clean.includes("@")) return clean;
 
-      const d = c.replace(/[\s-]/g, "");
-      if (/^\+?\d{10,15}$/.test(d)) {
-        const sP = await _0x2f(_0x2d(_0x2c(_0xDb, "users"), _0x2e("phone", "==", d)));
-        return !sP.empty ? sP.docs[0].data().email : null;
+      const digits = clean.replace(/[\s-]/g, "");
+      if (/^\+?\d{10,15}$/.test(digits)) {
+        const snapPhone = await getDocs(query(collection(db, "users"), where("phone", "==", digits)));
+        return !snapPhone.empty ? snapPhone.docs[0].data().email : null;
       }
 
-      const sU = await _0x2f(_0x2d(_0x2c(_0xDb, "users"), _0x2e("username", "==", c)));
-      return !sU.empty ? sU.docs[0].data().email : null;
+      const snapUser = await getDocs(query(collection(db, "users"), where("username", "==", clean)));
+      return !snapUser.empty ? snapUser.docs[0].data().email : null;
     }
 
-    _0xEl.form.addEventListener("submit", async (e) => {
+    ui.form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      _0xHideErr();
+      hideError();
 
-      if (Date.now() < _0xWait) {
-        const sec = Math.ceil((_0xWait - Date.now()) / 1000);
-        _0xShowErr(`🔒 Too many attempts. Wait ${sec}s & check your details`);
+      if (Date.now() < lockUntil) {
+        const sec = Math.ceil((lockUntil - Date.now()) / 1000);
+        showError(`🔒 Too many attempts. Wait ${sec}s & check your details`);
         return;
       }
 
-      const idVal = _0xClean(_0xEl.iInp.value);
-      const pwVal = _0xEl.pInp.value;
+      const idVal = sanitizeInput(ui.identifierInput.value);
+      const pwVal = ui.passwordInput.value;
 
       if (!idVal || !pwVal || pwVal.length < 8) {
-        _0xShowErr("⚠️ Please check your details (Password min 8 chars)");
+        showError("⚠️ Please check your details (Password min 8 chars)");
         return;
       }
 
-      _0xBusy(true, _0xMode ? "Creating & Verifying ID..." : "Verifying on Server...");
+      setBusy(true, isSignupMode ? "Creating Account..." : "Verifying on Server...");
 
       try {
-        if (_0xMode) {
-          const uName = _0xClean(_0xEl.uInp.value).toLowerCase();
-          const pNum = _0xClean(_0xEl.mInp.value).replace(/[\s-]/g, "");
+        if (isSignupMode) {
+          const uName = sanitizeInput(ui.usernameInput.value).toLowerCase();
+          const pNum = sanitizeInput(ui.phoneInput.value).replace(/[\s-]/g, "");
           const mail = idVal.toLowerCase();
 
           if (
@@ -868,96 +889,76 @@
             !/^[a-z0-9_]{3,20}$/.test(uName) ||
             !/^\+?\d{10,15}$/.test(pNum)
           ) {
-            _0xBusy(false);
-            _0xShowErr("⚠️ Please check your details (Use valid Gmail, 10+ digit Phone & Username)");
+            setBusy(false);
+            showError("⚠️ Please check your details (Use valid Gmail, 10+ digit Phone & Username)");
             return;
           }
 
-          // 1. Parallel Check for Username & Phone (2x Faster)
+          // 1. Parallel Check for Username & Phone
           const [exU, exP] = await Promise.all([
-            _0x2f(_0x2d(_0x2c(_0xDb, "users"), _0x2e("username", "==", uName))),
-            _0x2f(_0x2d(_0x2c(_0xDb, "users"), _0x2e("phone", "==", pNum)))
+            getDocs(query(collection(db, "users"), where("username", "==", uName))),
+            getDocs(query(collection(db, "users"), where("phone", "==", pNum)))
           ]);
 
           if (!exU.empty || !exP.empty) {
-            _0xBusy(false);
-            _0xShowErr("⚠️ Username or Phone already exists");
+            setBusy(false);
+            showError("⚠️ Username or Phone already exists");
             return;
           }
 
-          // 2. Create Auth Account & Save Profile to Firestore
-          const cred = await _0x1e(_0xAuth, mail, pwVal);
-          const userRef = _0x2a(_0xDb, "users", cred.user.uid);
-
-          await _0x2b(userRef, {
+          // 2. Create Auth Account & Save Profile to Firestore Server
+          const cred = await createUserWithEmailAndPassword(auth, mail, pwVal);
+          await setDoc(doc(db, "users", cred.user.uid), {
             uid: cred.user.uid,
             username: uName,
             phone: pNum,
             email: mail,
-            createdAt: _0x3a()
+            createdAt: serverTimestamp()
           });
 
-          // 3. Confirm Data Exists on Firebase Server before Showing Success
-          const confirmSnap = await _0x2g(userRef);
-          if (!confirmSnap.exists()) {
-            throw new Error("SERVER_CONFIRM_FAILED");
-          }
+          // 3. Immediately Show Liquid Glass Tick Animation (Zero Blank Screen)
+          setBusy(false);
+          ui.form.style.display = "none";
+          ui.tabs.style.display = "none";
+          ui.tickView.style.display = "flex";
+          ui.tickView.classList.add("active");
 
-          // Sign out temporary signup session so user explicitly logs in
-          await _0x1g(_0xAuth);
-          _0xBusy(false);
+          // Sign out temporary session in background without blocking UI
+          signOut(auth).catch(() => {});
 
-          // 4. Vanish Create Account Form & Show Liquid Glass Tick Animation
-          _0xEl.form.classList.add("form-vanish");
-          _0xEl.tabs.classList.add("form-vanish");
-
+          // 4. Auto-Shift to Login Tab after 2 Seconds (2000ms)
           setTimeout(() => {
-            _0xEl.form.style.display = "none";
-            _0xEl.tabs.style.display = "none";
-            _0xEl.tick.classList.add("active");
-
-            // 5. Auto-Shift to Login Tab after 2 Seconds (2000ms)
-            setTimeout(() => {
-              _0xEl.tick.classList.remove("active");
-              _0xEl.form.style.display = "block";
-              _0xEl.tabs.style.display = "grid";
-              _0xEl.uInp.value = "";
-              _0xEl.mInp.value = "";
-              _0xSwitchToLogin(mail);
-
-              requestAnimationFrame(() => {
-                _0xEl.form.classList.remove("form-vanish");
-                _0xEl.tabs.classList.remove("form-vanish");
-              });
-            }, 2000);
-          }, 350);
+            ui.usernameInput.value = "";
+            ui.phoneInput.value = "";
+            switchToLogin(mail);
+          }, 2000);
 
         } else {
           // --- LOGIN FLOW ---
-          const targetMail = await _0xResolve(idVal);
+          const targetMail = await resolveLoginEmail(idVal);
           if (!targetMail) throw new Error("auth/user-not-found");
 
-          const cred = await _0x1d(_0xAuth, targetMail, pwVal);
-          _0xTries = 0;
+          const cred = await signInWithEmailAndPassword(auth, targetMail, pwVal);
+          failedAttempts = 0;
           localStorage.setItem("dugdug_user_token", cred.user.uid);
           window.location.replace("home.html");
         }
       } catch (err) {
-        _0xBusy(false);
-        _0xTries += 1;
+        setBusy(false);
+        failedAttempts += 1;
         const code = err && err.code ? err.code : "";
 
         if (code === "auth/operation-not-allowed") {
-          _0xShowErr("⚙️ Enable Email/Password in Firebase Console");
+          showError("⚙️ Enable Email/Password in Firebase Console");
         } else if (code === "permission-denied") {
-          _0xShowErr("⚙️ Publish Firestore Rules in Firebase Console");
+          showError("⚙️ Publish Firestore Rules in Firebase Console");
         } else if (code === "auth/email-already-in-use") {
-          _0xShowErr("⚠️ This Gmail is already registered. Please Login");
-        } else if (_0xTries >= 5) {
-          _0xWait = Date.now() + 30000;
-          _0xShowErr("🔒 Locked for 30s — Please check your details");
+          showError("⚠️ This Gmail is already registered. Please Login");
+        } else if (failedAttempts >= 5) {
+          lockUntil = Date.now() + 30000;
+          showError("🔒 Locked for 30s — Please check your details");
         } else {
-          _0xShowErr("⚠️ Please check your details");
+          showError("⚠️ Please check your details");
         }
       }
     });
