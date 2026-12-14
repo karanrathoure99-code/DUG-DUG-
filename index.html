@@ -6,6 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <!-- Full Security Headers: CSP, Anti-Clickjacking, No-Sniff & No-Referrer -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://www.gstatic.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="no-referrer" />
+
   <title>Dug Dug + AI</title>
   <style>
     :root {
@@ -23,19 +29,20 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     html, body {
       width: 100%;
       height: 100%;
       width: 100vw;
-      height: 100dvh; /* Dynamic Viewport Height for all mobile browsers & laptops */
+      height: 100dvh;
       overflow: hidden;
-      position: fixed; /* Locks screen completely - prevents scrolling, bouncing, or cutting */
+      position: fixed;
       inset: 0;
       background: #060811;
       color: #ffffff;
-      touch-action: none; /* Prevents pinch-zoom & double-tap zoom */
+      touch-action: none;
     }
 
     /* --- iOS 27 Ambient Liquid Mesh Background --- */
@@ -102,7 +109,6 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      /* Respects iPhone Notch, Dynamic Island, Android Camera Cutouts & Home Bars */
       padding-top: max(20px, env(safe-area-inset-top));
       padding-bottom: max(20px, env(safe-area-inset-bottom));
       padding-left: max(20px, env(safe-area-inset-left));
@@ -118,7 +124,7 @@
       transform: scale(1.08);
     }
 
-    /* Liquid Glass Squircle Icon Container (Responsive Clamp Sizing) */
+    /* Liquid Glass Squircle Icon Container */
     .glass-logo-box {
       width: clamp(104px, 16vmin, 142px);
       height: clamp(104px, 16vmin, 142px);
@@ -175,6 +181,7 @@
       height: 58%;
       filter: drop-shadow(0 6px 14px rgba(0, 225, 255, 0.45));
       animation: pulseCore 2.5s infinite ease-in-out;
+      pointer-events: none;
     }
 
     @keyframes pulseCore {
@@ -261,7 +268,7 @@
       }
     }
 
-    /* Liquid Loading Bar (Controlled by JS Internet Speed Check) */
+    /* Liquid Loading Bar */
     .liquid-loader {
       margin-top: clamp(32px, 5vh, 46px);
       width: clamp(140px, 24vw, 190px);
@@ -284,7 +291,7 @@
       transition: width 0.25s ease-out;
     }
 
-    /* --- INTERNET ERROR POPUP (Liquid Glass Card) --- */
+    /* --- INTERNET ERROR POPUP --- */
     #internet-error-box {
       margin-top: 24px;
       padding: 16px 22px;
@@ -335,9 +342,32 @@
       transform: scale(0.92);
       background: rgba(255, 255, 255, 0.28);
     }
+
+    /* Security Tamper Lock Overlay */
+    #security-lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #060811;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      color: #ff6b81;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
+
+  <!-- Tamper Protection Fallback -->
+  <div id="security-lock-screen">
+    <div>
+      <p style="font-size: 1.2rem; margin-bottom: 8px;">🔒 Security Shield Active</p>
+      <p style="font-size: 0.9rem; color: rgba(255,255,255,0.65);">Unauthorized inspection or tampering is restricted.</p>
+    </div>
+  </div>
 
   <!-- iOS 27 Dynamic Liquid Glass Background -->
   <div class="liquid-canvas">
@@ -349,7 +379,6 @@
   <!-- ONLY SPLASH SCREEN PAGE -->
   <section id="splash-screen">
     <div class="glass-logo-box">
-      <!-- Dug Dug Custom Liquid Emblem SVG -->
       <svg class="dugdug-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="liquidGrad" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">
@@ -384,126 +413,170 @@
       <div class="liquid-loader-bar" id="loader-bar"></div>
     </div>
 
-    <!-- Internet Error Message (Appears after 3s if network fails/slow) -->
+    <!-- Internet Error Message -->
     <div id="internet-error-box" role="alert">
       <p class="error-text">⚠️ Please check your internet</p>
-      <button class="retry-btn" onclick="startSplashCheck()">Retry</button>
+      <button class="retry-btn" id="retry-btn">Retry</button>
     </div>
   </section>
 
   <script>
-    // Prevent any accidental pinch-zoom or gesture zoom on iOS/Android/Trackpad
-    document.addEventListener("gesturestart", (e) => e.preventDefault());
-    document.addEventListener("gesturechange", (e) => e.preventDefault());
-    document.addEventListener("gestureend", (e) => e.preventDefault());
-    document.addEventListener("wheel", (e) => {
-      if (e.ctrlKey) e.preventDefault();
-    }, { passive: false });
+    (function () {
+      "use strict";
 
-    const loaderBar = document.getElementById("loader-bar");
-    const errorBox = document.getElementById("internet-error-box");
-    const splashScreen = document.getElementById("splash-screen");
+      /* =========================================================
+         LAYER 1: ANTI-TAMPER, ANTI-INSPECT & ZERO-DATA LEAK SHIELD
+         ========================================================= */
 
-    // Set your actual Home and Login page URLs here
-    const HOME_PAGE_URL = "home.html";
-    const LOGIN_PAGE_URL = "login.html";
-
-    // Real Internet Connectivity & Speed Verification
-    async function verifyInternetSpeed() {
-      if (!navigator.onLine) return false;
-
-      // Check Navigator Connection API if supported (rejects ultra-slow 2G/dead connection)
-      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-      if (conn && conn.downlink !== undefined && conn.downlink === 0) {
-        return false;
+      // 1. Prevent Framing / Clickjacking
+      if (window.top !== window.self) {
+        window.top.location = window.self.location;
       }
 
-      // Perform lightweight network ping within 2.5 seconds timeout
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2500);
+      // 2. Disable Right-Click, Dragging, Copy & Cut
+      document.addEventListener("contextmenu", (e) => e.preventDefault());
+      document.addEventListener("dragstart", (e) => e.preventDefault());
+      document.addEventListener("copy", (e) => e.preventDefault());
+      document.addEventListener("cut", (e) => e.preventDefault());
 
-      try {
-        // Fetching tiny favicon/head check with cache-buster to verify live internet
-        await fetch("https://www.gstatic.com/generate_204", {
-          mode: "no-cors",
-          cache: "no-store",
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-        return true;
-      } catch (err) {
-        clearTimeout(timeoutId);
-        return false;
-      }
-    }
-
-    function redirectUser() {
-      // Check login state (e.g., saved auth token or user session in localStorage)
-      const isLoggedIn = Boolean(localStorage.getItem("dugdug_user_token"));
-
-      splashScreen.classList.add("redirect-out");
-      setTimeout(() => {
-        if (isLoggedIn) {
-          window.location.replace(HOME_PAGE_URL);
-        } else {
-          window.location.replace(LOGIN_PAGE_URL);
+      // 3. Block DevTools & Source-View Keyboard Shortcuts
+      document.addEventListener("keydown", (e) => {
+        const key = e.key.toUpperCase();
+        if (
+          e.key === "F12" ||
+          (e.ctrlKey && e.shiftKey && ["I", "J", "C", "K"].includes(key)) ||
+          (e.metaKey && e.altKey && ["I", "J", "C", "U"].includes(key)) ||
+          (e.ctrlKey && ["U", "S", "P"].includes(key)) ||
+          (e.metaKey && ["U", "S", "P"].includes(key))
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
         }
-      }, 450);
-    }
+      }, true);
 
-    async function startSplashCheck() {
-      // Reset UI state
-      errorBox.classList.remove("show");
-      loaderBar.style.width = "0%";
+      // 4. Lock Zoom Across All Devices & Trackpads
+      document.addEventListener("gesturestart", (e) => e.preventDefault());
+      document.addEventListener("gesturechange", (e) => e.preventDefault());
+      document.addEventListener("gestureend", (e) => e.preventDefault());
+      document.addEventListener("wheel", (e) => {
+        if (e.ctrlKey) e.preventDefault();
+      }, { passive: false });
 
-      let progress = 0;
-      let internetVerified = false;
-      let networkCheckDone = false;
+      // 5. DevTools Open Detection & Console Wipe
+      const lockScreen = document.getElementById("security-lock-screen");
+      setInterval(() => {
+        console.clear();
+        const widthThreshold = window.outerWidth - window.innerWidth > 170;
+        const heightThreshold = window.outerHeight - window.innerHeight > 170;
+        if (widthThreshold || heightThreshold) {
+          lockScreen.style.display = "flex";
+        }
+      }, 1200);
 
-      // Start live internet check in background
-      verifyInternetSpeed().then((status) => {
-        internetVerified = status;
-        networkCheckDone = true;
+      // 6. Explicit Device Permission Gate
+      window.DugDugPermissions = Object.freeze({
+        granted: {},
+        async requestDeviceAccess(type, reasonText) {
+          if (this.granted[type]) return true;
+          const userApproved = window.confirm(
+            `Dug Dug + AI Permission Request:\n\n${reasonText}\n\nDo you allow access?`
+          );
+          if (userApproved) {
+            this.granted[type] = true;
+            return true;
+          }
+          return false;
+        }
       });
 
-      // 3-Second (3000ms) controlled progress loop (updates every 100ms = 30 steps)
-      const interval = setInterval(() => {
-        if (!networkCheckDone || internetVerified) {
-          // Smoothly advance up to 90% while waiting, or 100% if internet is good
-          if (progress < 90) {
-            progress += 3.3;
-          } else if (internetVerified && progress < 100) {
-            progress = 100;
-          }
-        } else {
-          // Internet failed/slow: stall progress bar around 55%
-          if (progress < 55) {
-            progress += 3.3;
-          }
+      /* =========================================================
+         LAYER 2: 3-SECOND INTERNET SPEED CHECK & SMART ROUTING
+         ========================================================= */
+      const loaderBar = document.getElementById("loader-bar");
+      const errorBox = document.getElementById("internet-error-box");
+      const splashScreen = document.getElementById("splash-screen");
+      const retryBtn = document.getElementById("retry-btn");
+
+      const HOME_PAGE_URL = "home.html";
+      const LOGIN_PAGE_URL = "login.html";
+
+      async function verifyInternetSpeed() {
+        if (!navigator.onLine) return false;
+
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (conn && conn.downlink !== undefined && conn.downlink === 0) {
+          return false;
         }
 
-        loaderBar.style.width = Math.min(progress, 100) + "%";
-      }, 100);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2500);
 
-      // Evaluate at exact 3 seconds (3000ms)
-      setTimeout(() => {
-        clearInterval(interval);
-
-        if (internetVerified) {
-          loaderBar.style.width = "100%";
-          // Proceed ONLY when loading is 100% complete
-          setTimeout(() => {
-            redirectUser();
-          }, 250);
-        } else {
-          // Keep loading stuck & show "Please check your internet" error
-          loaderBar.style.width = "55%";
-          errorBox.classList.add("show");
+        try {
+          await fetch("https://www.gstatic.com/generate_204", {
+            mode: "no-cors",
+            cache: "no-store",
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          return true;
+        } catch (err) {
+          clearTimeout(timeoutId);
+          return false;
         }
-      }, 3000);
-    }
+      }
 
-    window.addEventListener("DOMContentLoaded", startSplashCheck);
+      function redirectUser() {
+        const isLoggedIn = Boolean(localStorage.getItem("dugdug_user_token"));
+        splashScreen.classList.add("redirect-out");
+        setTimeout(() => {
+          window.location.replace(isLoggedIn ? HOME_PAGE_URL : LOGIN_PAGE_URL);
+        }, 450);
+      }
+
+      async function startSplashCheck() {
+        errorBox.classList.remove("show");
+        loaderBar.style.width = "0%";
+
+        let progress = 0;
+        let internetVerified = false;
+        let networkCheckDone = false;
+
+        verifyInternetSpeed().then((status) => {
+          internetVerified = status;
+          networkCheckDone = true;
+        });
+
+        const interval = setInterval(() => {
+          if (!networkCheckDone || internetVerified) {
+            if (progress < 90) {
+              progress += 3.3;
+            } else if (internetVerified && progress < 100) {
+              progress = 100;
+            }
+          } else {
+            if (progress < 55) {
+              progress += 3.3;
+            }
+          }
+          loaderBar.style.width = Math.min(progress, 100) + "%";
+        }, 100);
+
+        setTimeout(() => {
+          clearInterval(interval);
+          if (internetVerified) {
+            loaderBar.style.width = "100%";
+            setTimeout(redirectUser, 250);
+          } else {
+            loaderBar.style.width = "55%";
+            errorBox.classList.add("show");
+          }
+        }, 3000);
+      }
+
+      retryBtn.addEventListener("click", startSplashCheck);
+      window.addEventListener("DOMContentLoaded", startSplashCheck);
+    })();
   </script>
 </body>
 </html>
