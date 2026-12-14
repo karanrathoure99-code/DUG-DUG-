@@ -308,7 +308,7 @@
 
     const CLOUDINARY_CLOUD_NAME = "YOUR_CLOUD_NAME";         // Cloudinary Dashboard ke top-left se
     const CLOUDINARY_UPLOAD_PRESET = "YOUR_PRESET_NAME";     // Jo Unsigned preset aapne save kiya hai
-    const LOGIN_PAGE_URL = "index.html";                     // Logout ke baad kis page par bhejna hai
+    const LOGIN_PAGE_URL = "index.html";                     // Logout button dabane par kis page par bhejna hai
     // ==========================================================
 
     const app = initializeApp(firebaseConfig);
@@ -325,34 +325,24 @@
     let CLOUDINARY_API_KEY = remoteConfig.defaultConfig.DUG_DUG_CLOUD;
     let currentMode = "shanay";
     let selectedFile = null;
-    let authChecked = false;
 
-    // Loop-safe Auth Check
+    // NO AUTO-REDIRECT: Page reload loop aur flash ko permanently rokne ke liye
     onAuthStateChanged(auth, (user) => {
       if (user) {
-        authChecked = true;
-        console.log("Authenticated user:", user.email);
-      } else if (!authChecked) {
-        // Agar firebaseConfig abhi placeholder hai, toh redirect loop rokne ke liye redirect nahi karega
-        if (firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
-          console.warn("Firebase Config missing — Auth redirect paused.");
-          return;
-        }
-        // Check karein ki current page login page toh nahi hai
-        if (!window.location.pathname.endsWith(LOGIN_PAGE_URL)) {
-          window.location.replace(LOGIN_PAGE_URL);
-        }
+        console.log("Logged in user:", user.email);
+      } else {
+        console.log("Guest / Session not found on this device.");
       }
     });
 
-    // Logout Function
+    // Logout Function (Sirf tab chalega jab user khud Logout button dabaye)
     window.logoutUser = async function() {
       try {
         await signOut(auth);
-        window.location.replace(LOGIN_PAGE_URL);
+        window.location.href = LOGIN_PAGE_URL;
       } catch (err) {
         console.error("Logout Error:", err);
-        alert("Logout karne mein dikkat aayi: " + err.message);
+        window.location.href = LOGIN_PAGE_URL;
       }
     };
 
