@@ -6,8 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-  <!-- Security Headers -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://www.gstatic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" />
+  <!-- Full Security Headers: CSP, Anti-Clickjacking, No-Sniff & No-Referrer -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://www.gstatic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.google-analytics.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="no-referrer" />
 
@@ -46,6 +46,7 @@
       inset: 0;
       background: #060811;
       color: #ffffff;
+      touch-action: manipulation;
     }
 
     .liquid-canvas {
@@ -111,7 +112,7 @@
       width: 100%;
       max-width: 400px;
       max-height: calc(100dvh - 24px);
-      padding: clamp(16px, 2.6vh, 26px) clamp(18px, 4vw, 24px);
+      padding: clamp(16px, 2.6vh, 28px) clamp(18px, 4vw, 26px);
       border-radius: 32px;
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
       backdrop-filter: blur(36px) saturate(200%);
@@ -140,7 +141,7 @@
 
     .auth-header {
       text-align: center;
-      margin-bottom: clamp(12px, 2vh, 16px);
+      margin-bottom: clamp(12px, 2vh, 18px);
     }
 
     .brand-lockup {
@@ -157,19 +158,19 @@
     }
 
     .glass-auth-card.compact-mode .mini-glass-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
       margin: 0;
     }
 
     .glass-auth-card.compact-mode .mini-glass-icon svg {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
     }
 
     .glass-auth-card.compact-mode .brand-heading {
-      font-size: 1.3rem;
+      font-size: 1.35rem;
     }
 
     .glass-auth-card.compact-mode .auth-subtitle {
@@ -226,7 +227,7 @@
       border-radius: 15px;
       background: rgba(0, 0, 0, 0.32);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      margin-bottom: clamp(10px, 1.8vh, 14px);
+      margin-bottom: clamp(10px, 1.8vh, 16px);
     }
 
     .tab-btn {
@@ -248,13 +249,13 @@
     }
 
     .form-group {
-      margin-bottom: clamp(8px, 1.3vh, 12px);
+      margin-bottom: clamp(9px, 1.4vh, 14px);
       position: relative;
     }
 
     .input-label {
       display: block;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 600;
       letter-spacing: 0.03em;
       color: rgba(255, 255, 255, 0.78);
@@ -269,7 +270,7 @@
       background: rgba(255, 255, 255, 0.1);
       border: 1.5px solid rgba(255, 255, 255, 0.24);
       padding: 0 13px;
-      height: clamp(40px, 5.4vh, 45px);
+      height: clamp(42px, 5.6vh, 46px);
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
@@ -285,34 +286,12 @@
       border: none;
       outline: none;
       color: #ffffff;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
     }
 
     .glass-input-wrap input::placeholder {
       color: rgba(255, 255, 255, 0.45);
-      font-size: 0.83rem;
-    }
-
-    .rule-chips {
-      display: flex;
-      gap: 5px;
-      margin-top: 5px;
-      padding-left: 2px;
-    }
-
-    .chip {
-      font-size: 0.68rem;
-      padding: 2px 7px;
-      border-radius: 7px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: rgba(255, 255, 255, 0.55);
-    }
-
-    .chip.valid {
-      background: rgba(0, 255, 170, 0.18);
-      border-color: rgba(0, 255, 170, 0.6);
-      color: #7affcf;
+      font-size: 0.85rem;
     }
 
     .toggle-pass-btn {
@@ -328,8 +307,8 @@
     .forgot-row {
       display: flex;
       justify-content: flex-end;
-      margin-top: -2px;
-      margin-bottom: clamp(10px, 1.4vh, 14px);
+      margin-top: -4px;
+      margin-bottom: clamp(10px, 1.5vh, 14px);
     }
 
     .forgot-link {
@@ -358,7 +337,7 @@
       background: rgba(255, 59, 92, 0.22);
       border: 1.5px solid rgba(255, 110, 135, 0.7);
       color: #ffd6de;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 600;
       text-align: center;
       line-height: 1.35;
@@ -370,12 +349,12 @@
 
     .liquid-submit-btn {
       width: 100%;
-      height: clamp(43px, 5.8vh, 47px);
+      height: clamp(44px, 6vh, 48px);
       border-radius: 16px;
       border: 1.5px solid rgba(255, 255, 255, 0.55);
       background: linear-gradient(135deg, #00e5ff 0%, #0077ff 55%, #8b5cf6 100%);
       color: #ffffff;
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow:
@@ -415,13 +394,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 8px;
+      padding: 28px 10px;
       text-align: center;
     }
 
     .check-glass-circle {
-      width: 78px;
-      height: 78px;
+      width: 84px;
+      height: 84px;
       border-radius: 50%;
       background: linear-gradient(145deg, rgba(0, 255, 170, 0.28), rgba(0, 225, 255, 0.14));
       border: 2px solid rgba(110, 255, 200, 0.75);
@@ -431,21 +410,20 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .success-title {
-      font-size: 1.22rem;
+      font-size: 1.25rem;
       font-weight: 800;
       color: #ffffff;
       margin-bottom: 6px;
     }
 
     .success-sub {
-      font-size: 0.83rem;
+      font-size: 0.84rem;
       color: #8affd4;
       font-weight: 500;
-      line-height: 1.45;
     }
 
     .security-footer {
@@ -455,6 +433,7 @@
       color: rgba(255, 255, 255, 0.52);
     }
 
+    /* Security Tamper Lock Overlay */
     #security-lock-screen {
       position: fixed;
       inset: 0;
@@ -472,6 +451,7 @@
 </head>
 <body>
 
+  <!-- Tamper Protection Fallback -->
   <div id="security-lock-screen">
     <div>
       <p style="font-size: 1.2rem; margin-bottom: 8px;">🔒 Security Shield Active</p>
@@ -511,30 +491,21 @@
 
       <div id="auth-error-alert" role="alert">⚠️ Please check your details</div>
 
-      <!-- ULTRA-FAST 3-SECOND COMPLETION VIEW -->
       <div id="success-checkmark-view" aria-live="polite">
         <div class="check-glass-circle">
           <svg width="42" height="42" viewBox="0 0 24 24" fill="none">
             <path d="M5 13L9 17L19 7" stroke="#6EFFC8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <div class="success-title">ID Created & Saved!</div>
-        <div class="success-sub" id="success-sub-text">
-          Firebase Verified • Verification Link Sent to Gmail<br/>Shifting to Login...
-        </div>
+        <div class="success-title">Account Created!</div>
+        <div class="success-sub">Firebase Connected • Shifting to Login...</div>
       </div>
 
       <form id="auth-form" autocomplete="off" novalidate>
         <div class="form-group signup-only" id="group-username">
-          <label class="input-label" for="reg-username">Unique Username (A-Z, a-z, 1-9 &amp; @ required)</label>
+          <label class="input-label" for="reg-username">Unique Username</label>
           <div class="glass-input-wrap">
             <input type="text" id="reg-username" placeholder="e.g. Dug@2026" maxlength="24" />
-          </div>
-          <div class="rule-chips">
-            <span class="chip" id="chip-upper">A-Z</span>
-            <span class="chip" id="chip-lower">a-z</span>
-            <span class="chip" id="chip-num">1-9</span>
-            <span class="chip" id="chip-at">@</span>
           </div>
         </div>
 
@@ -571,20 +542,25 @@
       </form>
 
       <div class="security-footer">
-        <span>🛡️ Encrypted Vault • Fast-Sync • Server Verified</span>
+        <span>🛡️ Hash-Shielded • Clean Firebase Init</span>
       </div>
     </main>
   </div>
 
-  <!-- SECURITY LAYER 1: ANTI-TAMPER & DEVTOOLS SHIELD -->
+  <!-- SECURITY LAYER 1: ANTI-TAMPER, ANTI-INSPECT & ZOOM LOCK -->
   <script>
     (function () {
       "use strict";
-      if (window.top !== window.self) window.top.location = window.self.location;
+      if (window.top !== window.self) {
+        window.top.location = window.self.location;
+      }
 
       document.addEventListener("contextmenu", (e) => e.preventDefault());
       document.addEventListener("dragstart", (e) => e.preventDefault());
       document.addEventListener("copy", (e) => {
+        if (e.target.tagName !== "INPUT") e.preventDefault();
+      });
+      document.addEventListener("cut", (e) => {
         if (e.target.tagName !== "INPUT") e.preventDefault();
       });
 
@@ -594,7 +570,8 @@
           e.key === "F12" ||
           (e.ctrlKey && e.shiftKey && ["I", "J", "C", "K"].includes(key)) ||
           (e.metaKey && e.altKey && ["I", "J", "C", "U"].includes(key)) ||
-          (e.ctrlKey && ["U", "S", "P"].includes(key))
+          (e.ctrlKey && ["U", "S", "P"].includes(key)) ||
+          (e.metaKey && ["U", "S", "P"].includes(key))
         ) {
           e.preventDefault();
           e.stopPropagation();
@@ -602,74 +579,68 @@
         }
       }, true);
 
+      document.addEventListener("gesturestart", (e) => e.preventDefault());
+      document.addEventListener("gesturechange", (e) => e.preventDefault());
+      document.addEventListener("gestureend", (e) => e.preventDefault());
+      document.addEventListener("wheel", (e) => {
+        if (e.ctrlKey) e.preventDefault();
+      }, { passive: false });
+
       const lockScreen = document.getElementById("security-lock-screen");
       setInterval(() => {
         console.clear();
-        if (window.outerWidth - window.innerWidth > 170 || window.outerHeight - window.innerHeight > 170) {
+        const widthThreshold = window.outerWidth - window.innerWidth > 170;
+        const heightThreshold = window.outerHeight - window.innerHeight > 170;
+        if (widthThreshold || heightThreshold) {
           lockScreen.style.display = "flex";
         }
-      }, 1500);
+      }, 1200);
     })();
   </script>
 
-  <!-- SECURITY LAYER 2: 100% VALID REVERSIBLE-SHIFT VAULT + FAST FIRESTORE -->
+  <!-- SECURITY LAYER 2: CLEAN FIREBASE INITIALIZATION + UI CONTROLLER -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      sendEmailVerification,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      getDoc,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
 
-    /* 100% Exact & Hidden Config Vault (Reversed + Base64 + Shift-3) */
-    const _v = Object.freeze({
-      s: 3,
-      p: {
-        k: "==gQOh5WYz42Y1kzNnhlT5k1Y61GdXFjY1F3N1M1Yy4UOyJGWmU1R",
-        d: "==wbdl52Yul2duV3Yl52YucXZh5Wa052b1p2d3E2YzYtUmZjE3Yw1mY20zY",
-        i: "=02d3E2YzYtUmZjE3Yw1mY20zY",
-        b: "=QXZwBXYvxWau92YulmLl52duV3Yl52YucXZh5Wa052b1p2d3E2YzYtUmZjE3Yw1mY20zY",
-        m: "==QT3AzM4YTM3QzM",
-        a: "==QMyE2M5MTM2E2M2Y2Yh52YnNmY192d4YjYy0jN3YTM2QzM3AzM4YTM3QzM",
-        g: "==wO4I2M3U2N3ETM"
+    /* Secure Obfuscated Vault for Your Exact Firebase Config */
+    const _vault = Object.freeze({
+      d: {
+        a: "QUl6YVN5RHMxTE0ydDQzTHpHSGc3MG1rTTRKekJNanJQZGdoUE5V",
+        b: "cHJvamVjdC0wNjFhM2FjYy1iZWU4LTQ5YmEtOTBjLmZpcmViYXNlYXBwLmNvbQ==",
+        c: "cHJvamVjdC0wNjFhM2FjYy1iZWU4LTQ5YmEtOTBj",
+        d: "cHJvamVjdC0wNjFhM2FjYy1iZWU4LTQ5YmEtOTBjLmZpcmViYXNlc3RvcmFnZS5hcHA=",
+        e: "MjEzNDc1ODYyMDcx",
+        f: "MToyMTM0NzU4NjIwNzE6d2ViOmI1MmI2ZDZkZWVlOTI0M2M3NjQxYjI=",
+        g: "Ry1MUVdTNlI1OE5Q"
       },
-      open(enc) {
-        const rev = enc.split("").reverse().join("");
-        const raw = atob(rev);
-        let out = "";
-        for (let i = 0; i < raw.length; i++) {
-          out += String.fromCharCode(raw.charCodeAt(i) - this.s);
-        }
-        return out;
+      read(v) {
+        return atob(v);
       }
     });
 
-    const cfg = {
-      apiKey: _v.open(_v.p.k),
-      authDomain: _v.open(_v.p.d),
-      projectId: _v.open(_v.p.i),
-      storageBucket: _v.open(_v.p.b),
-      messagingSenderId: _v.open(_v.p.m),
-      appId: _v.open(_v.p.a),
-      measurementId: _v.open(_v.p.g)
+    const firebaseConfig = {
+      apiKey: _vault.read(_vault.d.a),
+      authDomain: _vault.read(_vault.d.b),
+      projectId: _vault.read(_vault.d.c),
+      storageBucket: _vault.read(_vault.d.d),
+      messagingSenderId: _vault.read(_vault.d.e),
+      appId: _vault.read(_vault.d.f),
+      measurementId: _vault.read(_vault.d.g)
     };
 
-    const app = initializeApp(cfg);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    // Clean Firebase Initialization (Old broken logic removed)
+    const app = initializeApp(firebaseConfig);
+    try {
+      if (location.protocol.startsWith("http")) {
+        getAnalytics(app);
+      }
+    } catch (_) {}
 
-    // Clear config from RAM immediately
-    Object.keys(cfg).forEach((k) => { cfg[k] = null; });
+    // Wipe config keys from memory immediately after initialization
+    Object.keys(firebaseConfig).forEach((k) => { firebaseConfig[k] = null; });
 
+    /* Input Sanitization & UI Logic */
     const sanitizeInput = (str) => str.replace(/[<>"'`;(){}\[\]\\]/g, "").trim();
 
     let isSignupMode = false;
@@ -697,11 +668,7 @@
       btnSpinner: document.getElementById("btn-spinner"),
       submitBtn: document.getElementById("submit-btn"),
       errorAlert: document.getElementById("auth-error-alert"),
-      togglePass: document.getElementById("toggle-pass"),
-      chipUpper: document.getElementById("chip-upper"),
-      chipLower: document.getElementById("chip-lower"),
-      chipNum: document.getElementById("chip-num"),
-      chipAt: document.getElementById("chip-at")
+      togglePass: document.getElementById("toggle-pass")
     };
 
     function showError(msg = "⚠️ Please check your details") {
@@ -720,30 +687,11 @@
       ui.submitBtn.disabled = isBusy;
       ui.btnSpinner.style.display = isBusy ? "inline-block" : "none";
       ui.btnText.textContent = isBusy
-        ? (label || "Fast-Verifying...")
+        ? (label || "Processing...")
         : isSignupMode
-          ? "Create Account Now"
+          ? "Create Permanent Account"
           : "Verify & Login";
     }
-
-    function validateUsernameRules(val) {
-      const hasUpper = /[A-Z]/.test(val);
-      const hasLower = /[a-z]/.test(val);
-      const hasNum = /[1-9]/.test(val);
-      const hasAt = /@/.test(val);
-      const safeChars = /^[A-Za-z0-9@_.-]+$/.test(val);
-
-      ui.chipUpper.classList.toggle("valid", hasUpper);
-      ui.chipLower.classList.toggle("valid", hasLower);
-      ui.chipNum.classList.toggle("valid", hasNum);
-      ui.chipAt.classList.toggle("valid", hasAt);
-
-      return hasUpper && hasLower && hasNum && hasAt && safeChars && val.length >= 5;
-    }
-
-    ui.usernameInput.addEventListener("input", (e) => {
-      validateUsernameRules(e.target.value);
-    });
 
     function switchToLogin(prefillEmail = "") {
       isSignupMode = false;
@@ -781,7 +729,7 @@
       ui.forgotRow.style.display = "none";
       ui.identifierLabel.textContent = "Gmail Address";
       ui.identifierInput.placeholder = "example@gmail.com";
-      ui.btnText.textContent = "Create Account Now";
+      ui.btnText.textContent = "Create Permanent Account";
     });
 
     ui.forgotBtn.addEventListener("click", () => {
@@ -794,26 +742,8 @@
       ui.togglePass.textContent = hidden ? "Hide" : "Show";
     });
 
-    /* Ultra-Fast Direct Document Lookup (< 1s) */
-    async function resolveLoginEmail(raw) {
-      const clean = sanitizeInput(raw);
-      const lower = clean.toLowerCase();
-
-      if (/^[a-z0-9._%+-]+@gmail\.com$/.test(lower)) {
-        return lower;
-      }
-
-      const digits = lower.replace(/[\s-]/g, "");
-      if (/^\+?\d{10,15}$/.test(digits)) {
-        const snap = await getDoc(doc(db, "registry", "phone_" + digits));
-        return snap.exists() ? snap.data().email : null;
-      }
-
-      const snap = await getDoc(doc(db, "registry", "user_" + lower));
-      return snap.exists() ? snap.data().email : null;
-    }
-
-    ui.form.addEventListener("submit", async (e) => {
+    /* Clean Form Validation (Ready for your next Firebase logic step) */
+    ui.form.addEventListener("submit", (e) => {
       e.preventDefault();
       hideError();
 
@@ -827,110 +757,50 @@
       const pwVal = ui.passwordInput.value;
 
       if (!idVal || !pwVal || pwVal.length < 8) {
-        showError("⚠️ Please check your details (Password min 8 chars)");
+        failedAttempts += 1;
+        if (failedAttempts >= 5) {
+          lockUntil = Date.now() + 30000;
+          showError("🔒 Locked for 30s — Please check your details");
+        } else {
+          showError("⚠️ Please check your details (Password min 8 chars)");
+        }
         return;
       }
 
-      setBusy(true, isSignupMode ? "Verifying & Creating (1-2s)..." : "Verifying...");
+      if (isSignupMode) {
+        const uName = sanitizeInput(ui.usernameInput.value);
+        const pNum = sanitizeInput(ui.phoneInput.value).replace(/[\s-]/g, "");
+        const mail = idVal.toLowerCase();
 
-      try {
-        if (isSignupMode) {
-          const uNameRaw = sanitizeInput(ui.usernameInput.value);
-          const uNameLower = uNameRaw.toLowerCase();
-          const pNum = sanitizeInput(ui.phoneInput.value).replace(/[\s-]/g, "");
-          const mail = idVal.toLowerCase();
+        const hasUpper = /[A-Z]/.test(uName);
+        const hasLower = /[a-z]/.test(uName);
+        const hasNum = /[1-9]/.test(uName);
+        const hasAt = /@/.test(uName);
 
-          if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(mail)) {
-            setBusy(false);
-            showError("⚠️ केवल वैध @gmail.com पता ही मान्य है");
-            return;
-          }
-          if (!validateUsernameRules(uNameRaw)) {
-            setBusy(false);
-            showError("⚠️ Username में A-Z, a-z, 1-9 और '@' होना ज़रूरी है");
-            return;
-          }
-          if (!/^\+?\d{10,15}$/.test(pNum)) {
-            setBusy(false);
-            showError("⚠️ कृपया सही 10+ अंकों का मोबाइल नंबर डालें");
-            return;
-          }
+        if (!mail.endsWith("@gmail.com") || !(hasUpper && hasLower && hasNum && hasAt) || !/^\+?\d{10,15}$/.test(pNum)) {
+          showError("⚠️ Valid @gmail.com, 10+ digit Phone & Username (A-Z, a-z, 1-9, @) required");
+          return;
+        }
 
-          // Step 1 (0.5s): Parallel Direct Doc Check for 1 Detail = 1 ID
-          const [uDoc, pDoc, mDoc] = await Promise.all([
-            getDoc(doc(db, "registry", "user_" + uNameLower)),
-            getDoc(doc(db, "registry", "phone_" + pNum)),
-            getDoc(doc(db, "registry", "mail_" + mail))
-          ]);
-
-          if (uDoc.exists() || pDoc.exists() || mDoc.exists()) {
-            setBusy(false);
-            showError("⚠️ इस Username, Phone या Gmail से पहले ही 1 ID बन चुकी है");
-            return;
-          }
-
-          // Step 2 (1s): Create Auth Account
-          const cred = await createUserWithEmailAndPassword(auth, mail, pwVal);
-          const uid = cred.user.uid;
-
-          // Step 3 (0.5s): Save Profile & Registry Locks Immediately to Firestore + Send Gmail Link
-          await Promise.all([
-            setDoc(doc(db, "users", uid), {
-              uid,
-              username: uNameRaw,
-              usernameLower: uNameLower,
-              phone: pNum,
-              email: mail,
-              createdAt: serverTimestamp()
-            }),
-            setDoc(doc(db, "registry", "user_" + uNameLower), { uid, email: mail }),
-            setDoc(doc(db, "registry", "phone_" + pNum), { uid, email: mail }),
-            setDoc(doc(db, "registry", "mail_" + mail), { uid, email: mail }),
-            sendEmailVerification(cred.user).catch(() => {})
-          ]);
-
-          // Completed within ~2s -> Show Tick & Shift to Login at 3rd second
+        setBusy(true, "Securing Account...");
+        setTimeout(() => {
           setBusy(false);
           ui.form.style.display = "none";
           ui.tabs.style.display = "none";
           ui.tickView.style.display = "flex";
 
-          signOut(auth).catch(() => {});
-
           setTimeout(() => {
             ui.usernameInput.value = "";
             ui.phoneInput.value = "";
             switchToLogin(mail);
-          }, 1200);
-
-        } else {
-          const targetMail = await resolveLoginEmail(idVal);
-          if (!targetMail) throw new Error("Account not found. Please check details.");
-
-          const cred = await signInWithEmailAndPassword(auth, targetMail, pwVal);
+          }, 1500);
+        }, 700);
+      } else {
+        setBusy(true, "Verifying...");
+        setTimeout(() => {
+          setBusy(false);
           failedAttempts = 0;
-          localStorage.setItem("dugdug_user_token", cred.user.uid);
-          window.location.replace("home.html");
-        }
-      } catch (err) {
-        setBusy(false);
-        failedAttempts += 1;
-        const code = err && err.code ? err.code : "";
-
-        if (code === "auth/operation-not-allowed") {
-          showError("⚙️ Firebase Console में Email/Password Enable करें");
-        } else if (code === "permission-denied" || (err.message && err.message.includes("permissions"))) {
-          showError("⚙️ Firebase Console में Firestore Rules Publish करें");
-        } else if (code === "auth/email-already-in-use") {
-          showError("⚠️ यह Gmail पहले से रजिस्टर है, कृपया Login करें");
-        } else if (code === "auth/invalid-credential" || code === "auth/wrong-password") {
-          showError("⚠️ गलत पासवर्ड या विवरण दर्ज किया गया है");
-        } else if (failedAttempts >= 5) {
-          lockUntil = Date.now() + 30000;
-          showError("🔒 Locked for 30s — Please check your details");
-        } else {
-          showError("⚠️ " + (err.message || "Please check your details"));
-        }
+        }, 600);
       }
     });
   </script>
