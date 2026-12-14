@@ -250,7 +250,7 @@
     }
   </style>
 </head>
-<body>
+<body style="display: none;" id="appBody">
 
   <header>
     <div class="brand">Dug Dug <span>+ AI</span></div>
@@ -308,7 +308,7 @@
 
     const CLOUDINARY_CLOUD_NAME = "YOUR_CLOUD_NAME";         // Cloudinary Dashboard ke top-left se
     const CLOUDINARY_UPLOAD_PRESET = "YOUR_PRESET_NAME";     // Jo Unsigned preset aapne save kiya hai
-    const LOGIN_PAGE_URL = "index.html";                     // Logout button dabane par kis page par bhejna hai
+    const LOGIN_PAGE_URL = "index.html";                     // Bina login ya logout ke baad kis page par bhejna hai
     // ==========================================================
 
     const app = initializeApp(firebaseConfig);
@@ -325,24 +325,42 @@
     let CLOUDINARY_API_KEY = remoteConfig.defaultConfig.DUG_DUG_CLOUD;
     let currentMode = "shanay";
     let selectedFile = null;
+    let isRedirecting = false;
 
-    // NO AUTO-REDIRECT: Page reload loop aur flash ko permanently rokne ke liye
+    // Safe Auth Guard (No Loop, No Flash, No Unauthorized Access)
     onAuthStateChanged(auth, (user) => {
+      const bodyEl = document.getElementById("appBody");
+
+      // Agar firebaseConfig abhi placeholder hai toh redirect loop rokne ke liye ruk jayein
+      if (firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
+        bodyEl.style.display = "flex";
+        return;
+      }
+
       if (user) {
-        console.log("Logged in user:", user.email);
-      } else {
-        console.log("Guest / Session not found on this device.");
+        // User logged in hai -> Page dikhayein
+        bodyEl.style.display = "flex";
+      } else if (!isRedirecting) {
+        // User logged in nahi hai -> 800ms wait karke verify karein aur login page par bhejein
+        isRedirecting = true;
+        setTimeout(() => {
+          if (!auth.currentUser) {
+            window.location.replace(LOGIN_PAGE_URL);
+          } else {
+            bodyEl.style.display = "flex";
+          }
+        }, 800);
       }
     });
 
-    // Logout Function (Sirf tab chalega jab user khud Logout button dabaye)
+    // Logout Function
     window.logoutUser = async function() {
       try {
         await signOut(auth);
-        window.location.href = LOGIN_PAGE_URL;
+        window.location.replace(LOGIN_PAGE_URL);
       } catch (err) {
         console.error("Logout Error:", err);
-        window.location.href = LOGIN_PAGE_URL;
+        window.location.replace(LOGIN_PAGE_URL);
       }
     };
 
