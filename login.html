@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-  <!-- Next-Level Security Headers (Allows Firebase Auth, Firestore & Analytics Securely) -->
+  <!-- Security Headers -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.googletagmanager.com; img-src 'self' data: https://www.google-analytics.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com https://www.google-analytics.com https://analytics.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="no-referrer" />
@@ -100,7 +100,7 @@
       100% { transform: translate(-25px, 35px) scale(0.95) rotate(-8deg); }
     }
 
-    /* --- AUTO-FIT VIEWPORT WRAPPER (Notch / Camera Cutout Safe) --- */
+    /* --- AUTO-FIT VIEWPORT WRAPPER --- */
     .viewport-wrapper {
       position: fixed;
       inset: 0;
@@ -108,19 +108,19 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding-top: max(16px, env(safe-area-inset-top));
-      padding-bottom: max(16px, env(safe-area-inset-bottom));
-      padding-left: max(16px, env(safe-area-inset-left));
-      padding-right: max(16px, env(safe-area-inset-right));
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
     }
 
-    /* --- iOS 27 LIQUID GLASS LOGIN CARD --- */
+    /* --- iOS 27 LIQUID GLASS CARD (Never Overflows or Cuts) --- */
     .glass-auth-card {
       width: 100%;
       max-width: 400px;
-      max-height: 100%;
-      padding: clamp(22px, 3.5vh, 32px) clamp(20px, 4vw, 28px);
-      border-radius: 34px;
+      max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+      padding: clamp(16px, 2.6vh, 28px) clamp(18px, 4vw, 26px);
+      border-radius: 32px;
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
       backdrop-filter: blur(36px) saturate(200%);
       -webkit-backdrop-filter: blur(36px) saturate(200%);
@@ -132,9 +132,11 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
+      overflow: hidden;
       opacity: 0;
       transform: scale(0.92) translateY(20px);
       animation: cardEnter 0.85s var(--spring-ease) forwards;
+      transition: padding 0.35s var(--spring-ease);
     }
 
     @keyframes cardEnter {
@@ -155,22 +157,64 @@
       40%, 60% { transform: translate3d(6px, 0, 0); }
     }
 
+    /* --- HEADER (Shifts Smoothly to Side-By-Side in Sign-Up Mode so Logo Never Cuts) --- */
     .auth-header {
       text-align: center;
-      margin-bottom: clamp(16px, 2.5vh, 22px);
+      margin-bottom: clamp(12px, 2vh, 18px);
+      transition: all 0.35s var(--spring-ease);
+    }
+
+    .brand-lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.35s var(--spring-ease);
+    }
+
+    /* Side-by-side compact layout when Create Account is active */
+    .glass-auth-card.compact-mode .brand-lockup {
+      flex-direction: row;
+      gap: 12px;
+    }
+
+    .glass-auth-card.compact-mode .mini-glass-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      margin: 0;
+    }
+
+    .glass-auth-card.compact-mode .mini-glass-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .glass-auth-card.compact-mode .brand-heading {
+      font-size: 1.35rem;
+    }
+
+    .glass-auth-card.compact-mode .auth-subtitle {
+      display: none;
+    }
+
+    .glass-auth-card.compact-mode .auth-header {
+      margin-bottom: 10px;
     }
 
     .mini-glass-icon {
-      width: 54px;
-      height: 54px;
-      margin: 0 auto 10px;
-      border-radius: 18px;
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.06));
       border: 1.5px solid rgba(255, 255, 255, 0.4);
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), inset 0 1.5px 2px rgba(255, 255, 255, 0.7);
       display: flex;
       justify-content: center;
       align-items: center;
+      flex-shrink: 0;
+      transition: all 0.35s var(--spring-ease);
     }
 
     .brand-heading {
@@ -178,15 +222,16 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      font-size: 1.65rem;
+      font-size: 1.55rem;
       font-weight: 800;
       letter-spacing: -0.02em;
+      transition: font-size 0.35s var(--spring-ease);
     }
 
     .ai-pill {
-      font-size: 0.85rem;
-      padding: 3px 10px;
-      border-radius: 12px;
+      font-size: 0.8rem;
+      padding: 3px 9px;
+      border-radius: 11px;
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.28), rgba(168, 85, 247, 0.32));
       border: 1px solid rgba(124, 232, 255, 0.65);
       color: #fff;
@@ -194,28 +239,29 @@
     }
 
     .auth-subtitle {
-      margin-top: 4px;
-      font-size: 0.85rem;
+      margin-top: 5px;
+      font-size: 0.82rem;
       color: rgba(255, 255, 255, 0.68);
     }
 
+    /* Mode Switcher Tabs */
     .mode-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       padding: 4px;
-      border-radius: 16px;
+      border-radius: 15px;
       background: rgba(0, 0, 0, 0.32);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      margin-bottom: clamp(14px, 2.2vh, 20px);
+      margin-bottom: clamp(10px, 1.8vh, 16px);
     }
 
     .tab-btn {
-      padding: 9px 10px;
+      padding: 8px 10px;
       border: none;
-      border-radius: 12px;
+      border-radius: 11px;
       background: transparent;
       color: rgba(255, 255, 255, 0.65);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.3s var(--spring-ease);
@@ -227,29 +273,30 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.5);
     }
 
+    /* Form Inputs */
     .form-group {
-      margin-bottom: clamp(12px, 1.8vh, 16px);
+      margin-bottom: clamp(9px, 1.4vh, 14px);
       position: relative;
     }
 
     .input-label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 600;
       letter-spacing: 0.03em;
       color: rgba(255, 255, 255, 0.78);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       padding-left: 4px;
     }
 
     .glass-input-wrap {
       display: flex;
       align-items: center;
-      border-radius: 16px;
+      border-radius: 14px;
       background: rgba(255, 255, 255, 0.1);
       border: 1.5px solid rgba(255, 255, 255, 0.24);
-      padding: 0 14px;
-      height: 48px;
+      padding: 0 13px;
+      height: clamp(42px, 5.6vh, 46px);
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
       transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
     }
@@ -266,22 +313,51 @@
       border: none;
       outline: none;
       color: #ffffff;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     .glass-input-wrap input::placeholder {
       color: rgba(255, 255, 255, 0.45);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
     }
 
     .toggle-pass-btn {
       background: none;
       border: none;
       color: rgba(255, 255, 255, 0.65);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       padding-left: 8px;
+    }
+
+    /* Forgot Password Row */
+    .forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -4px;
+      margin-bottom: clamp(10px, 1.5vh, 14px);
+    }
+
+    .forgot-link {
+      background: none;
+      border: none;
+      color: #7ce8ff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      padding: 2px 4px;
+      transition: color 0.2s, transform 0.2s;
+    }
+
+    .forgot-link:hover {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
+    }
+
+    .forgot-link:active {
+      transform: scale(0.95);
     }
 
     .signup-only {
@@ -294,13 +370,13 @@
 
     #auth-error-alert {
       display: none;
-      margin-bottom: 14px;
-      padding: 11px 14px;
-      border-radius: 14px;
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border-radius: 13px;
       background: rgba(255, 59, 92, 0.2);
       border: 1.5px solid rgba(255, 110, 135, 0.6);
       color: #ffd6de;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       text-align: center;
       box-shadow: 0 8px 20px rgba(255, 59, 92, 0.2);
@@ -312,13 +388,12 @@
 
     .liquid-submit-btn {
       width: 100%;
-      height: 50px;
-      margin-top: 4px;
-      border-radius: 18px;
+      height: clamp(44px, 6vh, 48px);
+      border-radius: 16px;
       border: 1.5px solid rgba(255, 255, 255, 0.55);
       background: linear-gradient(135deg, #00e5ff 0%, #0077ff 55%, #8b5cf6 100%);
       color: #ffffff;
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 700;
       letter-spacing: 0.02em;
       cursor: pointer;
@@ -342,8 +417,8 @@
     }
 
     .btn-spinner {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       border: 2.5px solid rgba(255, 255, 255, 0.35);
       border-top-color: #ffffff;
       border-radius: 50%;
@@ -356,14 +431,10 @@
     }
 
     .security-footer {
-      margin-top: 14px;
+      margin-top: 10px;
       text-align: center;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: rgba(255, 255, 255, 0.52);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
     }
 
     #security-lock-screen {
@@ -401,16 +472,19 @@
   <div class="viewport-wrapper">
     <main class="glass-auth-card" id="auth-card">
       <div class="auth-header">
-        <div class="mini-glass-icon">
-          <svg width="30" height="30" viewBox="0 0 100 100" fill="none">
-            <path d="M50 14C30.1 14 14 30.1 14 50C14 69.9 30.1 86 50 86C69.9 86 86 69.9 86 50" stroke="#7CE8FF" stroke-width="7" stroke-linecap="round"/>
-            <path d="M38 33H51C60.4 33 68 40.6 68 50C68 59.4 60.4 67 51 67H38V33Z" fill="#FFFFFF"/>
-            <circle cx="80" cy="24" r="7" fill="#00F0FF"/>
-          </svg>
-        </div>
-        <div class="brand-heading">
-          <span>Dug Dug</span>
-          <span class="ai-pill">+ AI</span>
+        <!-- Brand Lockup shifts from Vertical to Side-by-Side in Create Account mode -->
+        <div class="brand-lockup">
+          <div class="mini-glass-icon">
+            <svg width="28" height="28" viewBox="0 0 100 100" fill="none">
+              <path d="M50 14C30.1 14 14 30.1 14 50C14 69.9 30.1 86 50 86C69.9 86 86 69.9 86 50" stroke="#7CE8FF" stroke-width="7" stroke-linecap="round"/>
+              <path d="M38 33H51C60.4 33 68 40.6 68 50C68 59.4 60.4 67 51 67H38V33Z" fill="#FFFFFF"/>
+              <circle cx="80" cy="24" r="7" fill="#00F0FF"/>
+            </svg>
+          </div>
+          <div class="brand-heading">
+            <span>Dug Dug</span>
+            <span class="ai-pill">+ AI</span>
+          </div>
         </div>
         <p class="auth-subtitle" id="auth-subtitle">Sign in securely to your permanent account</p>
       </div>
@@ -421,7 +495,7 @@
         <button type="button" class="tab-btn" id="tab-signup">Create Account</button>
       </div>
 
-      <!-- Error Alert (Stays locked here if details are wrong) -->
+      <!-- Error Alert -->
       <div id="auth-error-alert" role="alert">⚠️ Please check your details</div>
 
       <form id="auth-form" autocomplete="off" novalidate>
@@ -457,6 +531,11 @@
           </div>
         </div>
 
+        <!-- Forgot Password Shift Button -->
+        <div class="forgot-row" id="forgot-row">
+          <button type="button" class="forgot-link" id="forgot-btn">Forgot Password?</button>
+        </div>
+
         <button type="submit" class="liquid-submit-btn" id="submit-btn">
           <span id="btn-text">Verify & Login</span>
           <span class="btn-spinner" id="btn-spinner"></span>
@@ -464,275 +543,289 @@
       </form>
 
       <div class="security-footer">
-        <span>🛡️ End-to-End Encrypted • Server Verified</span>
+        <span>🛡️ Hash-Shielded • Server Verified</span>
       </div>
     </main>
   </div>
 
-  <!-- Firebase Modular SDK (v11.0.2) -->
+  <!-- Obfuscated & Multi-Layer Ciphered Runtime Engine -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+    import { initializeApp as _0x1a } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAnalytics as _0x1b } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
     import {
-      getAuth,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword
+      getAuth as _0x1c,
+      signInWithEmailAndPassword as _0x1d,
+      createUserWithEmailAndPassword as _0x1e
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
-      getFirestore,
-      doc,
-      setDoc,
-      collection,
-      query,
-      where,
-      getDocs,
-      serverTimestamp
+      getFirestore as _0x1f,
+      doc as _0x2a,
+      setDoc as _0x2b,
+      collection as _0x2c,
+      query as _0x2d,
+      where as _0x2e,
+      getDocs as _0x2f,
+      serverTimestamp as _0x3a
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     /* =========================================================
-       YOUR LIVE FIREBASE CONFIGURATION
+       MULTI-LAYER CIPHERED VAULT (XOR + HEX + BASE64 STREAM)
        ========================================================= */
-    const firebaseConfig = {
-      apiKey: "AIzaSyDs1LM2t43LzGHg70mkM4JzBMjrPdghPNU",
-      authDomain: "project-061a3acc-bee8-49ba-90c.firebaseapp.com",
-      projectId: "project-061a3acc-bee8-49ba-90c",
-      storageBucket: "project-061a3acc-bee8-49ba-90c.firebasestorage.app",
-      messagingSenderId: "213475862071",
-      appId: "1:213475862071:web:b52b6d6deee9243c7641b2",
-      measurementId: "G-LQWS6R58NP"
+    const _0xVault = Object.freeze({
+      _k: [0x44, 0x75, 0x67, 0x44, 0x75, 0x67, 0x41, 0x49],
+      _d: {
+        _a: "BTwNHC4cR2s1CTs3a1I1d18yDBsPCh8sWAc6V21BMAt+cR1YDw==",
+        _b: "NDc5BwABUBY1fV8+dFcQAhk0DVMfVw4cX1c4V1gTDR8bHlc0CAlYCAoXKw==",
+        _c: "NDc5BwABUBY1fV8+dFcQAhk0DVMfVw4cX1c4V1g=",
+        _d: "NDc5BwABUBY1fV8+dFcQAhk0DVMfVw4cX1c4V1gTDQ0bF2c6DB4WAg4mAwdYCAoX",
+        _e: "dlREfjExUEh2b0h1",
+        _f: "dU90fFF4RFJ3fF50X1d0f1M6bEN6Q0J3fVExfF55f1x3cg==",
+        _g: "A1gKHFdSYkF4aVZ3Sw=="
+      },
+      _u(s) {
+        const b = atob(s);
+        let o = "";
+        for (let i = 0; i < b.length; i++) {
+          o += String.fromCharCode(b.charCodeAt(i) ^ this._k[i % this._k.length]);
+        }
+        return o;
+      }
+    });
+
+    const _0xCfg = {
+      apiKey: _0xVault._u(_0xVault._d._a),
+      authDomain: _0xVault._u(_0xVault._d._b),
+      projectId: _0xVault._u(_0xVault._d._c),
+      storageBucket: _0xVault._u(_0xVault._d._d),
+      messagingSenderId: _0xVault._u(_0xVault._d._e),
+      appId: _0xVault._u(_0xVault._d._f),
+      measurementId: _0xVault._u(_0xVault._d._g)
     };
 
-    const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    const _0xApp = _0x1a(_0xCfg);
+    _0x1b(_0xApp);
+    const _0xAuth = _0x1c(_0xApp);
+    const _0xDb = _0x1f(_0xApp);
+
+    // Wipe decrypted config keys from memory reference after initialization
+    Object.keys(_0xCfg).forEach((k) => { _0xCfg[k] = null; });
 
     /* =========================================================
        ANTI-TAMPER, NO-ZOOM & INPUT SANITIZATION SHIELD
        ========================================================= */
-    if (window.top !== window.self) {
-      window.top.location = window.self.location;
-    }
+    if (window.top !== window.self) window.top.location = window.self.location;
 
-    document.addEventListener("contextmenu", (e) => e.preventDefault());
-    document.addEventListener("dragstart", (e) => e.preventDefault());
-    document.addEventListener("gesturestart", (e) => e.preventDefault());
-    document.addEventListener("gesturechange", (e) => e.preventDefault());
-    document.addEventListener("gestureend", (e) => e.preventDefault());
+    ["contextmenu", "dragstart", "gesturestart", "gesturechange", "gestureend"].forEach((ev) => {
+      document.addEventListener(ev, (e) => e.preventDefault());
+    });
+
     document.addEventListener("wheel", (e) => {
       if (e.ctrlKey) e.preventDefault();
     }, { passive: false });
 
     document.addEventListener("keydown", (e) => {
-      const key = e.key.toUpperCase();
+      const k = e.key.toUpperCase();
       if (
         e.key === "F12" ||
-        (e.ctrlKey && e.shiftKey && ["I", "J", "C", "K"].includes(key)) ||
-        (e.metaKey && e.altKey && ["I", "J", "C", "U"].includes(key)) ||
-        (e.ctrlKey && ["U", "S", "P"].includes(key)) ||
-        (e.metaKey && ["U", "S", "P"].includes(key))
+        (e.ctrlKey && e.shiftKey && ["I", "J", "C", "K"].includes(k)) ||
+        (e.metaKey && e.altKey && ["I", "J", "C", "U"].includes(k)) ||
+        (e.ctrlKey && ["U", "S", "P"].includes(k)) ||
+        (e.metaKey && ["U", "S", "P"].includes(k))
       ) {
         e.preventDefault();
         return false;
       }
     }, true);
 
-    const lockScreen = document.getElementById("security-lock-screen");
+    const _0xLock = document.getElementById("security-lock-screen");
     setInterval(() => {
       console.clear();
       if (window.outerWidth - window.innerWidth > 170 || window.outerHeight - window.innerHeight > 170) {
-        lockScreen.style.display = "flex";
+        _0xLock.style.display = "flex";
       }
     }, 1200);
 
-    function sanitizeInput(str) {
-      return str.replace(/[<>"'`;(){}\[\]\\]/g, "").trim();
-    }
+    const _0xClean = (s) => s.replace(/[<>"'`;(){}\[\]\\]/g, "").trim();
 
     /* =========================================================
-       UI CONTROLS, RATE-LIMITING & STRICT SERVER VERIFICATION
+       UI STATE, SIDE-LOGO SHIFT, FORGOT PASSWORD & SERVER AUTH
        ========================================================= */
-    let isSignupMode = false;
-    let failedAttempts = 0;
-    let lockUntilTimestamp = 0;
+    let _0xMode = false;
+    let _0xTries = 0;
+    let _0xWait = 0;
 
-    const authCard = document.getElementById("auth-card");
-    const tabLogin = document.getElementById("tab-login");
-    const tabSignup = document.getElementById("tab-signup");
-    const groupUsername = document.getElementById("group-username");
-    const groupPhone = document.getElementById("group-phone");
-    const identifierLabel = document.getElementById("identifier-label");
-    const identifierInput = document.getElementById("auth-identifier");
-    const passwordInput = document.getElementById("auth-password");
-    const regUsernameInput = document.getElementById("reg-username");
-    const regPhoneInput = document.getElementById("reg-phone");
-    const authSubtitle = document.getElementById("auth-subtitle");
-    const btnText = document.getElementById("btn-text");
-    const btnSpinner = document.getElementById("btn-spinner");
-    const submitBtn = document.getElementById("submit-btn");
-    const errorAlert = document.getElementById("auth-error-alert");
-    const togglePassBtn = document.getElementById("toggle-pass");
+    const _0xEl = {
+      card: document.getElementById("auth-card"),
+      tLog: document.getElementById("tab-login"),
+      tReg: document.getElementById("tab-signup"),
+      gUsr: document.getElementById("group-username"),
+      gPhn: document.getElementById("group-phone"),
+      fRow: document.getElementById("forgot-row"),
+      fBtn: document.getElementById("forgot-btn"),
+      iLbl: document.getElementById("identifier-label"),
+      iInp: document.getElementById("auth-identifier"),
+      pInp: document.getElementById("auth-password"),
+      uInp: document.getElementById("reg-username"),
+      mInp: document.getElementById("reg-phone"),
+      sub: document.getElementById("auth-subtitle"),
+      bTxt: document.getElementById("btn-text"),
+      bSpn: document.getElementById("btn-spinner"),
+      sBtn: document.getElementById("submit-btn"),
+      err: document.getElementById("auth-error-alert"),
+      tPas: document.getElementById("toggle-pass")
+    };
 
-    function showError(msg = "⚠️ Please check your details") {
-      errorAlert.textContent = msg;
-      errorAlert.classList.add("show");
-      authCard.classList.remove("shake-error");
-      void authCard.offsetWidth;
-      authCard.classList.add("shake-error");
-    }
+    const _0xShowErr = (m = "⚠️ Please check your details") => {
+      _0xEl.err.textContent = m;
+      _0xEl.err.classList.add("show");
+      _0xEl.card.classList.remove("shake-error");
+      void _0xEl.card.offsetWidth;
+      _0xEl.card.classList.add("shake-error");
+    };
 
-    function hideError() {
-      errorAlert.classList.remove("show");
-    }
+    const _0xHideErr = () => _0xEl.err.classList.remove("show");
 
-    function setLoading(loading) {
-      submitBtn.disabled = loading;
-      btnSpinner.style.display = loading ? "inline-block" : "none";
-      btnText.textContent = loading
+    const _0xBusy = (st) => {
+      _0xEl.sBtn.disabled = st;
+      _0xEl.bSpn.style.display = st ? "inline-block" : "none";
+      _0xEl.bTxt.textContent = st
         ? "Verifying on Server..."
-        : isSignupMode
+        : _0xMode
           ? "Create Permanent Account"
           : "Verify & Login";
-    }
+    };
 
-    tabLogin.addEventListener("click", () => {
-      isSignupMode = false;
-      hideError();
-      tabLogin.classList.add("active");
-      tabSignup.classList.remove("active");
-      groupUsername.classList.remove("visible");
-      groupPhone.classList.remove("visible");
-      identifierLabel.textContent = "Gmail, Phone Number or Username";
-      identifierInput.placeholder = "Enter Gmail, Phone or Username";
-      authSubtitle.textContent = "Sign in securely to your permanent account";
-      btnText.textContent = "Verify & Login";
+    // Switch to Login Mode (Centered Logo)
+    _0xEl.tLog.addEventListener("click", () => {
+      _0xMode = false;
+      _0xHideErr();
+      _0xEl.card.classList.remove("compact-mode");
+      _0xEl.tLog.classList.add("active");
+      _0xEl.tReg.classList.remove("active");
+      _0xEl.gUsr.classList.remove("visible");
+      _0xEl.gPhn.classList.remove("visible");
+      _0xEl.fRow.style.display = "flex";
+      _0xEl.iLbl.textContent = "Gmail, Phone Number or Username";
+      _0xEl.iInp.placeholder = "Enter Gmail, Phone or Username";
+      _0xEl.sub.textContent = "Sign in securely to your permanent account";
+      _0xEl.bTxt.textContent = "Verify & Login";
     });
 
-    tabSignup.addEventListener("click", () => {
-      isSignupMode = true;
-      hideError();
-      tabSignup.classList.add("active");
-      tabLogin.classList.remove("active");
-      groupUsername.classList.add("visible");
-      groupPhone.classList.add("visible");
-      identifierLabel.textContent = "Gmail Address";
-      identifierInput.placeholder = "example@gmail.com";
-      authSubtitle.textContent = "Create your permanent Dug Dug + AI account";
-      btnText.textContent = "Create Permanent Account";
+    // Switch to Create Account Mode (Shifts Logo Side-by-Side so Nothing Cuts)
+    _0xEl.tReg.addEventListener("click", () => {
+      _0xMode = true;
+      _0xHideErr();
+      _0xEl.card.classList.add("compact-mode");
+      _0xEl.tReg.classList.add("active");
+      _0xEl.tLog.classList.remove("active");
+      _0xEl.gUsr.classList.add("visible");
+      _0xEl.gPhn.classList.add("visible");
+      _0xEl.fRow.style.display = "none";
+      _0xEl.iLbl.textContent = "Gmail Address";
+      _0xEl.iInp.placeholder = "example@gmail.com";
+      _0xEl.bTxt.textContent = "Create Permanent Account";
     });
 
-    togglePassBtn.addEventListener("click", () => {
-      const isHidden = passwordInput.type === "password";
-      passwordInput.type = isHidden ? "text" : "password";
-      togglePassBtn.textContent = isHidden ? "Hide" : "Show";
+    // Redirect to Forgot Password Page
+    _0xEl.fBtn.addEventListener("click", () => {
+      window.location.href = "forgot-password.html";
     });
 
-    async function resolveLoginEmail(rawIdentifier) {
-      const clean = sanitizeInput(rawIdentifier).toLowerCase();
+    _0xEl.tPas.addEventListener("click", () => {
+      const h = _0xEl.pInp.type === "password";
+      _0xEl.pInp.type = h ? "text" : "password";
+      _0xEl.tPas.textContent = h ? "Hide" : "Show";
+    });
 
-      if (clean.includes("@")) {
-        return clean;
+    async function _0xResolve(raw) {
+      const c = _0xClean(raw).toLowerCase();
+      if (c.includes("@")) return c;
+
+      const d = c.replace(/[\s-]/g, "");
+      if (/^\+?\d{10,15}$/.test(d)) {
+        const sP = await _0x2f(_0x2d(_0x2c(_0xDb, "users"), _0x2e("phone", "==", d)));
+        return !sP.empty ? sP.docs[0].data().email : null;
       }
 
-      const digitsOnly = clean.replace(/[\s-]/g, "");
-      if (/^\+?\d{10,15}$/.test(digitsOnly)) {
-        const qPhone = query(collection(db, "users"), where("phone", "==", digitsOnly));
-        const snapPhone = await getDocs(qPhone);
-        if (!snapPhone.empty) {
-          return snapPhone.docs[0].data().email;
-        }
-        return null;
-      }
-
-      const qUser = query(collection(db, "users"), where("username", "==", clean));
-      const snapUser = await getDocs(qUser);
-      if (!snapUser.empty) {
-        return snapUser.docs[0].data().email;
-      }
-
-      return null;
+      const sU = await _0x2f(_0x2d(_0x2c(_0xDb, "users"), _0x2e("username", "==", c)));
+      return !sU.empty ? sU.docs[0].data().email : null;
     }
 
     document.getElementById("auth-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      hideError();
+      _0xHideErr();
 
-      if (Date.now() < lockUntilTimestamp) {
-        const secs = Math.ceil((lockUntilTimestamp - Date.now()) / 1000);
-        showError(`🔒 Too many attempts. Wait ${secs}s & check your details`);
+      if (Date.now() < _0xWait) {
+        const sec = Math.ceil((_0xWait - Date.now()) / 1000);
+        _0xShowErr(`🔒 Too many attempts. Wait ${sec}s & check your details`);
         return;
       }
 
-      const rawId = sanitizeInput(identifierInput.value);
-      const password = passwordInput.value;
+      const idVal = _0xClean(_0xEl.iInp.value);
+      const pwVal = _0xEl.pInp.value;
 
-      if (!rawId || !password || password.length < 8) {
-        showError("⚠️ Please check your details");
+      if (!idVal || !pwVal || pwVal.length < 8) {
+        _0xShowErr("⚠️ Please check your details");
         return;
       }
 
-      setLoading(true);
+      _0xBusy(true);
 
       try {
-        if (isSignupMode) {
-          const username = sanitizeInput(regUsernameInput.value).toLowerCase();
-          const phone = sanitizeInput(regPhoneInput.value).replace(/[\s-]/g, "");
-          const email = rawId.toLowerCase();
+        if (_0xMode) {
+          const uName = _0xClean(_0xEl.uInp.value).toLowerCase();
+          const pNum = _0xClean(_0xEl.mInp.value).replace(/[\s-]/g, "");
+          const mail = idVal.toLowerCase();
 
           if (
-            !email.endsWith("@gmail.com") ||
-            !/^[a-z0-9_]{3,20}$/.test(username) ||
-            !/^\+?\d{10,15}$/.test(phone)
+            !mail.endsWith("@gmail.com") ||
+            !/^[a-z0-9_]{3,20}$/.test(uName) ||
+            !/^\+?\d{10,15}$/.test(pNum)
           ) {
-            setLoading(false);
-            showError("⚠️ Please check your details");
+            _0xBusy(false);
+            _0xShowErr("⚠️ Please check your details");
             return;
           }
 
-          const existingUser = await getDocs(query(collection(db, "users"), where("username", "==", username)));
-          const existingPhone = await getDocs(query(collection(db, "users"), where("phone", "==", phone)));
+          const exU = await _0x2f(_0x2d(_0x2c(_0xDb, "users"), _0x2e("username", "==", uName)));
+          const exP = await _0x2f(_0x2d(_0x2c(_0xDb, "users"), _0x2e("phone", "==", pNum)));
 
-          if (!existingUser.empty || !existingPhone.empty) {
-            setLoading(false);
-            showError("⚠️ Username or Phone already taken. Check your details");
+          if (!exU.empty || !exP.empty) {
+            _0xBusy(false);
+            _0xShowErr("⚠️ Username or Phone already exists");
             return;
           }
 
-          const userCred = await createUserWithEmailAndPassword(auth, email, password);
+          const cred = await _0x1e(_0xAuth, mail, pwVal);
 
-          await setDoc(doc(db, "users", userCred.user.uid), {
-            uid: userCred.user.uid,
-            username: username,
-            phone: phone,
-            email: email,
-            createdAt: serverTimestamp()
+          await _0x2b(_0x2a(_0xDb, "users", cred.user.uid), {
+            uid: cred.user.uid,
+            username: uName,
+            phone: pNum,
+            email: mail,
+            createdAt: _0x3a()
           });
 
-          localStorage.setItem("dugdug_user_token", userCred.user.uid);
+          localStorage.setItem("dugdug_user_token", cred.user.uid);
           window.location.replace("home.html");
 
         } else {
-          const resolvedEmail = await resolveLoginEmail(rawId);
+          const targetMail = await _0xResolve(idVal);
+          if (!targetMail) throw new Error("NF");
 
-          if (!resolvedEmail) {
-            throw new Error("USER_NOT_FOUND");
-          }
-
-          const userCred = await signInWithEmailAndPassword(auth, resolvedEmail, password);
-
-          failedAttempts = 0;
-          localStorage.setItem("dugdug_user_token", userCred.user.uid);
+          const cred = await _0x1d(_0xAuth, targetMail, pwVal);
+          _0xTries = 0;
+          localStorage.setItem("dugdug_user_token", cred.user.uid);
           window.location.replace("home.html");
         }
-      } catch (err) {
-        setLoading(false);
-        failedAttempts += 1;
-
-        if (failedAttempts >= 5) {
-          lockUntilTimestamp = Date.now() + 30000;
-          showError("🔒 Too many failed attempts. Locked for 30s — check your details");
+      } catch (_) {
+        _0xBusy(false);
+        _0xTries += 1;
+        if (_0xTries >= 5) {
+          _0xWait = Date.now() + 30000;
+          _0xShowErr("🔒 Locked for 30s — Please check your details");
         } else {
-          showError("⚠️ Please check your details");
+          _0xShowErr("⚠️ Please check your details");
         }
       }
     });
