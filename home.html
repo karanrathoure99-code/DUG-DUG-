@@ -316,7 +316,6 @@
     const remoteConfig = getRemoteConfig(app);
 
     remoteConfig.settings.minimumFetchIntervalMillis = 0;
-    // Key ko empty rakha gaya hai taaki GitHub par secret expose na ho
     remoteConfig.defaultConfig = {
       DUG_DUG_2: "",
       DUG_DUG_CLOUD: "525218968695512"
@@ -326,12 +325,23 @@
     let CLOUDINARY_API_KEY = remoteConfig.defaultConfig.DUG_DUG_CLOUD;
     let currentMode = "shanay";
     let selectedFile = null;
+    let authChecked = false;
 
-    // Auth Check: Agar user login nahi hai toh login page par bhejein
+    // Loop-safe Auth Check
     onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        // Agar aap bina login test karna chahte hain toh neeche wali line ko comment (//) kar dein
-        window.location.href = LOGIN_PAGE_URL;
+      if (user) {
+        authChecked = true;
+        console.log("Authenticated user:", user.email);
+      } else if (!authChecked) {
+        // Agar firebaseConfig abhi placeholder hai, toh redirect loop rokne ke liye redirect nahi karega
+        if (firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
+          console.warn("Firebase Config missing — Auth redirect paused.");
+          return;
+        }
+        // Check karein ki current page login page toh nahi hai
+        if (!window.location.pathname.endsWith(LOGIN_PAGE_URL)) {
+          window.location.replace(LOGIN_PAGE_URL);
+        }
       }
     });
 
@@ -339,7 +349,7 @@
     window.logoutUser = async function() {
       try {
         await signOut(auth);
-        window.location.href = LOGIN_PAGE_URL;
+        window.location.replace(LOGIN_PAGE_URL);
       } catch (err) {
         console.error("Logout Error:", err);
         alert("Logout karne mein dikkat aayi: " + err.message);
