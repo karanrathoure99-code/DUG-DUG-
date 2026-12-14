@@ -296,6 +296,7 @@
 
     // ==========================================================
     // 1. APNA FIREBASE CONFIG AUR CLOUDINARY DETAILS YAHAN DALEIN
+    //    (GitHub isko block nahi karta; Groq key Firebase se aayegi)
     // ==========================================================
     const firebaseConfig = {
       apiKey: "YOUR_FIREBASE_API_KEY",
@@ -308,7 +309,7 @@
 
     const CLOUDINARY_CLOUD_NAME = "YOUR_CLOUD_NAME";         // Cloudinary Dashboard ke top-left se
     const CLOUDINARY_UPLOAD_PRESET = "YOUR_PRESET_NAME";     // Jo Unsigned preset aapne save kiya hai
-    const LOGIN_PAGE_URL = "index.html";                     // Bina login ya logout ke baad kis page par bhejna hai
+    const LOGIN_PAGE_URL = "login.html";                     // Bina login ya logout ke baad seedha login.html
     // ==========================================================
 
     const app = initializeApp(firebaseConfig);
@@ -326,57 +327,71 @@
     let currentMode = "shanay";
     let selectedFile = null;
     let isRedirecting = false;
+    let configPromise = null;
 
-    // Safe Auth Guard (No Loop, No Flash, No Unauthorized Access)
+    // Loop-Safe Auth Guard (Firebase Auth + localStorage token sync)
     onAuthStateChanged(auth, (user) => {
       const bodyEl = document.getElementById("appBody");
+      const hasLocalToken = Boolean(localStorage.getItem("dugdug_user_token"));
 
-      // Agar firebaseConfig abhi placeholder hai toh redirect loop rokne ke liye ruk jayein
-      if (firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
+      // Placeholder config par testing ke liye page khula rakhein
+      if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
         bodyEl.style.display = "flex";
         return;
       }
 
-      if (user) {
-        // User logged in hai -> Page dikhayein
+      if (user || hasLocalToken) {
+        if (user && !hasLocalToken) {
+          localStorage.setItem("dugdug_user_token", user.uid);
+        }
         bodyEl.style.display = "flex";
       } else if (!isRedirecting) {
-        // User logged in nahi hai -> 800ms wait karke verify karein aur login page par bhejein
         isRedirecting = true;
         setTimeout(() => {
-          if (!auth.currentUser) {
+          if (!auth.currentUser && !localStorage.getItem("dugdug_user_token")) {
+            localStorage.removeItem("dugdug_user_token");
             window.location.replace(LOGIN_PAGE_URL);
           } else {
             bodyEl.style.display = "flex";
           }
-        }, 800);
+        }, 700);
       }
     });
 
     // Logout Function
     window.logoutUser = async function() {
       try {
+        localStorage.removeItem("dugdug_user_token");
         await signOut(auth);
-        window.location.replace(LOGIN_PAGE_URL);
       } catch (err) {
         console.error("Logout Error:", err);
+      } finally {
         window.location.replace(LOGIN_PAGE_URL);
       }
     };
 
-    // Remote Config se Keys Load karna
+    // Remote Config se Keys Load karna (Auto-Wait & Clear Diagnostics)
     async function loadRemoteKeys() {
       const statusEl = document.getElementById("configStatus");
       try {
-        if (firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
-          statusEl.textContent = "Config: Firebase Config Paste Karein";
+        if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
+          statusEl.textContent = "Config: login.html wala firebaseConfig paste karein!";
           statusEl.style.color = "#ef4444";
-          return;
+          return false;
         }
 
+        if (!firebaseConfig.appId || firebaseConfig.appId === "YOUR_APP_ID") {
+          statusEl.textContent = "Config: firebaseConfig mein appId missing hai!";
+          statusEl.style.color = "#ef4444";
+          return false;
+        }
+
+        statusEl.textContent = "Config: Fetching from Firebase...";
+        statusEl.style.color = "#f59e0b";
+
         await fetchAndActivate(remoteConfig);
-        const fetchedGroq = getValue(remoteConfig, "DUG_DUG_2").asString();
-        const fetchedCloud = getValue(remoteConfig, "DUG_DUG_CLOUD").asString();
+        const fetchedGroq = getValue(remoteConfig, "DUG_DUG_2").asString().trim();
+        const fetchedCloud = getValue(remoteConfig, "DUG_DUG_CLOUD").asString().trim();
 
         if (fetchedGroq) GROQ_API_KEY = fetchedGroq;
         if (fetchedCloud) CLOUDINARY_API_KEY = fetchedCloud;
@@ -384,18 +399,21 @@
         if (GROQ_API_KEY) {
           statusEl.textContent = "Config: Remote Ready ✓";
           statusEl.style.color = "#10b981";
+          return true;
         } else {
-          statusEl.textContent = "Config: DUG_DUG_2 Key Missing";
+          statusEl.textContent = "Config: Firebase mein DUG_DUG_2 khali hai!";
           statusEl.style.color = "#ef4444";
+          return false;
         }
       } catch (err) {
         console.error("Remote Config Error:", err);
-        statusEl.textContent = "Config Error";
+        statusEl.textContent = "Remote Error: " + (err.code || err.message);
         statusEl.style.color = "#ef4444";
+        return false;
       }
     }
 
-    loadRemoteKeys();
+    configPromise = loadRemoteKeys();
 
     // Mode Switcher (Shanay vs Arohan)
     window.setMode = function(mode) {
@@ -439,7 +457,8 @@
 
     // Cloudinary Unsigned Upload
     async function uploadToCloudinary(file) {
-      if (CLOUDINARY_CLOUD_NAME === "YOUR_CLOUD_NAME" || CLOUDINARY_UPLOAD_PRESET === "YOUR_PRESET_NAME") {
+      if (!CLOUDINARY_CLOUD_NAME || CLOUDINARY_CLOUD_NAME === "YOUR_CLOUD_NAME" ||
+          !CLOUDINARY_UPLOAD_PRESET || CLOUDINARY_UPLOAD_PRESET === "YOUR_PRESET_NAME") {
         throw new Error("Code mein CLOUDINARY_CLOUD_NAME aur CLOUDINARY_UPLOAD_PRESET daalein.");
       }
 
@@ -496,8 +515,16 @@
       const prompt = input.value.trim();
 
       if (!prompt && !selectedFile) return;
+
+      // Key abhi fetch ho rahi ho toh pehle poora hone dein
+      if (!GROQ_API_KEY && configPromise) {
+        await configPromise;
+      }
       if (!GROQ_API_KEY) {
-        alert("Groq API Key abhi load nahi hui hai. Firebase config check karein.");
+        await loadRemoteKeys();
+      }
+      if (!GROQ_API_KEY) {
+        alert("Groq API Key load nahi hui! Upar right side mein red status message dekhein.");
         return;
       }
 
