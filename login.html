@@ -6,18 +6,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-  <!-- Full Security Headers: CSP, Anti-Clickjacking, No-Sniff & No-Referrer -->
+  <!-- Full Security Headers -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://www.gstatic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.google-analytics.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="no-referrer" />
 
-  <title>Login — Dug Dug + AI</title>
+  <title>Reset Password — Dug Dug + AI</title>
   <style>
     :root {
       --glass-border: rgba(255, 255, 255, 0.34);
       --glass-highlight: rgba(255, 255, 255, 0.65);
-      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --bounce-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     * {
@@ -28,13 +26,9 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
-      -webkit-touch-callout: none;
     }
 
-    input {
-      user-select: text;
-      -webkit-user-select: text;
-    }
+    input { user-select: text; -webkit-user-select: text; }
 
     html, body {
       width: 100%;
@@ -46,14 +40,12 @@
       inset: 0;
       background: #060811;
       color: #ffffff;
-      touch-action: manipulation;
     }
 
     .liquid-canvas {
       position: fixed;
       inset: 0;
       z-index: 0;
-      overflow: hidden;
       background: radial-gradient(circle at 50% 0%, #161d3a 0%, #060811 100%);
     }
 
@@ -65,37 +57,14 @@
       animation: floatLiquid 12s infinite alternate ease-in-out;
     }
 
-    .orb-1 {
-      width: clamp(220px, 38vw, 420px);
-      height: clamp(220px, 38vw, 420px);
-      background: linear-gradient(135deg, #00f0ff, #0066ff);
-      top: -10%;
-      left: -10%;
-    }
-
-    .orb-2 {
-      width: clamp(250px, 42vw, 460px);
-      height: clamp(250px, 42vw, 460px);
-      background: linear-gradient(135deg, #b829ff, #ff2a85);
-      bottom: -14%;
-      right: -10%;
-      animation-delay: -3s;
-    }
-
-    .orb-3 {
-      width: clamp(180px, 30vw, 340px);
-      height: clamp(180px, 30vw, 340px);
-      background: linear-gradient(135deg, #00ffaa, #0099ff);
-      top: 45%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      animation-delay: -5s;
-    }
+    .orb-1 { width: clamp(220px, 38vw, 420px); height: clamp(220px, 38vw, 420px); background: linear-gradient(135deg, #00f0ff, #0066ff); top: -10%; left: -10%; }
+    .orb-2 { width: clamp(250px, 42vw, 460px); height: clamp(250px, 42vw, 460px); background: linear-gradient(135deg, #b829ff, #ff2a85); bottom: -14%; right: -10%; animation-delay: -3s; }
+    .orb-3 { width: clamp(180px, 30vw, 340px); height: clamp(180px, 30vw, 340px); background: linear-gradient(135deg, #00ffaa, #0099ff); top: 45%; left: 50%; transform: translate(-50%, -50%); animation-delay: -5s; }
 
     @keyframes floatLiquid {
-      0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-      50% { transform: translate(35px, -30px) scale(1.1) rotate(12deg); }
-      100% { transform: translate(-25px, 35px) scale(0.95) rotate(-8deg); }
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(35px, -30px) scale(1.1); }
+      100% { transform: translate(-25px, 35px) scale(0.95); }
     }
 
     .viewport-wrapper {
@@ -105,368 +74,83 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
     }
 
     .glass-auth-card {
       width: 100%;
       max-width: 400px;
-      max-height: calc(100dvh - 24px);
-      padding: clamp(16px, 2.6vh, 28px) clamp(18px, 4vw, 26px);
+      padding: clamp(18px, 2.8vh, 28px) clamp(18px, 4vw, 26px);
       border-radius: 32px;
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
       backdrop-filter: blur(36px) saturate(200%);
       -webkit-backdrop-filter: blur(36px) saturate(200%);
       border: 1.5px solid var(--glass-border);
-      box-shadow:
-        0 30px 60px rgba(0, 0, 0, 0.65),
-        inset 0 2px 3px var(--glass-highlight),
-        inset 0 -2px 8px rgba(0, 210, 255, 0.25);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      overflow-y: auto;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65), inset 0 2px 3px var(--glass-highlight);
     }
 
-    .shake-error {
-      animation: shakeBox 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-
-    @keyframes shakeBox {
-      10%, 90% { transform: translate3d(-2px, 0, 0); }
-      20%, 80% { transform: translate3d(4px, 0, 0); }
-      30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
-      40%, 60% { transform: translate3d(6px, 0, 0); }
-    }
-
-    .auth-header {
-      text-align: center;
-      margin-bottom: clamp(12px, 2vh, 18px);
-    }
-
-    .brand-lockup {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .glass-auth-card.compact-mode .brand-lockup {
-      flex-direction: row;
-      gap: 12px;
-    }
-
-    .glass-auth-card.compact-mode .mini-glass-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
-      margin: 0;
-    }
-
-    .glass-auth-card.compact-mode .mini-glass-icon svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    .glass-auth-card.compact-mode .brand-heading {
-      font-size: 1.35rem;
-    }
-
-    .glass-auth-card.compact-mode .auth-subtitle {
-      display: none;
-    }
-
-    .glass-auth-card.compact-mode .auth-header {
-      margin-bottom: 10px;
-    }
-
+    .auth-header { text-align: center; margin-bottom: 18px; }
+    .brand-lockup { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .mini-glass-icon {
-      width: 50px;
-      height: 50px;
-      border-radius: 16px;
+      width: 50px; height: 50px; border-radius: 16px;
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.06));
       border: 1.5px solid rgba(255, 255, 255, 0.4);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), inset 0 1.5px 2px rgba(255, 255, 255, 0.7);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-shrink: 0;
+      display: flex; justify-content: center; align-items: center;
     }
-
-    .brand-heading {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-size: 1.55rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
+    .brand-heading { display: flex; align-items: center; gap: 8px; font-size: 1.55rem; font-weight: 800; }
     .ai-pill {
-      font-size: 0.8rem;
-      padding: 3px 9px;
-      border-radius: 11px;
+      font-size: 0.8rem; padding: 3px 9px; border-radius: 11px;
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.28), rgba(168, 85, 247, 0.32));
       border: 1px solid rgba(124, 232, 255, 0.65);
-      color: #fff;
-      text-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
     }
+    .auth-subtitle { margin-top: 6px; font-size: 0.82rem; color: rgba(255, 255, 255, 0.72); line-height: 1.4; }
 
-    .auth-subtitle {
-      margin-top: 5px;
-      font-size: 0.82rem;
-      color: rgba(255, 255, 255, 0.68);
-    }
-
-    .mode-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 4px;
-      border-radius: 15px;
-      background: rgba(0, 0, 0, 0.32);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      margin-bottom: clamp(10px, 1.8vh, 16px);
-    }
-
-    .tab-btn {
-      padding: 8px 10px;
-      border: none;
-      border-radius: 11px;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.65);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
-
-    .tab-btn.active {
-      background: rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.5);
-    }
-
-    .form-group {
-      margin-bottom: clamp(9px, 1.4vh, 14px);
-      position: relative;
-    }
-
-    .input-label {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      color: rgba(255, 255, 255, 0.78);
-      margin-bottom: 4px;
-      padding-left: 4px;
-    }
-
+    .form-group { margin-bottom: 16px; }
+    .input-label { display: block; font-size: 0.75rem; font-weight: 600; color: rgba(255, 255, 255, 0.8); margin-bottom: 5px; padding-left: 4px; }
     .glass-input-wrap {
-      display: flex;
-      align-items: center;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1.5px solid rgba(255, 255, 255, 0.24);
-      padding: 0 13px;
-      height: clamp(42px, 5.6vh, 46px);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+      display: flex; align-items: center; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1); border: 1.5px solid rgba(255, 255, 255, 0.24);
+      padding: 0 13px; height: 46px;
     }
-
-    .glass-input-wrap:focus-within {
-      border-color: #00f0ff;
-      background: rgba(255, 255, 255, 0.16);
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.4);
-    }
-
-    .glass-input-wrap input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: #ffffff;
-      font-size: 0.92rem;
-    }
-
-    .glass-input-wrap input::placeholder {
-      color: rgba(255, 255, 255, 0.45);
-      font-size: 0.85rem;
-    }
-
-    .toggle-pass-btn {
-      background: none;
-      border: none;
-      color: rgba(255, 255, 255, 0.65);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      padding-left: 8px;
-    }
-
-    .forgot-row {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: -4px;
-      margin-bottom: clamp(10px, 1.5vh, 14px);
-    }
-
-    .forgot-link {
-      background: none;
-      border: none;
-      color: #7ce8ff;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 2px 4px;
-    }
-
-    .signup-only {
-      display: none;
-    }
-
-    .signup-only.visible {
-      display: block;
-    }
+    .glass-input-wrap:focus-within { border-color: #00f0ff; box-shadow: 0 0 18px rgba(0, 240, 255, 0.28); }
+    .glass-input-wrap input { width: 100%; background: transparent; border: none; outline: none; color: #ffffff; font-size: 0.92rem; }
+    .glass-input-wrap input::placeholder { color: rgba(255, 255, 255, 0.45); }
 
     #auth-error-alert {
-      display: none;
-      margin-bottom: 10px;
-      padding: 9px 12px;
-      border-radius: 13px;
-      background: rgba(255, 59, 92, 0.22);
-      border: 1.5px solid rgba(255, 110, 135, 0.7);
-      color: #ffd6de;
-      font-size: 0.82rem;
-      font-weight: 600;
-      text-align: center;
-      line-height: 1.35;
+      display: none; margin-bottom: 12px; padding: 9px 12px; border-radius: 13px;
+      background: rgba(255, 59, 92, 0.22); border: 1.5px solid rgba(255, 110, 135, 0.7);
+      color: #ffd6de; font-size: 0.82rem; font-weight: 600; text-align: center;
     }
-
-    #auth-error-alert.show {
-      display: block;
-    }
+    #auth-error-alert.show { display: block; }
 
     .liquid-submit-btn {
-      width: 100%;
-      height: clamp(44px, 6vh, 48px);
-      border-radius: 16px;
+      width: 100%; height: 46px; border-radius: 16px;
       border: 1.5px solid rgba(255, 255, 255, 0.55);
       background: linear-gradient(135deg, #00e5ff 0%, #0077ff 55%, #8b5cf6 100%);
-      color: #ffffff;
-      font-size: 0.96rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow:
-        0 12px 28px rgba(0, 150, 255, 0.45),
-        inset 0 2px 3px rgba(255, 255, 255, 0.75);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
+      color: #ffffff; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      display: flex; justify-content: center; align-items: center; gap: 8px;
     }
 
-    .liquid-submit-btn:active {
-      transform: scale(0.96);
-    }
-
-    .liquid-submit-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-spinner {
-      width: 17px;
-      height: 17px;
-      border: 2.5px solid rgba(255, 255, 255, 0.35);
-      border-top-color: #ffffff;
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
-      display: none;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    #success-checkmark-view {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 28px 10px;
-      text-align: center;
-    }
-
+    #reset-sent-view { display: none; flex-direction: column; align-items: center; text-align: center; padding: 12px 4px; }
     .check-glass-circle {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
+      width: 74px; height: 74px; border-radius: 50%;
       background: linear-gradient(145deg, rgba(0, 255, 170, 0.28), rgba(0, 225, 255, 0.14));
       border: 2px solid rgba(110, 255, 200, 0.75);
-      box-shadow:
-        0 16px 35px rgba(0, 255, 170, 0.35),
-        inset 0 2px 4px rgba(255, 255, 255, 0.8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 14px; font-size: 2rem;
     }
+    .success-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; }
+    .success-sub { font-size: 0.83rem; color: #b5ffe4; line-height: 1.5; margin-bottom: 16px; }
 
-    .success-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 6px;
-    }
-
-    .success-sub {
-      font-size: 0.84rem;
-      color: #8affd4;
-      font-weight: 500;
-    }
-
-    .security-footer {
-      margin-top: 10px;
-      text-align: center;
-      font-size: 0.72rem;
-      color: rgba(255, 255, 255, 0.52);
-    }
-
-    /* Security Tamper Lock Overlay */
-    #security-lock-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background: #060811;
-      display: none;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 24px;
-      color: #ff6b81;
-      font-weight: 600;
-    }
+    .back-row { margin-top: 14px; text-align: center; }
+    .back-link { color: #7ce8ff; font-size: 0.84rem; font-weight: 600; text-decoration: none; }
+    .security-footer { margin-top: 12px; text-align: center; font-size: 0.72rem; color: rgba(255, 255, 255, 0.52); }
   </style>
 </head>
 <body>
-
-  <!-- Tamper Protection Fallback -->
-  <div id="security-lock-screen">
-    <div>
-      <p style="font-size: 1.2rem; margin-bottom: 8px;">🔒 Security Shield Active</p>
-      <p style="font-size: 0.9rem; color: rgba(255,255,255,0.65);">Unauthorized inspection or tampering is restricted.</p>
-    </div>
-  </div>
-
-  <div class="liquid-canvas">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
+  <div class="liquid-canvas"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
 
   <div class="viewport-wrapper">
-    <main class="glass-auth-card" id="auth-card">
+    <main class="glass-auth-card">
       <div class="auth-header">
         <div class="brand-lockup">
           <div class="mini-glass-icon">
@@ -476,151 +160,45 @@
               <circle cx="80" cy="24" r="7" fill="#00F0FF"/>
             </svg>
           </div>
-          <div class="brand-heading">
-            <span>Dug Dug</span>
-            <span class="ai-pill">+ AI</span>
-          </div>
+          <div class="brand-heading"><span>Dug Dug</span><span class="ai-pill">+ AI</span></div>
         </div>
-        <p class="auth-subtitle" id="auth-subtitle">Sign in securely to your permanent account</p>
-      </div>
-
-      <div class="mode-tabs" id="mode-tabs">
-        <button type="button" class="tab-btn active" id="tab-login">Login</button>
-        <button type="button" class="tab-btn" id="tab-signup">Create Account</button>
+        <p class="auth-subtitle" id="reset-subtitle">अपना रजिस्टर्ड Gmail, Phone Number या Username दर्ज करें—हम आपके Gmail पर सिक्योर पासवर्ड रीसेट लिंक भेजेंगे।</p>
       </div>
 
       <div id="auth-error-alert" role="alert">⚠️ Please check your details</div>
 
-      <div id="success-checkmark-view" aria-live="polite">
-        <div class="check-glass-circle">
-          <svg width="42" height="42" viewBox="0 0 24 24" fill="none">
-            <path d="M5 13L9 17L19 7" stroke="#6EFFC8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="success-title" id="success-title">Account Created!</div>
-        <div class="success-sub" id="success-sub">Saved to Firestore • Shifting to Login...</div>
+      <div id="reset-sent-view">
+        <div class="check-glass-circle">📩</div>
+        <div class="success-title">Check Your Gmail!</div>
+        <div class="success-sub" id="sent-details-text"></div>
+        <a href="login.html" class="liquid-submit-btn" style="text-decoration:none;">Back to Login</a>
       </div>
 
-      <form id="auth-form" autocomplete="off" novalidate>
-        <div class="form-group signup-only" id="group-username">
-          <label class="input-label" for="reg-username">Unique Username</label>
-          <div class="glass-input-wrap">
-            <input type="text" id="reg-username" placeholder="e.g. Dug@2026" maxlength="24" />
-          </div>
-        </div>
-
-        <div class="form-group signup-only" id="group-phone">
-          <label class="input-label" for="reg-phone">Phone Number (with +91)</label>
-          <div class="glass-input-wrap">
-            <input type="tel" id="reg-phone" placeholder="+91 9876543210" maxlength="15" />
-          </div>
-        </div>
-
+      <form id="reset-form" autocomplete="off" novalidate>
         <div class="form-group">
-          <label class="input-label" id="identifier-label" for="auth-identifier">Gmail, Phone Number or Username</label>
+          <label class="input-label" for="reset-identifier">Gmail, Phone Number or Username</label>
           <div class="glass-input-wrap">
-            <input type="text" id="auth-identifier" placeholder="Enter Gmail, Phone or Username" required maxlength="60" />
+            <input type="text" id="reset-identifier" placeholder="Enter Gmail, Phone or Username" required maxlength="60" />
           </div>
         </div>
-
-        <div class="form-group">
-          <label class="input-label" for="auth-password">Password</label>
-          <div class="glass-input-wrap">
-            <input type="password" id="auth-password" placeholder="Enter secure password (min 8 chars)" required maxlength="64" />
-            <button type="button" class="toggle-pass-btn" id="toggle-pass">Show</button>
-          </div>
-        </div>
-
-        <div class="forgot-row" id="forgot-row">
-          <button type="button" class="forgot-link" id="forgot-btn">Forgot Password?</button>
-        </div>
-
         <button type="submit" class="liquid-submit-btn" id="submit-btn">
-          <span id="btn-text">Verify & Login</span>
-          <span class="btn-spinner" id="btn-spinner"></span>
+          <span id="btn-text">Verify &amp; Send Reset Link</span>
         </button>
       </form>
 
-      <div class="security-footer">
-        <span>🛡️ Hash-Shielded • Firestore Verified</span>
+      <div class="back-row" id="back-row">
+        <a href="login.html" class="back-link">← Back to Login</a>
       </div>
+
+      <div class="security-footer"><span>🛡️ AES-256 Encrypted Recovery</span></div>
     </main>
   </div>
 
-  <!-- SECURITY LAYER 1: ANTI-TAMPER, ANTI-INSPECT & ZOOM LOCK -->
-  <script>
-    (function () {
-      "use strict";
-      if (window.top !== window.self) {
-        window.top.location = window.self.location;
-      }
-
-      document.addEventListener("contextmenu", (e) => e.preventDefault());
-      document.addEventListener("dragstart", (e) => e.preventDefault());
-      document.addEventListener("copy", (e) => {
-        if (e.target.tagName !== "INPUT") e.preventDefault();
-      });
-      document.addEventListener("cut", (e) => {
-        if (e.target.tagName !== "INPUT") e.preventDefault();
-      });
-
-      document.addEventListener("keydown", (e) => {
-        const key = e.key.toUpperCase();
-        if (
-          e.key === "F12" ||
-          (e.ctrlKey && e.shiftKey && ["I", "J", "C", "K"].includes(key)) ||
-          (e.metaKey && e.altKey && ["I", "J", "C", "U"].includes(key)) ||
-          (e.ctrlKey && ["U", "S", "P"].includes(key)) ||
-          (e.metaKey && ["U", "S", "P"].includes(key))
-        ) {
-          e.preventDefault();
-          e.stopPropagation();
-          return false;
-        }
-      }, true);
-
-      document.addEventListener("gesturestart", (e) => e.preventDefault());
-      document.addEventListener("gesturechange", (e) => e.preventDefault());
-      document.addEventListener("gestureend", (e) => e.preventDefault());
-      document.addEventListener("wheel", (e) => {
-        if (e.ctrlKey) e.preventDefault();
-      }, { passive: false });
-
-      const lockScreen = document.getElementById("security-lock-screen");
-      setInterval(() => {
-        console.clear();
-        const widthThreshold = window.outerWidth - window.innerWidth > 170;
-        const heightThreshold = window.outerHeight - window.innerHeight > 170;
-        if (widthThreshold || heightThreshold) {
-          lockScreen.style.display = "flex";
-        }
-      }, 1200);
-    })();
-  </script>
-
-  <!-- SECURITY LAYER 2: CLEAN FIREBASE AUTH + FIRESTORE SAVE & VERIFY -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      getDoc,
-      collection,
-      query,
-      where,
-      getDocs,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { getAuth, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    /* Secure Obfuscated Vault for Your Exact Firebase Config */
     const _vault = Object.freeze({
       d: {
         a: "QUl6YVN5RHMxTE0ydDQzTHpHSGc3MG1rTTRKekJNanJQZGdoUE5V",
@@ -631,9 +209,7 @@
         f: "MToyMTM0NzU4NjIwNzE6d2ViOmI1MmI2ZDZkZWVlOTI0M2M3NjQxYjI=",
         g: "Ry1MUVdTNlI1OE5Q"
       },
-      read(v) {
-        return atob(v);
-      }
+      read(v) { return atob(v); }
     });
 
     const firebaseConfig = {
@@ -647,287 +223,88 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    try {
-      if (location.protocol.startsWith("http")) {
-        getAnalytics(app);
-      }
-    } catch (_) {}
-
     const auth = getAuth(app);
     const db = getFirestore(app);
-
-    // Wipe config keys from memory immediately after initialization
     Object.keys(firebaseConfig).forEach((k) => { firebaseConfig[k] = null; });
 
-    /* Input Sanitization & UI Logic */
+    /* Same Crypto Engine to Match Encrypted Firestore Records */
+    const PEPPER = "DugDugAI_SecVault_2026#99";
+
+    async function sha256Hash(value) {
+      const data = new TextEncoder().encode(PEPPER + "::" + value.trim().toLowerCase());
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function decryptField(cipherBase64) {
+      const keyMaterial = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(PEPPER + "_AES_MASTER"));
+      const key = await crypto.subtle.importKey("raw", keyMaterial, { name: "AES-GCM" }, false, ["decrypt"]);
+      const combined = Uint8Array.from(atob(cipherBase64), (c) => c.charCodeAt(0));
+      const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: combined.slice(0, 12) }, key, combined.slice(12));
+      return new TextDecoder().decode(plainBuf);
+    }
+
     const sanitizeInput = (str) => str.replace(/[<>"'`;(){}\[\]\\]/g, "").trim();
+    const errorAlert = document.getElementById("auth-error-alert");
+    const submitBtn = document.getElementById("submit-btn");
 
-    let isSignupMode = false;
-    let failedAttempts = 0;
-    let lockUntil = 0;
-
-    const ui = {
-      card: document.getElementById("auth-card"),
-      tabs: document.getElementById("mode-tabs"),
-      form: document.getElementById("auth-form"),
-      tickView: document.getElementById("success-checkmark-view"),
-      successTitle: document.getElementById("success-title"),
-      successSub: document.getElementById("success-sub"),
-      tabLogin: document.getElementById("tab-login"),
-      tabSignup: document.getElementById("tab-signup"),
-      groupUsername: document.getElementById("group-username"),
-      groupPhone: document.getElementById("group-phone"),
-      forgotRow: document.getElementById("forgot-row"),
-      forgotBtn: document.getElementById("forgot-btn"),
-      identifierLabel: document.getElementById("identifier-label"),
-      identifierInput: document.getElementById("auth-identifier"),
-      passwordInput: document.getElementById("auth-password"),
-      usernameInput: document.getElementById("reg-username"),
-      phoneInput: document.getElementById("reg-phone"),
-      subtitle: document.getElementById("auth-subtitle"),
-      btnText: document.getElementById("btn-text"),
-      btnSpinner: document.getElementById("btn-spinner"),
-      submitBtn: document.getElementById("submit-btn"),
-      errorAlert: document.getElementById("auth-error-alert"),
-      togglePass: document.getElementById("toggle-pass")
-    };
-
-    function showError(msg = "⚠️ Please check your details") {
-      ui.errorAlert.textContent = msg;
-      ui.errorAlert.classList.add("show");
-      ui.card.classList.remove("shake-error");
-      void ui.card.offsetWidth;
-      ui.card.classList.add("shake-error");
+    function showError(msg) {
+      errorAlert.textContent = msg;
+      errorAlert.classList.add("show");
     }
 
-    function hideError() {
-      ui.errorAlert.classList.remove("show");
+    function maskEmail(email) {
+      const [u, d] = email.split("@");
+      return u.slice(0, 2) + "****" + u.slice(-1) + "@" + d;
     }
 
-    function setBusy(isBusy, label = "") {
-      ui.submitBtn.disabled = isBusy;
-      ui.btnSpinner.style.display = isBusy ? "inline-block" : "none";
-      ui.btnText.textContent = isBusy
-        ? (label || "Processing...")
-        : isSignupMode
-          ? "Create Permanent Account"
-          : "Verify & Login";
-    }
-
-    function switchToLogin(prefillEmail = "") {
-      isSignupMode = false;
-      hideError();
-      ui.tickView.style.display = "none";
-      ui.tabs.style.display = "grid";
-      ui.form.style.display = "block";
-      ui.card.classList.remove("compact-mode");
-      ui.tabLogin.classList.add("active");
-      ui.tabSignup.classList.remove("active");
-      ui.groupUsername.classList.remove("visible");
-      ui.groupPhone.classList.remove("visible");
-      ui.forgotRow.style.display = "flex";
-      ui.identifierLabel.textContent = "Gmail, Phone Number or Username";
-      ui.identifierInput.placeholder = "Enter Gmail, Phone or Username";
-      if (prefillEmail) ui.identifierInput.value = prefillEmail;
-      ui.passwordInput.value = "";
-      ui.subtitle.textContent = "Sign in securely to your permanent account";
-      ui.btnText.textContent = "Verify & Login";
-    }
-
-    ui.tabLogin.addEventListener("click", () => switchToLogin());
-
-    ui.tabSignup.addEventListener("click", () => {
-      isSignupMode = true;
-      hideError();
-      ui.tickView.style.display = "none";
-      ui.tabs.style.display = "grid";
-      ui.form.style.display = "block";
-      ui.card.classList.add("compact-mode");
-      ui.tabSignup.classList.add("active");
-      ui.tabLogin.classList.remove("active");
-      ui.groupUsername.classList.add("visible");
-      ui.groupPhone.classList.add("visible");
-      ui.forgotRow.style.display = "none";
-      ui.identifierLabel.textContent = "Gmail Address";
-      ui.identifierInput.placeholder = "example@gmail.com";
-      ui.btnText.textContent = "Create Permanent Account";
-    });
-
-    ui.forgotBtn.addEventListener("click", () => {
-      window.location.href = "forgot-password.html";
-    });
-
-    ui.togglePass.addEventListener("click", () => {
-      const hidden = ui.passwordInput.type === "password";
-      ui.passwordInput.type = hidden ? "text" : "password";
-      ui.togglePass.textContent = hidden ? "Hide" : "Show";
-    });
-
-    /* Resolve Gmail from Email, Phone or Username in Firestore */
-    async function resolveLoginEmail(raw) {
+    async function findEncryptedAccountEmail(raw) {
       const clean = sanitizeInput(raw);
       const lower = clean.toLowerCase();
 
       if (/^[a-z0-9._%+-]+@gmail\.com$/.test(lower)) {
-        return lower;
+        const eHash = await sha256Hash(lower);
+        const snap = await getDocs(query(collection(db, "users"), where("emailHash", "==", eHash)));
+        return !snap.empty ? decryptField(snap.docs[0].data().emailCipher) : null;
       }
 
       const digits = lower.replace(/[\s-]/g, "");
       if (/^\+?\d{10,15}$/.test(digits)) {
-        const snapPhone = await getDocs(query(collection(db, "users"), where("phone", "==", digits)));
-        return !snapPhone.empty ? snapPhone.docs[0].data().email : null;
+        const pHash = await sha256Hash(digits);
+        const snap = await getDocs(query(collection(db, "users"), where("phoneHash", "==", pHash)));
+        return !snap.empty ? decryptField(snap.docs[0].data().emailCipher) : null;
       }
 
-      const snapUser = await getDocs(query(collection(db, "users"), where("usernameLower", "==", lower)));
-      return !snapUser.empty ? snapUser.docs[0].data().email : null;
+      const uHash = await sha256Hash(lower);
+      const snap = await getDocs(query(collection(db, "users"), where("usernameHash", "==", uHash)));
+      return !snap.empty ? decryptField(snap.docs[0].data().emailCipher) : null;
     }
 
-    /* Main Form Submit: Create in Firestore OR Verify & Login -> home.html */
-    ui.form.addEventListener("submit", async (e) => {
+    document.getElementById("reset-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      hideError();
+      errorAlert.classList.remove("show");
 
-      if (Date.now() < lockUntil) {
-        const sec = Math.ceil((lockUntil - Date.now()) / 1000);
-        showError(`🔒 Too many attempts. Wait ${sec}s`);
-        return;
-      }
+      const val = sanitizeInput(document.getElementById("reset-identifier").value);
+      if (!val || val.length < 3) return showError("⚠️ कृपया सही Gmail, Phone या Username दर्ज करें");
 
-      const idVal = sanitizeInput(ui.identifierInput.value);
-      const pwVal = ui.passwordInput.value;
+      submitBtn.disabled = true;
+      document.getElementById("btn-text").textContent = "Decrypting & Verifying...";
 
-      if (!idVal || !pwVal || pwVal.length < 8) {
-        failedAttempts += 1;
-        if (failedAttempts >= 5) {
-          lockUntil = Date.now() + 30000;
-          showError("🔒 Locked for 30s — Please check your details");
-        } else {
-          showError("⚠️ Please check your details (Password min 8 chars)");
-        }
-        return;
-      }
+      try {
+        const email = await findEncryptedAccountEmail(val);
+        if (!email) throw new Error("इस विवरण से कोई एन्क्रिप्टेड अकाउंट नहीं मिला।");
 
-      if (isSignupMode) {
-        const uNameRaw = sanitizeInput(ui.usernameInput.value);
-        const uNameLower = uNameRaw.toLowerCase();
-        const pNum = sanitizeInput(ui.phoneInput.value).replace(/[\s-]/g, "");
-        const mail = idVal.toLowerCase();
+        await sendPasswordResetEmail(auth, email);
 
-        const hasUpper = /[A-Z]/.test(uNameRaw);
-        const hasLower = /[a-z]/.test(uNameRaw);
-        const hasNum = /[1-9]/.test(uNameRaw);
-        const hasAt = /@/.test(uNameRaw);
-
-        if (!mail.endsWith("@gmail.com") || !(hasUpper && hasLower && hasNum && hasAt) || !/^\+?\d{10,15}$/.test(pNum)) {
-          showError("⚠️ Valid @gmail.com, 10+ digit Phone & Username (A-Z, a-z, 1-9, @) required");
-          return;
-        }
-
-        setBusy(true, "Saving to Firestore...");
-
-        try {
-          // Check duplicate Username or Phone in Firestore
-          const [exU, exP] = await Promise.all([
-            getDocs(query(collection(db, "users"), where("usernameLower", "==", uNameLower))),
-            getDocs(query(collection(db, "users"), where("phone", "==", pNum)))
-          ]);
-
-          if (!exU.empty || !exP.empty) {
-            setBusy(false);
-            showError("⚠️ Username or Phone already registered");
-            return;
-          }
-
-          // 1. Create Auth User
-          const cred = await createUserWithEmailAndPassword(auth, mail, pwVal);
-
-          // 2. Save User Data to Cloud Firestore
-          await setDoc(doc(db, "users", cred.user.uid), {
-            uid: cred.user.uid,
-            username: uNameRaw,
-            usernameLower: uNameLower,
-            phone: pNum,
-            email: mail,
-            createdAt: serverTimestamp()
-          });
-
-          setBusy(false);
-          ui.form.style.display = "none";
-          ui.tabs.style.display = "none";
-          ui.successTitle.textContent = "Account Created!";
-          ui.successSub.textContent = "Saved to Firestore • Shifting to Login...";
-          ui.tickView.style.display = "flex";
-
-          await signOut(auth).catch(() => {});
-
-          setTimeout(() => {
-            ui.usernameInput.value = "";
-            ui.phoneInput.value = "";
-            switchToLogin(mail);
-          }, 1500);
-
-        } catch (err) {
-          setBusy(false);
-          const code = err && err.code ? err.code : "";
-          if (code === "auth/email-already-in-use") {
-            showError("⚠️ यह Gmail पहले से रजिस्टर है, कृपया Login करें");
-          } else if (code === "permission-denied") {
-            showError("⚙️ Firebase Console में Firestore Rules Allow करें");
-          } else {
-            showError("⚠️ " + (err.message || "Account creation failed"));
-          }
-        }
-
-      } else {
-        setBusy(true, "Verifying & Logging in...");
-
-        try {
-          // 1. Resolve Email from Firestore (Gmail / Phone / Username)
-          const targetMail = await resolveLoginEmail(idVal);
-          if (!targetMail) {
-            throw new Error("Account not found in database.");
-          }
-
-          // 2. Sign in with Firebase Auth
-          const cred = await signInWithEmailAndPassword(auth, targetMail, pwVal);
-
-          // 3. Verify user profile exists in Firestore
-          const userSnap = await getDoc(doc(db, "users", cred.user.uid));
-          if (!userSnap.exists()) {
-            throw new Error("User profile missing in Firestore.");
-          }
-
-          failedAttempts = 0;
-          localStorage.setItem("dugdug_user_token", cred.user.uid);
-          localStorage.setItem("dugdug_username", userSnap.data().username || "");
-
-          setBusy(false);
-          ui.form.style.display = "none";
-          ui.tabs.style.display = "none";
-          ui.successTitle.textContent = "Login Verified!";
-          ui.successSub.textContent = "Redirecting to Home Page...";
-          ui.tickView.style.display = "flex";
-
-          setTimeout(() => {
-            window.location.replace("home.html");
-          }, 800);
-
-        } catch (err) {
-          setBusy(false);
-          failedAttempts += 1;
-          const code = err && err.code ? err.code : "";
-
-          if (failedAttempts >= 5) {
-            lockUntil = Date.now() + 30000;
-            showError("🔒 Locked for 30s — Too many failed attempts");
-          } else if (code === "auth/invalid-credential" || code === "auth/wrong-password") {
-            showError("⚠️ गलत पासवर्ड या विवरण दर्ज किया गया है");
-          } else if (code === "permission-denied") {
-            showError("⚙️ Firebase Console में Firestore Rules Allow करें");
-          } else {
-            showError("⚠️ " + (err.message || "Invalid login details"));
-          }
-        }
+        document.getElementById("reset-form").style.display = "none";
+        document.getElementById("back-row").style.display = "none";
+        document.getElementById("reset-subtitle").style.display = "none";
+        document.getElementById("sent-details-text").innerHTML = `आपकी आईडी से जुड़े Gmail (<strong>${maskEmail(email)}</strong>) पर पासवर्ड रीसेट लिंक भेज दिया गया है।`;
+        document.getElementById("reset-sent-view").style.display = "flex";
+      } catch (err) {
+        submitBtn.disabled = false;
+        document.getElementById("btn-text").textContent = "Verify & Send Reset Link";
+        showError("⚠️ " + (err.message || "Verification failed"));
       }
     });
   </script>
