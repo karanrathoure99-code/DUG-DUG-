@@ -2,12 +2,10 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <!-- Strict No-Zoom, Auto-Fit & Safe-Area Cover for All Devices/Models -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-  <!-- Security Headers -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.googletagmanager.com; img-src 'self' data: https://www.google-analytics.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com https://www.google-analytics.com https://analytics.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="no-referrer" />
@@ -40,7 +38,6 @@
       inset: 0;
       background: #060811;
       color: #ffffff;
-      touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -50,7 +47,6 @@
       -webkit-user-select: text;
     }
 
-    /* --- iOS 27 Ambient Liquid Mesh Background --- */
     .liquid-canvas {
       position: fixed;
       inset: 0;
@@ -100,7 +96,6 @@
       100% { transform: translate(-25px, 35px) scale(0.95) rotate(-8deg); }
     }
 
-    /* --- AUTO-FIT VIEWPORT WRAPPER --- */
     .viewport-wrapper {
       position: fixed;
       inset: 0;
@@ -108,17 +103,13 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding-top: max(12px, env(safe-area-inset-top));
-      padding-bottom: max(12px, env(safe-area-inset-bottom));
-      padding-left: max(14px, env(safe-area-inset-left));
-      padding-right: max(14px, env(safe-area-inset-right));
+      padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     }
 
-    /* --- iOS 27 LIQUID GLASS CARD --- */
     .glass-auth-card {
       width: 100%;
       max-width: 400px;
-      max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+      max-height: calc(100dvh - 24px);
       padding: clamp(16px, 2.6vh, 28px) clamp(18px, 4vw, 26px);
       border-radius: 32px;
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
@@ -132,18 +123,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      overflow: hidden;
-      opacity: 0;
-      transform: scale(0.92) translateY(20px);
-      animation: cardEnter 0.85s var(--spring-ease) forwards;
-      transition: padding 0.35s var(--spring-ease);
-    }
-
-    @keyframes cardEnter {
-      to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
+      overflow-y: auto;
     }
 
     .shake-error {
@@ -157,11 +137,9 @@
       40%, 60% { transform: translate3d(6px, 0, 0); }
     }
 
-    /* --- HEADER --- */
     .auth-header {
       text-align: center;
       margin-bottom: clamp(12px, 2vh, 18px);
-      transition: all 0.35s var(--spring-ease);
     }
 
     .brand-lockup {
@@ -170,7 +148,6 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: all 0.35s var(--spring-ease);
     }
 
     .glass-auth-card.compact-mode .brand-lockup {
@@ -213,7 +190,6 @@
       justify-content: center;
       align-items: center;
       flex-shrink: 0;
-      transition: all 0.35s var(--spring-ease);
     }
 
     .brand-heading {
@@ -224,7 +200,6 @@
       font-size: 1.55rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      transition: font-size 0.35s var(--spring-ease);
     }
 
     .ai-pill {
@@ -243,7 +218,6 @@
       color: rgba(255, 255, 255, 0.68);
     }
 
-    /* Mode Switcher Tabs */
     .mode-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -263,7 +237,7 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.3s var(--spring-ease);
+      transition: all 0.25s ease;
     }
 
     .tab-btn.active {
@@ -272,23 +246,6 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.5);
     }
 
-    /* Smooth Fade-In for Form */
-    .fade-in-view {
-      animation: viewFadeIn 0.38s var(--spring-ease) forwards;
-    }
-
-    @keyframes viewFadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(8px) scale(0.97);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    /* Form Inputs */
     .form-group {
       margin-bottom: clamp(9px, 1.4vh, 14px);
       position: relative;
@@ -313,7 +270,6 @@
       padding: 0 13px;
       height: clamp(42px, 5.6vh, 46px);
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
-      transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
     }
 
     .glass-input-wrap:focus-within {
@@ -361,12 +317,6 @@
       font-weight: 600;
       cursor: pointer;
       padding: 2px 4px;
-      transition: color 0.2s, transform 0.2s;
-    }
-
-    .forgot-link:hover {
-      color: #ffffff;
-      text-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
     }
 
     .signup-only {
@@ -382,13 +332,13 @@
       margin-bottom: 10px;
       padding: 9px 12px;
       border-radius: 13px;
-      background: rgba(255, 59, 92, 0.2);
-      border: 1.5px solid rgba(255, 110, 135, 0.6);
+      background: rgba(255, 59, 92, 0.22);
+      border: 1.5px solid rgba(255, 110, 135, 0.7);
       color: #ffd6de;
       font-size: 0.82rem;
       font-weight: 600;
       text-align: center;
-      box-shadow: 0 8px 20px rgba(255, 59, 92, 0.2);
+      line-height: 1.35;
     }
 
     #auth-error-alert.show {
@@ -404,12 +354,10 @@
       color: #ffffff;
       font-size: 0.96rem;
       font-weight: 700;
-      letter-spacing: 0.02em;
       cursor: pointer;
       box-shadow:
         0 12px 28px rgba(0, 150, 255, 0.45),
         inset 0 2px 3px rgba(255, 255, 255, 0.75);
-      transition: transform 0.22s var(--bounce-ease), opacity 0.2s;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -417,7 +365,7 @@
     }
 
     .liquid-submit-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.96);
     }
 
     .liquid-submit-btn:disabled {
@@ -439,7 +387,6 @@
       to { transform: rotate(360deg); }
     }
 
-    /* --- LIQUID GLASS SUCCESS CHECKMARK OVERLAY (Guaranteed Visible & Smooth) --- */
     #success-checkmark-view {
       display: none;
       flex-direction: column;
@@ -447,22 +394,6 @@
       justify-content: center;
       padding: 28px 10px;
       text-align: center;
-    }
-
-    #success-checkmark-view.active {
-      display: flex;
-      animation: successReveal 0.45s var(--bounce-ease) forwards;
-    }
-
-    @keyframes successReveal {
-      from {
-        opacity: 0;
-        transform: scale(0.75);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
     }
 
     .check-glass-circle {
@@ -478,16 +409,6 @@
       align-items: center;
       justify-content: center;
       margin-bottom: 16px;
-    }
-
-    .check-svg path {
-      stroke-dasharray: 50;
-      stroke-dashoffset: 50;
-      animation: drawTick 0.5s var(--spring-ease) forwards 0.15s;
-    }
-
-    @keyframes drawTick {
-      to { stroke-dashoffset: 0; }
     }
 
     .success-title {
@@ -509,33 +430,10 @@
       font-size: 0.72rem;
       color: rgba(255, 255, 255, 0.52);
     }
-
-    #security-lock-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background: #060811;
-      display: none;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 24px;
-      color: #ff6b81;
-      font-weight: 600;
-    }
   </style>
 </head>
 <body>
 
-  <!-- Tamper Protection Fallback -->
-  <div id="security-lock-screen">
-    <div>
-      <p style="font-size: 1.2rem; margin-bottom: 8px;">🔒 Security Shield Active</p>
-      <p style="font-size: 0.9rem; color: rgba(255,255,255,0.65);">Unauthorized inspection or tampering is restricted.</p>
-    </div>
-  </div>
-
-  <!-- iOS 27 Dynamic Liquid Glass Background -->
   <div class="liquid-canvas">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
@@ -561,19 +459,16 @@
         <p class="auth-subtitle" id="auth-subtitle">Sign in securely to your permanent account</p>
       </div>
 
-      <!-- Mode Switcher -->
       <div class="mode-tabs" id="mode-tabs">
         <button type="button" class="tab-btn active" id="tab-login">Login</button>
         <button type="button" class="tab-btn" id="tab-signup">Create Account</button>
       </div>
 
-      <!-- Error Alert -->
       <div id="auth-error-alert" role="alert">⚠️ Please check your details</div>
 
-      <!-- Success Tick Animation View (Shown after Server Confirms Account Creation) -->
       <div id="success-checkmark-view" aria-live="polite">
         <div class="check-glass-circle">
-          <svg class="check-svg" width="42" height="42" viewBox="0 0 24 24" fill="none">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none">
             <path d="M5 13L9 17L19 7" stroke="#6EFFC8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
@@ -581,7 +476,6 @@
         <div class="success-sub">Server Verified • Shifting to Login...</div>
       </div>
 
-      <!-- Main Login / Create Account Form -->
       <form id="auth-form" autocomplete="off" novalidate>
         <div class="form-group signup-only" id="group-username">
           <label class="input-label" for="reg-username">Unique Username</label>
@@ -628,7 +522,6 @@
     </main>
   </div>
 
-  <!-- Clean, Reliable & Ciphered Firebase Runtime -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
@@ -649,9 +542,6 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    /* =========================================================
-       HEX-XOR CIPHER VAULT FOR FIREBASE CREDENTIALS
-       ========================================================= */
     const cipherVault = Object.freeze({
       key: [0x44, 0x75, 0x67, 0x44, 0x75, 0x67, 0x41, 0x49],
       data: {
@@ -685,56 +575,24 @@
 
     const app = initializeApp(firebaseConfig);
     try {
-      if (location.protocol.startsWith("http")) {
-        getAnalytics(app);
-      }
+      if (location.protocol.startsWith("http")) getAnalytics(app);
     } catch (_) {}
 
     const auth = getAuth(app);
     const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
-
     Object.keys(firebaseConfig).forEach((k) => { firebaseConfig[k] = null; });
 
-    /* =========================================================
-       ANTI-TAMPER, NO-ZOOM & INPUT SANITIZATION SHIELD
-       ========================================================= */
     if (window.top !== window.self) window.top.location = window.self.location;
-
-    ["contextmenu", "dragstart", "gesturestart", "gesturechange", "gestureend"].forEach((ev) => {
-      document.addEventListener(ev, (e) => e.preventDefault());
-    });
-
-    document.addEventListener("wheel", (e) => {
-      if (e.ctrlKey) e.preventDefault();
-    }, { passive: false });
-
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
     document.addEventListener("keydown", (e) => {
       const k = e.key.toUpperCase();
-      if (
-        e.key === "F12" ||
-        (e.ctrlKey && e.shiftKey && ["I", "J", "C", "K"].includes(k)) ||
-        (e.metaKey && e.altKey && ["I", "J", "C", "U"].includes(k)) ||
-        (e.ctrlKey && ["U", "S", "P"].includes(k)) ||
-        (e.metaKey && ["U", "S", "P"].includes(k))
-      ) {
+      if (e.key === "F12" || (e.ctrlKey && e.shiftKey && ["I", "J", "C", "K"].includes(k)) || (e.ctrlKey && ["U", "S"].includes(k))) {
         e.preventDefault();
-        return false;
       }
     }, true);
 
-    const lockScreen = document.getElementById("security-lock-screen");
-    setInterval(() => {
-      console.clear();
-      if (window.outerWidth - window.innerWidth > 170 || window.outerHeight - window.innerHeight > 170) {
-        lockScreen.style.display = "flex";
-      }
-    }, 1200);
-
     const sanitizeInput = (str) => str.replace(/[<>"'`;(){}\[\]\\]/g, "").trim();
 
-    /* =========================================================
-       UI STATE, PARALLEL SERVER CHECK & NON-BLOCKING SUCCESS TICK
-       ========================================================= */
     let isSignupMode = false;
     let failedAttempts = 0;
     let lockUntil = 0;
@@ -788,14 +646,9 @@
     function switchToLogin(prefillEmail = "") {
       isSignupMode = false;
       hideError();
-
-      // Ensure Success Tick is hidden and Form/Tabs are visible
-      ui.tickView.classList.remove("active");
       ui.tickView.style.display = "none";
       ui.tabs.style.display = "grid";
       ui.form.style.display = "block";
-      ui.form.classList.add("fade-in-view");
-
       ui.card.classList.remove("compact-mode");
       ui.tabLogin.classList.add("active");
       ui.tabSignup.classList.remove("active");
@@ -804,10 +657,7 @@
       ui.forgotRow.style.display = "flex";
       ui.identifierLabel.textContent = "Gmail, Phone Number or Username";
       ui.identifierInput.placeholder = "Enter Gmail, Phone or Username";
-
-      if (prefillEmail) {
-        ui.identifierInput.value = prefillEmail;
-      }
+      if (prefillEmail) ui.identifierInput.value = prefillEmail;
       ui.passwordInput.value = "";
       ui.subtitle.textContent = "Sign in securely to your permanent account";
       ui.btnText.textContent = "Verify & Login";
@@ -818,11 +668,9 @@
     ui.tabSignup.addEventListener("click", () => {
       isSignupMode = true;
       hideError();
-      ui.tickView.classList.remove("active");
       ui.tickView.style.display = "none";
       ui.tabs.style.display = "grid";
       ui.form.style.display = "block";
-
       ui.card.classList.add("compact-mode");
       ui.tabSignup.classList.add("active");
       ui.tabLogin.classList.remove("active");
@@ -864,7 +712,7 @@
 
       if (Date.now() < lockUntil) {
         const sec = Math.ceil((lockUntil - Date.now()) / 1000);
-        showError(`🔒 Too many attempts. Wait ${sec}s & check your details`);
+        showError(`🔒 Too many attempts. Wait ${sec}s`);
         return;
       }
 
@@ -884,17 +732,12 @@
           const pNum = sanitizeInput(ui.phoneInput.value).replace(/[\s-]/g, "");
           const mail = idVal.toLowerCase();
 
-          if (
-            !mail.endsWith("@gmail.com") ||
-            !/^[a-z0-9_]{3,20}$/.test(uName) ||
-            !/^\+?\d{10,15}$/.test(pNum)
-          ) {
+          if (!mail.endsWith("@gmail.com") || !/^[a-z0-9_]{3,20}$/.test(uName) || !/^\+?\d{10,15}$/.test(pNum)) {
             setBusy(false);
-            showError("⚠️ Please check your details (Use valid Gmail, 10+ digit Phone & Username)");
+            showError("⚠️ Use valid @gmail.com, 10+ digit Phone & Username");
             return;
           }
 
-          // 1. Parallel Check for Username & Phone
           const [exU, exP] = await Promise.all([
             getDocs(query(collection(db, "users"), where("username", "==", uName))),
             getDocs(query(collection(db, "users"), where("phone", "==", pNum)))
@@ -906,7 +749,6 @@
             return;
           }
 
-          // 2. Create Auth Account & Save Profile to Firestore Server
           const cred = await createUserWithEmailAndPassword(auth, mail, pwVal);
           await setDoc(doc(db, "users", cred.user.uid), {
             uid: cred.user.uid,
@@ -916,17 +758,13 @@
             createdAt: serverTimestamp()
           });
 
-          // 3. Immediately Show Liquid Glass Tick Animation (Zero Blank Screen)
           setBusy(false);
           ui.form.style.display = "none";
           ui.tabs.style.display = "none";
           ui.tickView.style.display = "flex";
-          ui.tickView.classList.add("active");
 
-          // Sign out temporary session in background without blocking UI
           signOut(auth).catch(() => {});
 
-          // 4. Auto-Shift to Login Tab after 2 Seconds (2000ms)
           setTimeout(() => {
             ui.usernameInput.value = "";
             ui.phoneInput.value = "";
@@ -934,7 +772,6 @@
           }, 2000);
 
         } else {
-          // --- LOGIN FLOW ---
           const targetMail = await resolveLoginEmail(idVal);
           if (!targetMail) throw new Error("auth/user-not-found");
 
@@ -949,16 +786,16 @@
         const code = err && err.code ? err.code : "";
 
         if (code === "auth/operation-not-allowed") {
-          showError("⚙️ Enable Email/Password in Firebase Console");
-        } else if (code === "permission-denied") {
-          showError("⚙️ Publish Firestore Rules in Firebase Console");
+          showError("⚙️ Firebase Console में Email/Password Enable करें");
+        } else if (code === "permission-denied" || (err.message && err.message.includes("permissions"))) {
+          showError("⚙️ Firebase Console में Firestore Rules Publish करें");
         } else if (code === "auth/email-already-in-use") {
-          showError("⚠️ This Gmail is already registered. Please Login");
+          showError("⚠️ यह Gmail पहले से रजिस्टर है, कृपया Login करें");
         } else if (failedAttempts >= 5) {
           lockUntil = Date.now() + 30000;
           showError("🔒 Locked for 30s — Please check your details");
         } else {
-          showError("⚠️ Please check your details");
+          showError("⚠️ " + (err.message || "Please check your details"));
         }
       }
     });
