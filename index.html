@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dug Dug — AI Assistant</title>
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.35);
+      --glass-highlight: rgba(255, 255, 255, 0.65);
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #070913;
+      color: #ffffff;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* --- iOS 27 Ambient Liquid Mesh Background --- */
+    .liquid-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #161d3a 0%, #060811 100%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.75;
+      animation: floatLiquid 12s infinite alternate ease-in-out;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: linear-gradient(135deg, #00f0ff, #0066ff);
+      top: -10%;
+      left: -10%;
+      animation-duration: 11s;
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      background: linear-gradient(135deg, #b829ff, #ff2a85);
+      bottom: -15%;
+      right: -10%;
+      animation-duration: 14s;
+      animation-delay: -3s;
+    }
+
+    .orb-3 {
+      width: 260px;
+      height: 260px;
+      background: linear-gradient(135deg, #00ffaa, #0099ff);
+      top: 40%;
+      left: 45%;
+      transform: translate(-50%, -50%);
+      animation-duration: 9s;
+      animation-delay: -5s;
+    }
+
+    @keyframes floatLiquid {
+      0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+      }
+      50% {
+        transform: translate(45px, -35px) scale(1.12) rotate(15deg);
+      }
+      100% {
+        transform: translate(-30px, 40px) scale(0.95) rotate(-10deg);
+      }
+    }
+
+    /* --- SPLASH SCREEN (iOS 27 Liquid Glass) --- */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      background: rgba(10, 14, 28, 0.35);
+      transition: opacity 0.85s var(--spring-ease), transform 0.85s var(--spring-ease), filter 0.85s var(--spring-ease);
+    }
+
+    #splash-screen.fade-out {
+      opacity: 0;
+      transform: scale(1.15);
+      filter: blur(20px);
+      pointer-events: none;
+    }
+
+    /* Liquid Glass Squircle Icon Container */
+    .glass-logo-box {
+      width: 128px;
+      height: 128px;
+      border-radius: 34px; /* iOS Squircle curve */
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 100%);
+      backdrop-filter: blur(35px) saturate(210%);
+      -webkit-backdrop-filter: blur(35px) saturate(210%);
+      border: 1.5px solid var(--glass-border);
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.65),
+        inset 0 2px 3px var(--glass-highlight),
+        inset 0 -3px 8px rgba(0, 195, 255, 0.35);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: scale(0.5) translateY(30px);
+      animation: logoPopIn 1.1s var(--bounce-ease) forwards 0.2s;
+    }
+
+    /* Specular Glass Light Sweep */
+    .glass-logo-box::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -80%;
+      width: 60%;
+      height: 200%;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(28deg);
+      animation: glassShine 3s infinite ease-in-out 1s;
+    }
+
+    @keyframes glassShine {
+      0%, 40% { left: -80%; }
+      100% { left: 160%; }
+    }
+
+    @keyframes logoPopIn {
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Custom Dug Dug SVG Emblem */
+    .dugdug-svg {
+      width: 72px;
+      height: 72px;
+      filter: drop-shadow(0 6px 14px rgba(0, 225, 255, 0.45));
+      animation: pulseCore 2.6s infinite ease-in-out;
+    }
+
+    @keyframes pulseCore {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* Brand Typography */
+    .brand-title {
+      margin-top: 26px;
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.65) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(18px);
+      animation: textRise 0.9s var(--spring-ease) forwards 0.55s;
+    }
+
+    .brand-tagline {
+      margin-top: 6px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+      opacity: 0;
+      transform: translateY(14px);
+      animation: textRise 0.9s var(--spring-ease) forwards 0.75s;
+    }
+
+    @keyframes textRise {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* iOS Liquid Loading Pill */
+    .liquid-loader {
+      margin-top: 44px;
+      width: 140px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      animation: textRise 0.8s var(--spring-ease) forwards 0.9s;
+    }
+
+    .liquid-loader-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #00f0ff, #a855f7, #00ffaa);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.8);
+      animation: loadProgress 2.4s var(--spring-ease) forwards 0.9s;
+    }
+
+    @keyframes loadProgress {
+      0% { width: 0%; }
+      60% { width: 75%; }
+      100% { width: 100%; }
+    }
+
+    /* --- MAIN APP VIEW (Reveals after Splash) --- */
+    #main-app {
+      position: relative;
+      z-index: 10;
+      width: 92%;
+      max-width: 440px;
+      height: 86vh;
+      border-radius: 38px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.04) 100%);
+      backdrop-filter: blur(36px) saturate(200%);
+      -webkit-backdrop-filter: blur(36px) saturate(200%);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.6),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+      opacity: 0;
+      transform: scale(0.92) translateY(20px);
+      transition: opacity 0.9s var(--spring-ease), transform 0.9s var(--spring-ease);
+    }
+
+    #main-app.active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      padding: 5px 12px;
+      border-radius: 99px;
+      background: rgba(0, 255, 170, 0.15);
+      border: 1px solid rgba(0, 255, 170, 0.35);
+      color: #6effc8;
+      font-weight: 500;
+    }
+
+    .welcome-card {
+      margin: auto 0;
+      text-align: center;
+      padding: 24px 16px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .welcome-card h2 {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .welcome-card p {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.5;
+    }
+
+    .glass-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 8px 8px 18px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.25),
+        inset 0 1px 2px rgba(255, 255, 255, 0.45);
+    }
+
+    .glass-input-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    .glass-input-bar input::placeholder {
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #00f0ff, #0077ff);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 180, 255, 0.5);
+      transition: transform 0.25s var(--bounce-ease);
+    }
+
+    .send-btn:active {
+      transform: scale(0.88);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- iOS 27 Dynamic Liquid Glass Background -->
+  <div class="liquid-canvas">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- SPLASH SCREEN PAGE -->
+  <section id="splash-screen">
+    <div class="glass-logo-box">
+      <!-- Dug Dug Custom Liquid Emblem SVG -->
+      <svg class="dugdug-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="liquidGrad" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF" />
+            <stop offset="50%" stop-color="#7CE8FF" />
+            <stop offset="100%" stop-color="#C084FC" />
+          </linearGradient>
+        </defs>
+        <!-- Outer Acoustic / AI Wave Ring -->
+        <path d="M50 14C30.1177 14 14 30.1177 14 50C14 69.8823 30.1177 86 50 86C69.8823 86 86 69.8823 86 50" stroke="url(#liquidGrad)" stroke-width="6" stroke-linecap="round"/>
+        <!-- Inner Stylized 'D' Core -->
+        <path d="M38 33H51C60.3888 33 68 40.6112 68 50C68 59.3888 60.3888 67 51 67H38V33Z" fill="url(#liquidGrad)" fill-opacity="0.9"/>
+        <!-- AI Spark Dot -->
+        <circle cx="80" cy="24" r="6" fill="#00F0FF"/>
+      </svg>
+    </div>
+
+    <h1 class="brand-title">Dug Dug</h1>
+    <p class="brand-tagline">Liquid Intelligence</p>
+
+    <div class="liquid-loader">
+      <div class="liquid-loader-bar"></div>
+    </div>
+  </section>
+
+  <!-- MAIN APP CONTAINER (Shows smoothly after Splash Screen) -->
+  <main id="main-app">
+    <header class="app-header">
+      <div class="header-left">
+        <div class="mini-logo">
+          <svg width="22" height="22" viewBox="0 0 100 100" fill="none">
+            <path d="M38 30H52C63 30 72 39 72 50C72 61 63 70 52 70H38V30Z" fill="#fff"/>
+            <circle cx="78" cy="24" r="8" fill="#00F0FF"/>
+          </svg>
+        </div>
+        <div>
+          <strong style="font-size: 1.05rem; letter-spacing: -0.01em;">Dug Dug</strong>
+        </div>
+      </div>
+      <span class="status-pill">● Online</span>
+    </header>
+
+    <div class="welcome-card">
+      <h2>नमस्ते! मैं Dug Dug हूँ ✨</h2>
+      <p>iOS 27 Liquid Glass इंटरफ़ेस के साथ आपका पर्सनल AI असिस्टेंट तैयार है। आज मैं आपकी क्या मदद करूँ?</p>
+    </div>
+
+    <div class="glass-input-bar">
+      <input type="text" placeholder="Dug Dug से कुछ भी पूछें..." />
+      <button class="send-btn" aria-label="Send">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="19" x2="12" y2="5"></line>
+          <polyline points="5 12 12 5 19 12"></polyline>
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    // Splash Screen to Main App Smooth Liquid Transition
+    window.addEventListener("DOMContentLoaded", () => {
+      const splash = document.getElementById("splash-screen");
+      const mainApp = document.getElementById("main-app");
+
+      setTimeout(() => {
+        splash.classList.add("fade-out");
+        mainApp.classList.add("active");
+
+        // Remove splash from DOM after animation finishes
+        setTimeout(() => {
+          splash.style.display = "none";
+        }, 900);
+      }, 3300); // 3.3 seconds splash screen duration
+    });
+  </script>
+</body>
+</html>
