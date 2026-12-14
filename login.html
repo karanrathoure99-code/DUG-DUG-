@@ -497,8 +497,8 @@
             <path d="M5 13L9 17L19 7" stroke="#6EFFC8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <div class="success-title">Account Created!</div>
-        <div class="success-sub">Firebase Connected • Shifting to Login...</div>
+        <div class="success-title" id="success-title">Account Created!</div>
+        <div class="success-sub" id="success-sub">Saved to Firestore • Shifting to Login...</div>
       </div>
 
       <form id="auth-form" autocomplete="off" novalidate>
@@ -542,7 +542,7 @@
       </form>
 
       <div class="security-footer">
-        <span>🛡️ Hash-Shielded • Clean Firebase Init</span>
+        <span>🛡️ Hash-Shielded • Firestore Verified</span>
       </div>
     </main>
   </div>
@@ -598,10 +598,27 @@
     })();
   </script>
 
-  <!-- SECURITY LAYER 2: CLEAN FIREBASE INITIALIZATION + UI CONTROLLER -->
+  <!-- SECURITY LAYER 2: CLEAN FIREBASE AUTH + FIRESTORE SAVE & VERIFY -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      collection,
+      query,
+      where,
+      getDocs,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     /* Secure Obfuscated Vault for Your Exact Firebase Config */
     const _vault = Object.freeze({
@@ -629,13 +646,15 @@
       measurementId: _vault.read(_vault.d.g)
     };
 
-    // Clean Firebase Initialization (Old broken logic removed)
     const app = initializeApp(firebaseConfig);
     try {
       if (location.protocol.startsWith("http")) {
         getAnalytics(app);
       }
     } catch (_) {}
+
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
     // Wipe config keys from memory immediately after initialization
     Object.keys(firebaseConfig).forEach((k) => { firebaseConfig[k] = null; });
@@ -652,6 +671,8 @@
       tabs: document.getElementById("mode-tabs"),
       form: document.getElementById("auth-form"),
       tickView: document.getElementById("success-checkmark-view"),
+      successTitle: document.getElementById("success-title"),
+      successSub: document.getElementById("success-sub"),
       tabLogin: document.getElementById("tab-login"),
       tabSignup: document.getElementById("tab-signup"),
       groupUsername: document.getElementById("group-username"),
@@ -742,8 +763,27 @@
       ui.togglePass.textContent = hidden ? "Hide" : "Show";
     });
 
-    /* Clean Form Validation (Ready for your next Firebase logic step) */
-    ui.form.addEventListener("submit", (e) => {
+    /* Resolve Gmail from Email, Phone or Username in Firestore */
+    async function resolveLoginEmail(raw) {
+      const clean = sanitizeInput(raw);
+      const lower = clean.toLowerCase();
+
+      if (/^[a-z0-9._%+-]+@gmail\.com$/.test(lower)) {
+        return lower;
+      }
+
+      const digits = lower.replace(/[\s-]/g, "");
+      if (/^\+?\d{10,15}$/.test(digits)) {
+        const snapPhone = await getDocs(query(collection(db, "users"), where("phone", "==", digits)));
+        return !snapPhone.empty ? snapPhone.docs[0].data().email : null;
+      }
+
+      const snapUser = await getDocs(query(collection(db, "users"), where("usernameLower", "==", lower)));
+      return !snapUser.empty ? snapUser.docs[0].data().email : null;
+    }
+
+    /* Main Form Submit: Create in Firestore OR Verify & Login -> home.html */
+    ui.form.addEventListener("submit", async (e) => {
       e.preventDefault();
       hideError();
 
@@ -768,39 +808,126 @@
       }
 
       if (isSignupMode) {
-        const uName = sanitizeInput(ui.usernameInput.value);
+        const uNameRaw = sanitizeInput(ui.usernameInput.value);
+        const uNameLower = uNameRaw.toLowerCase();
         const pNum = sanitizeInput(ui.phoneInput.value).replace(/[\s-]/g, "");
         const mail = idVal.toLowerCase();
 
-        const hasUpper = /[A-Z]/.test(uName);
-        const hasLower = /[a-z]/.test(uName);
-        const hasNum = /[1-9]/.test(uName);
-        const hasAt = /@/.test(uName);
+        const hasUpper = /[A-Z]/.test(uNameRaw);
+        const hasLower = /[a-z]/.test(uNameRaw);
+        const hasNum = /[1-9]/.test(uNameRaw);
+        const hasAt = /@/.test(uNameRaw);
 
         if (!mail.endsWith("@gmail.com") || !(hasUpper && hasLower && hasNum && hasAt) || !/^\+?\d{10,15}$/.test(pNum)) {
           showError("⚠️ Valid @gmail.com, 10+ digit Phone & Username (A-Z, a-z, 1-9, @) required");
           return;
         }
 
-        setBusy(true, "Securing Account...");
-        setTimeout(() => {
+        setBusy(true, "Saving to Firestore...");
+
+        try {
+          // Check duplicate Username or Phone in Firestore
+          const [exU, exP] = await Promise.all([
+            getDocs(query(collection(db, "users"), where("usernameLower", "==", uNameLower))),
+            getDocs(query(collection(db, "users"), where("phone", "==", pNum)))
+          ]);
+
+          if (!exU.empty || !exP.empty) {
+            setBusy(false);
+            showError("⚠️ Username or Phone already registered");
+            return;
+          }
+
+          // 1. Create Auth User
+          const cred = await createUserWithEmailAndPassword(auth, mail, pwVal);
+
+          // 2. Save User Data to Cloud Firestore
+          await setDoc(doc(db, "users", cred.user.uid), {
+            uid: cred.user.uid,
+            username: uNameRaw,
+            usernameLower: uNameLower,
+            phone: pNum,
+            email: mail,
+            createdAt: serverTimestamp()
+          });
+
           setBusy(false);
           ui.form.style.display = "none";
           ui.tabs.style.display = "none";
+          ui.successTitle.textContent = "Account Created!";
+          ui.successSub.textContent = "Saved to Firestore • Shifting to Login...";
           ui.tickView.style.display = "flex";
+
+          await signOut(auth).catch(() => {});
 
           setTimeout(() => {
             ui.usernameInput.value = "";
             ui.phoneInput.value = "";
             switchToLogin(mail);
           }, 1500);
-        }, 700);
-      } else {
-        setBusy(true, "Verifying...");
-        setTimeout(() => {
+
+        } catch (err) {
           setBusy(false);
+          const code = err && err.code ? err.code : "";
+          if (code === "auth/email-already-in-use") {
+            showError("⚠️ यह Gmail पहले से रजिस्टर है, कृपया Login करें");
+          } else if (code === "permission-denied") {
+            showError("⚙️ Firebase Console में Firestore Rules Allow करें");
+          } else {
+            showError("⚠️ " + (err.message || "Account creation failed"));
+          }
+        }
+
+      } else {
+        setBusy(true, "Verifying & Logging in...");
+
+        try {
+          // 1. Resolve Email from Firestore (Gmail / Phone / Username)
+          const targetMail = await resolveLoginEmail(idVal);
+          if (!targetMail) {
+            throw new Error("Account not found in database.");
+          }
+
+          // 2. Sign in with Firebase Auth
+          const cred = await signInWithEmailAndPassword(auth, targetMail, pwVal);
+
+          // 3. Verify user profile exists in Firestore
+          const userSnap = await getDoc(doc(db, "users", cred.user.uid));
+          if (!userSnap.exists()) {
+            throw new Error("User profile missing in Firestore.");
+          }
+
           failedAttempts = 0;
-        }, 600);
+          localStorage.setItem("dugdug_user_token", cred.user.uid);
+          localStorage.setItem("dugdug_username", userSnap.data().username || "");
+
+          setBusy(false);
+          ui.form.style.display = "none";
+          ui.tabs.style.display = "none";
+          ui.successTitle.textContent = "Login Verified!";
+          ui.successSub.textContent = "Redirecting to Home Page...";
+          ui.tickView.style.display = "flex";
+
+          setTimeout(() => {
+            window.location.replace("home.html");
+          }, 800);
+
+        } catch (err) {
+          setBusy(false);
+          failedAttempts += 1;
+          const code = err && err.code ? err.code : "";
+
+          if (failedAttempts >= 5) {
+            lockUntil = Date.now() + 30000;
+            showError("🔒 Locked for 30s — Too many failed attempts");
+          } else if (code === "auth/invalid-credential" || code === "auth/wrong-password") {
+            showError("⚠️ गलत पासवर्ड या विवरण दर्ज किया गया है");
+          } else if (code === "permission-denied") {
+            showError("⚙️ Firebase Console में Firestore Rules Allow करें");
+          } else {
+            showError("⚠️ " + (err.message || "Invalid login details"));
+          }
+        }
       }
     });
   </script>
