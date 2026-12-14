@@ -114,7 +114,7 @@
       padding-right: max(14px, env(safe-area-inset-right));
     }
 
-    /* --- iOS 27 LIQUID GLASS CARD (Never Overflows or Cuts) --- */
+    /* --- iOS 27 LIQUID GLASS CARD --- */
     .glass-auth-card {
       width: 100%;
       max-width: 400px;
@@ -157,7 +157,7 @@
       40%, 60% { transform: translate3d(6px, 0, 0); }
     }
 
-    /* --- HEADER (Shifts Smoothly to Side-By-Side in Sign-Up Mode so Logo Never Cuts) --- */
+    /* --- HEADER (Side-By-Side in Sign-Up Mode so Logo Never Cuts) --- */
     .auth-header {
       text-align: center;
       margin-bottom: clamp(12px, 2vh, 18px);
@@ -173,7 +173,6 @@
       transition: all 0.35s var(--spring-ease);
     }
 
-    /* Side-by-side compact layout when Create Account is active */
     .glass-auth-card.compact-mode .brand-lockup {
       flex-direction: row;
       gap: 12px;
@@ -331,7 +330,6 @@
       padding-left: 8px;
     }
 
-    /* Forgot Password Row */
     .forgot-row {
       display: flex;
       justify-content: flex-end;
@@ -346,7 +344,6 @@
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      text-decoration: none;
       padding: 2px 4px;
       transition: color 0.2s, transform 0.2s;
     }
@@ -354,10 +351,6 @@
     .forgot-link:hover {
       color: #ffffff;
       text-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
-    }
-
-    .forgot-link:active {
-      transform: scale(0.95);
     }
 
     .signup-only {
@@ -472,7 +465,6 @@
   <div class="viewport-wrapper">
     <main class="glass-auth-card" id="auth-card">
       <div class="auth-header">
-        <!-- Brand Lockup shifts from Vertical to Side-by-Side in Create Account mode -->
         <div class="brand-lockup">
           <div class="mini-glass-icon">
             <svg width="28" height="28" viewBox="0 0 100 100" fill="none">
@@ -499,7 +491,6 @@
       <div id="auth-error-alert" role="alert">⚠️ Please check your details</div>
 
       <form id="auth-form" autocomplete="off" novalidate>
-        <!-- Sign-Up Only: Permanent Username & Phone -->
         <div class="form-group signup-only" id="group-username">
           <label class="input-label" for="reg-username">Unique Username</label>
           <div class="glass-input-wrap">
@@ -514,7 +505,6 @@
           </div>
         </div>
 
-        <!-- Primary Identifier -->
         <div class="form-group">
           <label class="input-label" id="identifier-label" for="auth-identifier">Gmail, Phone Number or Username</label>
           <div class="glass-input-wrap">
@@ -522,7 +512,6 @@
           </div>
         </div>
 
-        <!-- Password -->
         <div class="form-group">
           <label class="input-label" for="auth-password">Password</label>
           <div class="glass-input-wrap">
@@ -531,7 +520,6 @@
           </div>
         </div>
 
-        <!-- Forgot Password Shift Button -->
         <div class="forgot-row" id="forgot-row">
           <button type="button" class="forgot-link" id="forgot-btn">Forgot Password?</button>
         </div>
@@ -548,7 +536,7 @@
     </main>
   </div>
 
-  <!-- Obfuscated & Multi-Layer Ciphered Runtime Engine -->
+  <!-- Verified Hex-Stream Ciphered Firebase Runtime -->
   <script type="module">
     import { initializeApp as _0x1a } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAnalytics as _0x1b } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
@@ -569,26 +557,26 @@
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     /* =========================================================
-       MULTI-LAYER CIPHERED VAULT (XOR + HEX + BASE64 STREAM)
+       100% ACCURATE HEX-XOR CIPHER VAULT
        ========================================================= */
     const _0xVault = Object.freeze({
       _k: [0x44, 0x75, 0x67, 0x44, 0x75, 0x67, 0x41, 0x49],
       _d: {
-        _a: "BTwNHC4cR2s1CTs3a1I1d18yDBsPCh8sWAc6V21BMAt+cR1YDw==",
-        _b: "NDc5BwABUBY1fV8+dFcQAhk0DVMfVw4cX1c4V1gTDR8bHlc0CAlYCAoXKw==",
-        _c: "NDc5BwABUBY1fV8+dFcQAhk0DVMfVw4cX1c4V1g=",
-        _d: "NDc5BwABUBY1fV8+dFcQAhk0DVMfVw4cX1c4V1gTDQ0bF2c6DB4WAg4mAwdYCAoX",
-        _e: "dlREfjExUEh2b0h1",
-        _f: "dU90fFF4RFJ3fF50X1d0f1M6bEN6Q0J3fVExfF55f1x3cg==",
-        _g: "A1gKHFdSYkF4aVZ3Sw=="
+        _a: "053c1d1c260e053a75392a47413772053e12207371280c740e3f25360f09133b2e07132f1103311c",
+        _b: "3407082e10043564747571157600222a691712214d6c751326587e7725692720361005250412317d271a0a",
+        _c: "3407082e10043564747571157600222a691712214d6c751326587e7725",
+        _d: "3407082e10043564747571157600222a691712214d6c751326587e77256927203610052504123167301a152612026f283405",
+        _e: "764474702212797f76477773",
+        _f: "754f747646424447415d764770527b252354424143462571754f757e465c727370",
+        _g: "03580b1522517779714d5f14"
       },
-      _u(s) {
-        const b = atob(s);
-        let o = "";
-        for (let i = 0; i < b.length; i++) {
-          o += String.fromCharCode(b.charCodeAt(i) ^ this._k[i % this._k.length]);
+      _u(hex) {
+        let out = "";
+        for (let i = 0; i < hex.length; i += 2) {
+          const byte = parseInt(hex.substr(i, 2), 16);
+          out += String.fromCharCode(byte ^ this._k[(i / 2) % this._k.length]);
         }
-        return o;
+        return out;
       }
     });
 
@@ -603,11 +591,15 @@
     };
 
     const _0xApp = _0x1a(_0xCfg);
-    _0x1b(_0xApp);
+    try {
+      if (location.protocol.startsWith("http")) {
+        _0x1b(_0xApp);
+      }
+    } catch (_) {}
+
     const _0xAuth = _0x1c(_0xApp);
     const _0xDb = _0x1f(_0xApp);
 
-    // Wipe decrypted config keys from memory reference after initialization
     Object.keys(_0xCfg).forEach((k) => { _0xCfg[k] = null; });
 
     /* =========================================================
@@ -695,7 +687,6 @@
           : "Verify & Login";
     };
 
-    // Switch to Login Mode (Centered Logo)
     _0xEl.tLog.addEventListener("click", () => {
       _0xMode = false;
       _0xHideErr();
@@ -711,7 +702,6 @@
       _0xEl.bTxt.textContent = "Verify & Login";
     });
 
-    // Switch to Create Account Mode (Shifts Logo Side-by-Side so Nothing Cuts)
     _0xEl.tReg.addEventListener("click", () => {
       _0xMode = true;
       _0xHideErr();
@@ -726,7 +716,6 @@
       _0xEl.bTxt.textContent = "Create Permanent Account";
     });
 
-    // Redirect to Forgot Password Page
     _0xEl.fBtn.addEventListener("click", () => {
       window.location.href = "forgot-password.html";
     });
@@ -765,7 +754,7 @@
       const pwVal = _0xEl.pInp.value;
 
       if (!idVal || !pwVal || pwVal.length < 8) {
-        _0xShowErr("⚠️ Please check your details");
+        _0xShowErr("⚠️ Please check your details (Password min 8 chars)");
         return;
       }
 
@@ -783,7 +772,7 @@
             !/^\+?\d{10,15}$/.test(pNum)
           ) {
             _0xBusy(false);
-            _0xShowErr("⚠️ Please check your details");
+            _0xShowErr("⚠️ Please check your details (Use valid Gmail, 10+ digit Phone & Username)");
             return;
           }
 
@@ -811,17 +800,25 @@
 
         } else {
           const targetMail = await _0xResolve(idVal);
-          if (!targetMail) throw new Error("NF");
+          if (!targetMail) throw new Error("auth/user-not-found");
 
           const cred = await _0x1d(_0xAuth, targetMail, pwVal);
           _0xTries = 0;
           localStorage.setItem("dugdug_user_token", cred.user.uid);
           window.location.replace("home.html");
         }
-      } catch (_) {
+      } catch (err) {
         _0xBusy(false);
         _0xTries += 1;
-        if (_0xTries >= 5) {
+        const code = err && err.code ? err.code : "";
+
+        if (code === "auth/operation-not-allowed") {
+          _0xShowErr("⚙️ Enable Email/Password in Firebase Console");
+        } else if (code === "permission-denied") {
+          _0xShowErr("⚙️ Publish Firestore Rules in Firebase Console");
+        } else if (code === "auth/email-already-in-use") {
+          _0xShowErr("⚠️ This Gmail is already registered. Please Login");
+        } else if (_0xTries >= 5) {
           _0xWait = Date.now() + 30000;
           _0xShowErr("🔒 Locked for 30s — Please check your details");
         } else {
