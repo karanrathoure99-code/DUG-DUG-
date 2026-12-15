@@ -526,7 +526,6 @@
       }
 
       function redirectUser() {
-        // Direct login.html par bhejein (no home.html redirect loop)
         splashScreen.classList.add("redirect-out");
         setTimeout(() => {
           window.location.replace(LOGIN_PAGE_URL);
