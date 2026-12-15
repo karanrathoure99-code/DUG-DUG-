@@ -2,331 +2,301 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-
-  <!-- Clean Security Headers -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://www.gstatic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.google-analytics.com; base-uri 'self'; form-action 'self';" />
-  <meta name="referrer" content="no-referrer" />
-
-  <title>Login — Dug Dug + AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dug Dug + AI — Shanay & Arohan</title>
   <style>
     :root {
-      --glass-border: rgba(255, 255, 255, 0.34);
-      --glass-highlight: rgba(255, 255, 255, 0.65);
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #2a2f3a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --shanay: #3b82f6;
+      --arohan: #10b981;
+      --danger: #ef4444;
     }
 
     * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    input {
-      user-select: text;
-      -webkit-user-select: text;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      width: 100vw;
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
       height: 100dvh;
-      overflow: hidden;
-      position: fixed;
-      inset: 0;
-      background: #060811;
-      color: #ffffff;
     }
 
-    .liquid-canvas {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background: radial-gradient(circle at 50% 0%, #161d3a 0%, #060811 100%);
-    }
-
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(clamp(55px, 8vw, 95px));
-      opacity: 0.78;
-      animation: floatLiquid 12s infinite alternate ease-in-out;
-    }
-
-    .orb-1 { width: clamp(220px, 38vw, 420px); height: clamp(220px, 38vw, 420px); background: linear-gradient(135deg, #00f0ff, #0066ff); top: -10%; left: -10%; }
-    .orb-2 { width: clamp(250px, 42vw, 460px); height: clamp(250px, 42vw, 460px); background: linear-gradient(135deg, #b829ff, #ff2a85); bottom: -14%; right: -10%; animation-delay: -3s; }
-    .orb-3 { width: clamp(180px, 30vw, 340px); height: clamp(180px, 30vw, 340px); background: linear-gradient(135deg, #00ffaa, #0099ff); top: 45%; left: 50%; transform: translate(-50%, -50%); animation-delay: -5s; }
-
-    @keyframes floatLiquid {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(35px, -30px) scale(1.1); }
-      100% { transform: translate(-25px, 35px) scale(0.95); }
-    }
-
-    .viewport-wrapper {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
+    /* Header & Mode Switcher */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
       display: flex;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
-      overflow-y: auto;
-      padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .glass-auth-card {
-      width: 100%;
-      max-width: 410px;
-      margin: auto;
-      padding: clamp(18px, 2.6vh, 26px) clamp(18px, 4vw, 26px);
-      border-radius: 32px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
-      backdrop-filter: blur(36px) saturate(200%);
-      -webkit-backdrop-filter: blur(36px) saturate(200%);
-      border: 1.5px solid var(--glass-border);
-      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65), inset 0 2px 3px var(--glass-highlight);
-    }
-
-    .auth-header { text-align: center; margin-bottom: 16px; }
-    .brand-lockup { display: flex; flex-direction: column; align-items: center; gap: 7px; }
-    .mini-glass-icon {
-      width: 48px; height: 48px; border-radius: 15px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.06));
-      border: 1.5px solid rgba(255, 255, 255, 0.4);
-      display: flex; justify-content: center; align-items: center;
-    }
-    .brand-heading { display: flex; align-items: center; gap: 8px; font-size: 1.5rem; font-weight: 800; }
-    .ai-pill {
-      font-size: 0.78rem; padding: 3px 9px; border-radius: 11px;
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.28), rgba(168, 85, 247, 0.32));
-      border: 1px solid rgba(124, 232, 255, 0.65);
-    }
-
-    /* Segmented Glass Tab Switcher (Login / Create Account) */
-    .mode-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 5px;
-      border-radius: 16px;
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      margin-bottom: 16px;
-    }
-
-    .tab-btn {
-      height: 38px;
-      border: none;
-      border-radius: 12px;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.68);
-      font-size: 0.88rem;
+    .brand {
+      font-size: 1.15rem;
       font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+      letter-spacing: 0.3px;
     }
 
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(0, 229, 255, 0.32), rgba(139, 92, 246, 0.42));
-      color: #ffffff;
-      border: 1px solid rgba(124, 232, 255, 0.55);
-      box-shadow: 0 6px 16px rgba(0, 225, 255, 0.22);
+    .brand span {
+      color: var(--shanay);
     }
 
-    .form-group { margin-bottom: 12px; }
-    .input-label { display: block; font-size: 0.75rem; font-weight: 600; color: rgba(255, 255, 255, 0.82); margin-bottom: 5px; padding-left: 4px; }
-    .glass-input-wrap {
-      display: flex; align-items: center; border-radius: 14px;
-      background: rgba(255, 255, 255, 0.1); border: 1.5px solid rgba(255, 255, 255, 0.24);
-      padding: 0 13px; height: 44px;
-    }
-    .glass-input-wrap:focus-within { border-color: #00f0ff; box-shadow: 0 0 18px rgba(0, 240, 255, 0.26); }
-    .glass-input-wrap input {
-      width: 100%; background: transparent; border: none; outline: none;
-      color: #ffffff; font-size: 0.92rem;
-    }
-    .glass-input-wrap input::placeholder { color: rgba(255, 255, 255, 0.45); }
-
-    .eye-btn {
-      background: none; border: none; color: rgba(255, 255, 255, 0.72);
-      font-size: 0.8rem; font-weight: 600; cursor: pointer; padding-left: 8px;
-    }
-
-    .forgot-row {
+    .header-controls {
       display: flex;
-      justify-content: flex-end;
-      margin: -2px 0 14px;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .forgot-link {
-      color: #7ce8ff;
-      font-size: 0.82rem;
+    .mode-switch {
+      display: flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 7px;
       font-weight: 600;
-      text-decoration: none;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.9rem;
     }
-    .forgot-link:hover { text-decoration: underline; }
 
-    #auth-alert {
-      display: none;
-      margin-bottom: 12px;
-      padding: 9px 12px;
-      border-radius: 13px;
-      font-size: 0.82rem;
+    .mode-btn.active.shanay {
+      background: var(--shanay);
+      color: #fff;
+    }
+
+    .mode-btn.active.arohan {
+      background: var(--arohan);
+      color: #fff;
+    }
+
+    .logout-btn {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 7px 13px;
+      border-radius: 9px;
       font-weight: 600;
-      text-align: center;
-      line-height: 1.4;
-    }
-    #auth-alert.show { display: block; }
-    #auth-alert.error {
-      background: rgba(255, 59, 92, 0.22);
-      border: 1.5px solid rgba(255, 110, 135, 0.7);
-      color: #ffd6de;
-    }
-    #auth-alert.success {
-      background: rgba(16, 185, 129, 0.22);
-      border: 1.5px solid rgba(110, 255, 200, 0.7);
-      color: #b5ffe4;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
     }
 
-    .liquid-submit-btn {
-      width: 100%; height: 46px; border-radius: 16px;
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
-      background: linear-gradient(135deg, #00e5ff 0%, #0077ff 55%, #8b5cf6 100%);
-      color: #ffffff; font-size: 0.95rem; font-weight: 700; cursor: pointer;
-      display: flex; justify-content: center; align-items: center; gap: 8px;
-      transition: opacity 0.2s, transform 0.15s;
+    .logout-btn:hover {
+      background: var(--danger);
+      color: #fff;
     }
-    .liquid-submit-btn:active { transform: scale(0.98); }
-    .liquid-submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
-    .hidden-form { display: none; }
+    /* Status Pill */
+    .status-bar {
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 6px 18px;
+      background: #13161c;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-    .security-footer {
-      margin-top: 14px;
-      text-align: center;
+    /* Chat Area */
+    #chatBox {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 12px 15px;
+      border-radius: 14px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: #2563eb;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg img {
+      max-width: 240px;
+      border-radius: 8px;
+      margin-top: 8px;
+      display: block;
+    }
+
+    .mode-tag {
       font-size: 0.72rem;
-      color: rgba(255, 255, 255, 0.52);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: block;
+      opacity: 0.8;
+    }
+
+    /* Image Preview Bar */
+    #previewBar {
+      display: none;
+      padding: 8px 18px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      align-items: center;
+      gap: 10px;
+    }
+
+    #previewBar img {
+      height: 46px;
+      width: 46px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    #removeImgBtn {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    /* Input Area */
+    .input-area {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #promptInput {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    #sendBtn {
+      background: var(--shanay);
+      color: #fff;
+      border: none;
+      padding: 0 18px;
+      height: 42px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #sendBtn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
   </style>
 </head>
-<body>
-  <div class="liquid-canvas">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
+<body style="display: none;" id="appBody">
+
+  <header>
+    <div class="brand">Dug Dug <span>+ AI</span></div>
+    <div class="header-controls">
+      <div class="mode-switch">
+        <button class="mode-btn active shanay" id="btnShanay" onclick="setMode('shanay')">Shanay Mode</button>
+        <button class="mode-btn arohan" id="btnArohan" onclick="setMode('arohan')">Arohan Mode</button>
+      </div>
+      <button class="logout-btn" onclick="logoutUser()">Logout</button>
+    </div>
+  </header>
+
+  <div class="status-bar">
+    <span id="modeDesc">Shanay: Fast & Smart Everyday Assistant</span>
+    <span id="configStatus">Config: Loading...</span>
   </div>
 
-  <div class="viewport-wrapper">
-    <main class="glass-auth-card">
-      <div class="auth-header">
-        <div class="brand-lockup">
-          <div class="mini-glass-icon">
-            <svg width="28" height="28" viewBox="0 0 100 100" fill="none">
-              <path d="M50 14C30.1 14 14 30.1 14 50C14 69.9 30.1 86 50 86C69.9 86 86 69.9 86 50" stroke="#7CE8FF" stroke-width="7" stroke-linecap="round"/>
-              <path d="M38 33H51C60.4 33 68 40.6 68 50C68 59.4 60.4 67 51 67H38V33Z" fill="#FFFFFF"/>
-              <circle cx="80" cy="24" r="7" fill="#00F0FF"/>
-            </svg>
-          </div>
-          <div class="brand-heading"><span>Dug Dug</span><span class="ai-pill">+ AI</span></div>
-        </div>
-      </div>
-
-      <!-- Single-Page Switcher: Login & Create Account -->
-      <div class="mode-tabs" role="tablist">
-        <button type="button" class="tab-btn active" id="tab-login" role="tab" aria-selected="true">Login</button>
-        <button type="button" class="tab-btn" id="tab-signup" role="tab" aria-selected="false">Create Account</button>
-      </div>
-
-      <div id="auth-alert" role="alert"></div>
-
-      <!-- LOGIN FORM -->
-      <form id="login-form" autocomplete="on" novalidate>
-        <div class="form-group">
-          <label class="input-label" for="login-identifier">Email, Phone Number or Username</label>
-          <div class="glass-input-wrap">
-            <input type="text" id="login-identifier" placeholder="Enter Email, Phone or Username" required maxlength="80" autocomplete="username" />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="input-label" for="login-password">Password</label>
-          <div class="glass-input-wrap">
-            <input type="password" id="login-password" placeholder="Enter your password" required autocomplete="current-password" />
-            <button type="button" class="eye-btn" data-toggle="login-password">Show</button>
-          </div>
-        </div>
-
-        <div class="forgot-row">
-          <a href="forgot-password.html" class="forgot-link">Forgot Password?</a>
-        </div>
-
-        <button type="submit" class="liquid-submit-btn" id="login-submit-btn">Login to Dug Dug + AI</button>
-      </form>
-
-      <!-- CREATE ACCOUNT FORM -->
-      <form id="signup-form" class="hidden-form" autocomplete="off" novalidate>
-        <div class="form-group">
-          <label class="input-label" for="signup-username">Username</label>
-          <div class="glass-input-wrap">
-            <input type="text" id="signup-username" placeholder="e.g. rahul_99" required maxlength="30" />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="input-label" for="signup-email">Email / Gmail</label>
-          <div class="glass-input-wrap">
-            <input type="email" id="signup-email" placeholder="apna-email@gmail.com" required maxlength="80" autocomplete="email" />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="input-label" for="signup-phone">Phone Number</label>
-          <div class="glass-input-wrap">
-            <input type="tel" id="signup-phone" placeholder="10-digit mobile number" required maxlength="15" />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="input-label" for="signup-password">Create Password (min 6 chars)</label>
-          <div class="glass-input-wrap">
-            <input type="password" id="signup-password" placeholder="••••••••" required autocomplete="new-password" />
-            <button type="button" class="eye-btn" data-toggle="signup-password">Show</button>
-          </div>
-        </div>
-
-        <button type="submit" class="liquid-submit-btn" id="signup-submit-btn">Create Account</button>
-      </form>
-
-      <div class="security-footer"><span>🛡️ AES-256 Encrypted Authentication</span></div>
-    </main>
+  <div id="chatBox">
+    <div class="msg ai">
+      <span class="mode-tag">Dug Dug AI</span>
+      नमस्ते! मैं तैयार हूँ। आप <b>Shanay</b> या <b>Arohan</b> मोड चुनकर सवाल पूछ सकते हैं या इमेज अपलोड कर सकते हैं।
+    </div>
   </div>
 
+  <div id="previewBar">
+    <img id="previewImg" src="" alt="Preview" />
+    <span style="font-size: 0.85rem; color: var(--muted); flex: 1;">Image attached</span>
+    <button id="removeImgBtn" onclick="clearImage()">Remove</button>
+  </div>
+
+  <div class="input-area">
+    <input type="file" id="fileInput" accept="image/*" hidden onchange="handleFileSelect(event)" />
+    <button class="icon-btn" title="Upload Image" onclick="document.getElementById('fileInput').click()">📷</button>
+    <input type="text" id="promptInput" placeholder="यहाँ अपना सवाल लिखें..." onkeydown="if(event.key==='Enter') sendMessage()" />
+    <button id="sendBtn" onclick="sendMessage()">Send</button>
+  </div>
+
+  <!-- Firebase Modular SDK (v11.0.2 — login.html & forgot-password.html se exact match) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      setDoc,
-      query,
-      where,
-      getDocs,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getRemoteConfig, fetchAndActivate, getValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-remote-config.js";
 
+    // ==========================================================
+    // SAME FIREBASE PROJECT VAULT (login.html & forgot-password.html wala)
+    // ==========================================================
     const _vault = Object.freeze({
       d: {
         a: "QUl6YVN5RHMxTE0ydDQzTHpHSGc3MG1rTTRKekJNanJQZGdoUE5V",
@@ -350,255 +320,270 @@
       measurementId: _vault.read(_vault.d.g)
     };
 
-    const HOME_PAGE_URL = "home.html";
+    // Image upload ke liye apna Cloudinary Cloud Name aur Unsigned Preset yahan daalein
+    const CLOUDINARY_CLOUD_NAME = "YOUR_CLOUD_NAME";
+    const CLOUDINARY_UPLOAD_PRESET = "YOUR_PRESET_NAME";
+    const LOGIN_PAGE_URL = "login.html";
+    // ==========================================================
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    const remoteConfig = getRemoteConfig(app);
     Object.keys(firebaseConfig).forEach((k) => { firebaseConfig[k] = null; });
 
-    /* Same Crypto Engine as forgot-password.html */
-    const PEPPER = "DugDugAI_SecVault_2026#99";
+    remoteConfig.settings.minimumFetchIntervalMillis = 0;
+    remoteConfig.defaultConfig = {
+      DUG_DUG_2: "",
+      DUG_DUG_CLOUD: "525218968695512"
+    };
 
-    async function sha256Hash(value) {
-      const data = new TextEncoder().encode(PEPPER + "::" + value.trim().toLowerCase());
-      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
+    let GROQ_API_KEY = "";
+    let CLOUDINARY_API_KEY = remoteConfig.defaultConfig.DUG_DUG_CLOUD;
+    let currentMode = "shanay";
+    let selectedFile = null;
+    let configPromise = null;
 
-    async function encryptField(plainText) {
-      const keyMaterial = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(PEPPER + "_AES_MASTER"));
-      const key = await crypto.subtle.importKey("raw", keyMaterial, { name: "AES-GCM" }, false, ["encrypt"]);
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plainText));
-      const combined = new Uint8Array(iv.length + cipherBuf.byteLength);
-      combined.set(iv, 0);
-      combined.set(new Uint8Array(cipherBuf), iv.length);
-      return btoa(String.fromCharCode(...combined));
-    }
+    // Strict Auth Guard (Zero Flash, Zero Loop, No Unauthorized Access)
+    auth.authStateReady().then(async () => {
+      const bodyEl = document.getElementById("appBody");
+      const user = auth.currentUser;
+      const hasToken = Boolean(localStorage.getItem("dugdug_user_token"));
 
-    async function decryptField(cipherBase64) {
-      const keyMaterial = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(PEPPER + "_AES_MASTER"));
-      const key = await crypto.subtle.importKey("raw", keyMaterial, { name: "AES-GCM" }, false, ["decrypt"]);
-      const combined = Uint8Array.from(atob(cipherBase64), (c) => c.charCodeAt(0));
-      const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: combined.slice(0, 12) }, key, combined.slice(12));
-      return new TextDecoder().decode(plainBuf);
-    }
-
-    const sanitizeInput = (str) => str.replace(/[<>"'`;(){}\[\]\\]/g, "").trim();
-
-    /* UI Elements */
-    const tabLogin = document.getElementById("tab-login");
-    const tabSignup = document.getElementById("tab-signup");
-    const loginForm = document.getElementById("login-form");
-    const signupForm = document.getElementById("signup-form");
-    const loginBtn = document.getElementById("login-submit-btn");
-    const signupBtn = document.getElementById("signup-submit-btn");
-    const alertBox = document.getElementById("auth-alert");
-
-    let alreadyRedirected = false;
-
-    function showAlert(msg, type = "error") {
-      alertBox.textContent = msg;
-      alertBox.className = "show " + type;
-    }
-
-    function clearAlert() {
-      alertBox.className = "";
-      alertBox.textContent = "";
-    }
-
-    function switchMode(mode) {
-      clearAlert();
-      if (mode === "login") {
-        tabLogin.classList.add("active");
-        tabLogin.setAttribute("aria-selected", "true");
-        tabSignup.classList.remove("active");
-        tabSignup.setAttribute("aria-selected", "false");
-        loginForm.classList.remove("hidden-form");
-        signupForm.classList.add("hidden-form");
-      } else {
-        tabSignup.classList.add("active");
-        tabSignup.setAttribute("aria-selected", "true");
-        tabLogin.classList.remove("active");
-        tabLogin.setAttribute("aria-selected", "false");
-        signupForm.classList.remove("hidden-form");
-        loginForm.classList.add("hidden-form");
-      }
-    }
-
-    tabLogin.addEventListener("click", () => switchMode("login"));
-    tabSignup.addEventListener("click", () => switchMode("signup"));
-
-    // Show / Hide Password Toggle
-    document.querySelectorAll(".eye-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const input = document.getElementById(btn.dataset.toggle);
-        if (!input) return;
-        const isPass = input.type === "password";
-        input.type = isPass ? "text" : "password";
-        btn.textContent = isPass ? "Hide" : "Show";
-      });
-    });
-
-    function getFriendlyError(err) {
-      switch (err?.code) {
-        case "auth/invalid-email":
-          return "ईमेल एड्रेस का फॉर्मेट गलत है।";
-        case "auth/invalid-credential":
-        case "auth/wrong-password":
-        case "auth/user-not-found":
-          return "ईमेल/यूज़रनेम या पासवर्ड गलत है।";
-        case "auth/email-already-in-use":
-          return "यह ईमेल पहले से रजिस्टर्ड है। कृपया Login टैब से लॉगिन करें।";
-        case "auth/weak-password":
-          return "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।";
-        case "auth/too-many-requests":
-          return "बहुत ज़्यादा गलत प्रयास हो गए। थोड़ी देर बाद कोशिश करें।";
-        case "auth/network-request-failed":
-          return "इंटरनेट कनेक्शन चेक करें।";
-        default:
-          return err?.message || "कुछ गलत हो गया, कृपया दोबारा प्रयास करें।";
-      }
-    }
-
-    function goHomeOnce(user) {
-      if (alreadyRedirected) return;
-      alreadyRedirected = true;
-      if (user && user.uid) {
-        localStorage.setItem("dugdug_user_token", user.uid);
-      }
-      window.location.replace(HOME_PAGE_URL);
-    }
-
-    // Session Sync: Logged in -> home.html | Logged out -> purana token saaf
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        goHomeOnce(user);
+      if (user && hasToken) {
+        bodyEl.style.display = "flex";
+        configPromise = loadRemoteKeys();
       } else {
         localStorage.removeItem("dugdug_user_token");
+        if (user) {
+          try { await signOut(auth); } catch (e) {}
+        }
+        window.location.replace(LOGIN_PAGE_URL);
       }
     });
 
-    // Resolve Email from Email, Phone, or Username
-    async function resolveLoginEmail(raw) {
-      const clean = sanitizeInput(raw);
-      const lower = clean.toLowerCase();
-
-      // Direct Email
-      if (/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(lower)) {
-        return lower;
+    // Clean Logout Function: Session poori tarah band karke login.html par bhejega
+    window.logoutUser = async function() {
+      localStorage.removeItem("dugdug_user_token");
+      sessionStorage.clear();
+      try {
+        await signOut(auth);
+      } catch (err) {
+        console.error("Logout Error:", err);
+      } finally {
+        window.location.replace(LOGIN_PAGE_URL + "?logout=1");
       }
+    };
 
-      // Phone Number lookup
-      const digits = lower.replace(/[\s-]/g, "");
-      if (/^\+?\d{10,15}$/.test(digits)) {
-        const pHash = await sha256Hash(digits);
-        const snap = await getDocs(query(collection(db, "users"), where("phoneHash", "==", pHash)));
-        if (!snap.empty && snap.docs[0].data().emailCipher) {
-          return await decryptField(snap.docs[0].data().emailCipher);
+    // Remote Config se Keys Load karna
+    async function loadRemoteKeys() {
+      const statusEl = document.getElementById("configStatus");
+      try {
+        statusEl.textContent = "Config: Fetching from Firebase...";
+        statusEl.style.color = "#f59e0b";
+
+        await fetchAndActivate(remoteConfig);
+        const fetchedGroq = getValue(remoteConfig, "DUG_DUG_2").asString().trim();
+        const fetchedCloud = getValue(remoteConfig, "DUG_DUG_CLOUD").asString().trim();
+
+        if (fetchedGroq) GROQ_API_KEY = fetchedGroq;
+        if (fetchedCloud) CLOUDINARY_API_KEY = fetchedCloud;
+
+        if (GROQ_API_KEY) {
+          statusEl.textContent = "Config: Remote Ready ✓";
+          statusEl.style.color = "#10b981";
+          return true;
+        } else {
+          statusEl.textContent = "Config: Firebase mein DUG_DUG_2 khali hai!";
+          statusEl.style.color = "#ef4444";
+          return false;
         }
-        return null;
+      } catch (err) {
+        console.error("Remote Config Error:", err);
+        statusEl.textContent = "Remote Error: " + (err.code || err.message);
+        statusEl.style.color = "#ef4444";
+        return false;
       }
-
-      // Username lookup
-      const uHash = await sha256Hash(lower);
-      const snap = await getDocs(query(collection(db, "users"), where("usernameHash", "==", uHash)));
-      if (!snap.empty && snap.docs[0].data().emailCipher) {
-        return await decryptField(snap.docs[0].data().emailCipher);
-      }
-      return null;
     }
 
-    /* LOGIN HANDLER */
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      clearAlert();
+    // Mode Switcher (Shanay vs Arohan)
+    window.setMode = function(mode) {
+      currentMode = mode;
+      const btnShanay = document.getElementById("btnShanay");
+      const btnArohan = document.getElementById("btnArohan");
+      const sendBtn = document.getElementById("sendBtn");
+      const desc = document.getElementById("modeDesc");
 
-      const identifier = sanitizeInput(document.getElementById("login-identifier").value);
-      const password = document.getElementById("login-password").value;
+      if (mode === "shanay") {
+        btnShanay.classList.add("active");
+        btnArohan.classList.remove("active");
+        sendBtn.style.background = "var(--shanay)";
+        desc.textContent = "Shanay: Fast, Friendly & Concise Assistant";
+      } else {
+        btnArohan.classList.add("active");
+        btnShanay.classList.remove("active");
+        sendBtn.style.background = "var(--arohan)";
+        desc.textContent = "Arohan: Deep Analytical & Step-by-Step Mentor";
+      }
+    };
 
-      if (!identifier || !password) {
-        return showAlert("⚠️ कृपया अपनी ID/Email और Password दर्ज करें।");
+    // Image File Select & Preview
+    window.handleFileSelect = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      selectedFile = file;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById("previewImg").src = e.target.result;
+        document.getElementById("previewBar").style.display = "flex";
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearImage = function() {
+      selectedFile = null;
+      document.getElementById("fileInput").value = "";
+      document.getElementById("previewBar").style.display = "none";
+    };
+
+    // Cloudinary Unsigned Upload
+    async function uploadToCloudinary(file) {
+      if (!CLOUDINARY_CLOUD_NAME || CLOUDINARY_CLOUD_NAME === "YOUR_CLOUD_NAME" ||
+          !CLOUDINARY_UPLOAD_PRESET || CLOUDINARY_UPLOAD_PRESET === "YOUR_PRESET_NAME") {
+        throw new Error("Code mein CLOUDINARY_CLOUD_NAME aur CLOUDINARY_UPLOAD_PRESET daalein.");
       }
 
-      loginBtn.disabled = true;
-      loginBtn.textContent = "Verifying...";
+      const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+      if (CLOUDINARY_API_KEY) {
+        formData.append("api_key", CLOUDINARY_API_KEY);
+      }
+
+      const res = await fetch(url, {
+        method: "POST",
+        body: formData
+      });
+
+      if (!res.ok) throw new Error("Cloudinary upload failed");
+      const data = await res.json();
+      return data.secure_url;
+    }
+
+    // Chat Message UI Helper
+    function appendMessage(sender, text, imgUrl = null, tag = "") {
+      const chatBox = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+
+      if (tag) {
+        const tagEl = document.createElement("span");
+        tagEl.className = "mode-tag";
+        tagEl.textContent = tag;
+        div.appendChild(tagEl);
+      }
+
+      const textNode = document.createElement("div");
+      textNode.textContent = text;
+      div.appendChild(textNode);
+
+      if (imgUrl) {
+        const img = document.createElement("img");
+        img.src = imgUrl;
+        div.appendChild(img);
+      }
+
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    // Send Message & Call Groq API
+    window.sendMessage = async function() {
+      const input = document.getElementById("promptInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const prompt = input.value.trim();
+
+      if (!prompt && !selectedFile) return;
+
+      if (!GROQ_API_KEY && configPromise) {
+        await configPromise;
+      }
+      if (!GROQ_API_KEY) {
+        await loadRemoteKeys();
+      }
+      if (!GROQ_API_KEY) {
+        alert("Groq API Key load nahi hui! Upar right side mein red status message dekhein.");
+        return;
+      }
+
+      input.value = "";
+      sendBtn.disabled = true;
+
+      let uploadedImageUrl = null;
+      const fileToUpload = selectedFile;
+      clearImage();
+
+      const localPreview = fileToUpload ? URL.createObjectURL(fileToUpload) : null;
+      appendMessage("user", prompt || "Image uploaded", localPreview);
+
+      const loadingMsg = appendMessage(
+        "ai",
+        fileToUpload ? "Image upload ho rahi hai..." : "Soch raha hoon...",
+        null,
+        currentMode === "shanay" ? "Shanay" : "Arohan"
+      );
 
       try {
-        const email = await resolveLoginEmail(identifier);
-        if (!email) {
-          throw new Error("इस Phone या Username से कोई अकाउंट नहीं मिला। कृपया अपना Email डालकर लॉगिन करें।");
+        if (fileToUpload) {
+          uploadedImageUrl = await uploadToCloudinary(fileToUpload);
+          loadingMsg.querySelector("div").textContent = "Jawab taiyar ho raha hai...";
         }
 
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        showAlert("✅ Login सफल! Home खुल रहा है...", "success");
-        goHomeOnce(cred.user);
-      } catch (err) {
-        console.error("Login Error:", err);
-        showAlert("⚠️ " + getFriendlyError(err));
-        loginBtn.disabled = false;
-        loginBtn.textContent = "Login to Dug Dug + AI";
+        const systemPrompt = currentMode === "shanay"
+          ? "Tum Shanay ho — Dug Dug + AI ka fast, smart aur friendly assistant. Jawab seedha, aasan bhasha mein aur concise do."
+          : "Tum Arohan ho — Dug Dug + AI ka deep analytical mentor. Har sawal ka jawab detail mein, step-by-step aur logic ke saath samjhao.";
+
+        const modelName = uploadedImageUrl
+          ? "llama-3.2-11b-vision-preview"
+          : "llama-3.3-70b-versatile";
+
+        const userContent = uploadedImageUrl
+          ? [
+              { type: "text", text: prompt || "Is image ko detail mein explain karo." },
+              { type: "image_url", image_url: { url: uploadedImageUrl } }
+            ]
+          : prompt;
+
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${GROQ_API_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: modelName,
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: userContent }
+            ],
+            temperature: currentMode === "shanay" ? 0.6 : 0.4
+          })
+        });
+
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message);
+
+        const aiReply = data.choices[0].message.content;
+        loadingMsg.querySelector("div").textContent = aiReply;
+
+      } catch (error) {
+        console.error(error);
+        loadingMsg.querySelector("div").textContent = "Error: " + error.message;
+      } finally {
+        sendBtn.disabled = false;
       }
-    });
-
-    /* CREATE ACCOUNT HANDLER */
-    signupForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      clearAlert();
-
-      const username = sanitizeInput(document.getElementById("signup-username").value).toLowerCase();
-      const email = sanitizeInput(document.getElementById("signup-email").value).toLowerCase();
-      const phone = sanitizeInput(document.getElementById("signup-phone").value).replace(/[\s-]/g, "");
-      const password = document.getElementById("signup-password").value;
-
-      if (username.length < 3) {
-        return showAlert("⚠️ Username कम से कम 3 अक्षरों का होना चाहिए।");
-      }
-      if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) {
-        return showAlert("⚠️ कृपया सही Email/Gmail एड्रेस दर्ज करें।");
-      }
-      if (!/^\+?\d{10,15}$/.test(phone)) {
-        return showAlert("⚠️ कृपया सही 10 अंकों का Phone Number दर्ज करें।");
-      }
-      if (password.length < 6) {
-        return showAlert("⚠️ Password कम से कम 6 अक्षरों का होना चाहिए।");
-      }
-
-      signupBtn.disabled = true;
-      signupBtn.textContent = "Creating Account...";
-
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-
-        // Encrypted Firestore Profile Save (compatible with forgot-password.html)
-        try {
-          const [emailHash, phoneHash, usernameHash, emailCipher] = await Promise.all([
-            sha256Hash(email),
-            sha256Hash(phone),
-            sha256Hash(username),
-            encryptField(email)
-          ]);
-
-          await setDoc(doc(db, "users", cred.user.uid), {
-            emailHash,
-            phoneHash,
-            usernameHash,
-            emailCipher,
-            createdAt: serverTimestamp()
-          });
-        } catch (fsErr) {
-          console.warn("Firestore profile save skipped:", fsErr?.code);
-        }
-
-        showAlert("✅ Account बन गया! Home खुल रहा है...", "success");
-        goHomeOnce(cred.user);
-      } catch (err) {
-        console.error("Signup Error:", err);
-        showAlert("⚠️ " + getFriendlyError(err));
-        signupBtn.disabled = false;
-        signupBtn.textContent = "Create Account";
-      }
-    });
+    };
   </script>
 </body>
 </html>
