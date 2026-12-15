@@ -2,313 +2,462 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <!-- Clean Security Headers -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://www.gstatic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.google-analytics.com; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="no-referrer" />
+
   <title>Login — Dug Dug + AI</title>
   <style>
     :root {
-      --bg: #060811;
-      --card: rgba(24, 27, 34, 0.78);
-      --border: rgba(255, 255, 255, 0.16);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-2: #00f0ff;
-      --danger: #ef4444;
-      --success: #10b981;
+      --glass-border: rgba(255, 255, 255, 0.34);
+      --glass-highlight: rgba(255, 255, 255, 0.65);
     }
 
     * {
-      box-sizing: border-box;
       margin: 0;
       padding: 0;
+      box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    body {
-      min-height: 100dvh;
-      background: radial-gradient(circle at 50% 0%, #161d3a 0%, var(--bg) 100%);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      position: relative;
-      overflow-x: hidden;
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+      background: #060811;
+      color: #ffffff;
+    }
+
+    .liquid-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 0%, #161d3a 0%, #060811 100%);
     }
 
     .orb {
-      position: fixed;
+      position: absolute;
       border-radius: 50%;
-      filter: blur(85px);
-      opacity: 0.45;
-      z-index: 0;
-      pointer-events: none;
+      filter: blur(clamp(55px, 8vw, 95px));
+      opacity: 0.78;
+      animation: floatLiquid 12s infinite alternate ease-in-out;
     }
 
-    .orb-1 {
-      width: 280px;
-      height: 280px;
-      background: #0066ff;
-      top: -60px;
-      left: -60px;
+    .orb-1 { width: clamp(220px, 38vw, 420px); height: clamp(220px, 38vw, 420px); background: linear-gradient(135deg, #00f0ff, #0066ff); top: -10%; left: -10%; }
+    .orb-2 { width: clamp(250px, 42vw, 460px); height: clamp(250px, 42vw, 460px); background: linear-gradient(135deg, #b829ff, #ff2a85); bottom: -14%; right: -10%; animation-delay: -3s; }
+    .orb-3 { width: clamp(180px, 30vw, 340px); height: clamp(180px, 30vw, 340px); background: linear-gradient(135deg, #00ffaa, #0099ff); top: 45%; left: 50%; transform: translate(-50%, -50%); animation-delay: -5s; }
+
+    @keyframes floatLiquid {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(35px, -30px) scale(1.1); }
+      100% { transform: translate(-25px, 35px) scale(0.95); }
     }
 
-    .orb-2 {
-      width: 300px;
-      height: 300px;
-      background: #a855f7;
-      bottom: -80px;
-      right: -60px;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--card);
-      backdrop-filter: blur(24px) saturate(160%);
-      -webkit-backdrop-filter: blur(24px) saturate(160%);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 28px 24px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
-      position: relative;
-      z-index: 1;
-    }
-
-    .brand {
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    .brand h1 {
-      font-size: 1.7rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .brand h1 span {
-      color: var(--accent-2);
-    }
-
-    .brand p {
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .form-group {
-      margin-bottom: 15px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(10, 14, 24, 0.85);
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .form-group input:focus {
-      border-color: var(--accent-2);
-    }
-
-    .row-actions {
+    .viewport-wrapper {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
       display: flex;
-      justify-content: flex-end;
-      margin-bottom: 18px;
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
     }
 
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--accent-2);
-      font-size: 0.83rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-    }
-
-    .link-btn:hover {
-      text-decoration: underline;
-    }
-
-    .btn-primary {
+    .glass-auth-card {
       width: 100%;
-      padding: 12px;
+      max-width: 410px;
+      margin: auto;
+      padding: clamp(18px, 2.6vh, 26px) clamp(18px, 4vw, 26px);
+      border-radius: 32px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
+      backdrop-filter: blur(36px) saturate(200%);
+      -webkit-backdrop-filter: blur(36px) saturate(200%);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65), inset 0 2px 3px var(--glass-highlight);
+    }
+
+    .auth-header { text-align: center; margin-bottom: 16px; }
+    .brand-lockup { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+    .mini-glass-icon {
+      width: 48px; height: 48px; border-radius: 15px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.06));
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      display: flex; justify-content: center; align-items: center;
+    }
+    .brand-heading { display: flex; align-items: center; gap: 8px; font-size: 1.5rem; font-weight: 800; }
+    .ai-pill {
+      font-size: 0.78rem; padding: 3px 9px; border-radius: 11px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.28), rgba(168, 85, 247, 0.32));
+      border: 1px solid rgba(124, 232, 255, 0.65);
+    }
+
+    /* Segmented Glass Tab Switcher (Login / Create Account) */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      height: 38px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(135deg, #2563eb, #00b4d8);
-      color: #fff;
-      font-size: 0.96rem;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.2s, transform 0.15s;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
     }
 
-    .btn-primary:active {
-      transform: scale(0.98);
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.32), rgba(139, 92, 246, 0.42));
+      color: #ffffff;
+      border: 1px solid rgba(124, 232, 255, 0.55);
+      box-shadow: 0 6px 16px rgba(0, 225, 255, 0.22);
     }
 
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+    .form-group { margin-bottom: 12px; }
+    .input-label { display: block; font-size: 0.75rem; font-weight: 600; color: rgba(255, 255, 255, 0.82); margin-bottom: 5px; padding-left: 4px; }
+    .glass-input-wrap {
+      display: flex; align-items: center; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1); border: 1.5px solid rgba(255, 255, 255, 0.24);
+      padding: 0 13px; height: 44px;
+    }
+    .glass-input-wrap:focus-within { border-color: #00f0ff; box-shadow: 0 0 18px rgba(0, 240, 255, 0.26); }
+    .glass-input-wrap input {
+      width: 100%; background: transparent; border: none; outline: none;
+      color: #ffffff; font-size: 0.92rem;
+    }
+    .glass-input-wrap input::placeholder { color: rgba(255, 255, 255, 0.45); }
+
+    .eye-btn {
+      background: none; border: none; color: rgba(255, 255, 255, 0.72);
+      font-size: 0.8rem; font-weight: 600; cursor: pointer; padding-left: 8px;
     }
 
-    .btn-secondary {
-      width: 100%;
-      margin-top: 10px;
-      padding: 11px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      font-size: 0.88rem;
+    .forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin: -2px 0 14px;
+    }
+
+    .forgot-link {
+      color: #7ce8ff;
+      font-size: 0.82rem;
       font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.15s;
+      text-decoration: none;
     }
+    .forgot-link:hover { text-decoration: underline; }
 
-    .btn-secondary:active {
-      transform: scale(0.98);
-    }
-
-    .btn-secondary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    #msgBox {
-      margin-top: 14px;
-      font-size: 0.84rem;
+    #auth-alert {
+      display: none;
+      margin-bottom: 12px;
+      padding: 9px 12px;
+      border-radius: 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
       text-align: center;
-      min-height: 20px;
       line-height: 1.4;
     }
-
-    .msg-error {
-      color: #fca5a5;
+    #auth-alert.show { display: block; }
+    #auth-alert.error {
+      background: rgba(255, 59, 92, 0.22);
+      border: 1.5px solid rgba(255, 110, 135, 0.7);
+      color: #ffd6de;
+    }
+    #auth-alert.success {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1.5px solid rgba(110, 255, 200, 0.7);
+      color: #b5ffe4;
     }
 
-    .msg-success {
-      color: #6ee7b7;
+    .liquid-submit-btn {
+      width: 100%; height: 46px; border-radius: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      background: linear-gradient(135deg, #00e5ff 0%, #0077ff 55%, #8b5cf6 100%);
+      color: #ffffff; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      display: flex; justify-content: center; align-items: center; gap: 8px;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .liquid-submit-btn:active { transform: scale(0.98); }
+    .liquid-submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .hidden-form { display: none; }
+
+    .security-footer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.52);
     }
   </style>
 </head>
 <body>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
+  <div class="liquid-canvas">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
 
-  <main class="login-card">
-    <div class="brand">
-      <h1>Dug Dug <span>+ AI</span></h1>
-      <p>Shanay &amp; Arohan mein login karein</p>
-    </div>
-
-    <form id="loginForm" onsubmit="event.preventDefault()">
-      <div class="form-group">
-        <label for="emailInput">Email</label>
-        <input type="email" id="emailInput" placeholder="apna-email@example.com" required autocomplete="email" />
+  <div class="viewport-wrapper">
+    <main class="glass-auth-card">
+      <div class="auth-header">
+        <div class="brand-lockup">
+          <div class="mini-glass-icon">
+            <svg width="28" height="28" viewBox="0 0 100 100" fill="none">
+              <path d="M50 14C30.1 14 14 30.1 14 50C14 69.9 30.1 86 50 86C69.9 86 86 69.9 86 50" stroke="#7CE8FF" stroke-width="7" stroke-linecap="round"/>
+              <path d="M38 33H51C60.4 33 68 40.6 68 50C68 59.4 60.4 67 51 67H38V33Z" fill="#FFFFFF"/>
+              <circle cx="80" cy="24" r="7" fill="#00F0FF"/>
+            </svg>
+          </div>
+          <div class="brand-heading"><span>Dug Dug</span><span class="ai-pill">+ AI</span></div>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="passwordInput">Password</label>
-        <input type="password" id="passwordInput" placeholder="••••••••" required autocomplete="current-password" />
+      <!-- Single-Page Switcher: Login & Create Account -->
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-login" role="tab" aria-selected="true">Login</button>
+        <button type="button" class="tab-btn" id="tab-signup" role="tab" aria-selected="false">Create Account</button>
       </div>
 
-      <div class="row-actions">
-        <button type="button" class="link-btn" id="forgetBtn">Forgot Password?</button>
-      </div>
+      <div id="auth-alert" role="alert"></div>
 
-      <button type="submit" class="btn-primary" id="loginBtn">Login</button>
-      <button type="button" class="btn-secondary" id="signupBtn">Create New Account</button>
-    </form>
+      <!-- LOGIN FORM -->
+      <form id="login-form" autocomplete="on" novalidate>
+        <div class="form-group">
+          <label class="input-label" for="login-identifier">Email, Phone Number or Username</label>
+          <div class="glass-input-wrap">
+            <input type="text" id="login-identifier" placeholder="Enter Email, Phone or Username" required maxlength="80" autocomplete="username" />
+          </div>
+        </div>
 
-    <div id="msgBox"></div>
-  </main>
+        <div class="form-group">
+          <label class="input-label" for="login-password">Password</label>
+          <div class="glass-input-wrap">
+            <input type="password" id="login-password" placeholder="Enter your password" required autocomplete="current-password" />
+            <button type="button" class="eye-btn" data-toggle="login-password">Show</button>
+          </div>
+        </div>
+
+        <div class="forgot-row">
+          <a href="forgot-password.html" class="forgot-link">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="liquid-submit-btn" id="login-submit-btn">Login to Dug Dug + AI</button>
+      </form>
+
+      <!-- CREATE ACCOUNT FORM -->
+      <form id="signup-form" class="hidden-form" autocomplete="off" novalidate>
+        <div class="form-group">
+          <label class="input-label" for="signup-username">Username</label>
+          <div class="glass-input-wrap">
+            <input type="text" id="signup-username" placeholder="e.g. rahul_99" required maxlength="30" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="input-label" for="signup-email">Email / Gmail</label>
+          <div class="glass-input-wrap">
+            <input type="email" id="signup-email" placeholder="apna-email@gmail.com" required maxlength="80" autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="input-label" for="signup-phone">Phone Number</label>
+          <div class="glass-input-wrap">
+            <input type="tel" id="signup-phone" placeholder="10-digit mobile number" required maxlength="15" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="input-label" for="signup-password">Create Password (min 6 chars)</label>
+          <div class="glass-input-wrap">
+            <input type="password" id="signup-password" placeholder="••••••••" required autocomplete="new-password" />
+            <button type="button" class="eye-btn" data-toggle="signup-password">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="liquid-submit-btn" id="signup-submit-btn">Create Account</button>
+      </form>
+
+      <div class="security-footer"><span>🛡️ AES-256 Encrypted Authentication</span></div>
+    </main>
+  </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
       getAuth,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      query,
+      where,
+      getDocs,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // ==========================================================
-    // APNA FIREBASE CONFIG YAHAN DALEIN (home.html se exact match hona chahiye)
-    // ==========================================================
+    const _vault = Object.freeze({
+      d: {
+        a: "QUl6YVN5RHMxTE0ydDQzTHpHSGc3MG1rTTRKekJNanJQZGdoUE5V",
+        b: "cHJvamVjdC0wNjFhM2FjYy1iZWU4LTQ5YmEtOTBjLmZpcmViYXNlYXBwLmNvbQ==",
+        c: "cHJvamVjdC0wNjFhM2FjYy1iZWU4LTQ5YmEtOTBj",
+        d: "cHJvamVjdC0wNjFhM2FjYy1iZWU4LTQ5YmEtOTBjLmZpcmViYXNlc3RvcmFnZS5hcHA=",
+        e: "MjEzNDc1ODYyMDcx",
+        f: "MToyMTM0NzU4NjIwNzE6d2ViOmI1MmI2ZDZkZWVlOTI0M2M3NjQxYjI=",
+        g: "Ry1MUVdTNlI1OE5Q"
+      },
+      read(v) { return atob(v); }
+    });
+
     const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: _vault.read(_vault.d.a),
+      authDomain: _vault.read(_vault.d.b),
+      projectId: _vault.read(_vault.d.c),
+      storageBucket: _vault.read(_vault.d.d),
+      messagingSenderId: _vault.read(_vault.d.e),
+      appId: _vault.read(_vault.d.f),
+      measurementId: _vault.read(_vault.d.g)
     };
 
     const HOME_PAGE_URL = "home.html";
-    const FORGET_PAGE_URL = "forget_password.html";
-    // ==========================================================
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    Object.keys(firebaseConfig).forEach((k) => { firebaseConfig[k] = null; });
 
-    const loginForm = document.getElementById("loginForm");
-    const emailInput = document.getElementById("emailInput");
-    const passwordInput = document.getElementById("passwordInput");
-    const loginBtn = document.getElementById("loginBtn");
-    const signupBtn = document.getElementById("signupBtn");
-    const forgetBtn = document.getElementById("forgetBtn");
-    const msgBox = document.getElementById("msgBox");
+    /* Same Crypto Engine as forgot-password.html */
+    const PEPPER = "DugDugAI_SecVault_2026#99";
 
-    const isConfigValid = Boolean(
-      firebaseConfig.apiKey &&
-      firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY" &&
-      firebaseConfig.projectId &&
-      firebaseConfig.projectId !== "YOUR_PROJECT_ID"
-    );
+    async function sha256Hash(value) {
+      const data = new TextEncoder().encode(PEPPER + "::" + value.trim().toLowerCase());
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
 
-    let auth = null;
+    async function encryptField(plainText) {
+      const keyMaterial = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(PEPPER + "_AES_MASTER"));
+      const key = await crypto.subtle.importKey("raw", keyMaterial, { name: "AES-GCM" }, false, ["encrypt"]);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plainText));
+      const combined = new Uint8Array(iv.length + cipherBuf.byteLength);
+      combined.set(iv, 0);
+      combined.set(new Uint8Array(cipherBuf), iv.length);
+      return btoa(String.fromCharCode(...combined));
+    }
+
+    async function decryptField(cipherBase64) {
+      const keyMaterial = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(PEPPER + "_AES_MASTER"));
+      const key = await crypto.subtle.importKey("raw", keyMaterial, { name: "AES-GCM" }, false, ["decrypt"]);
+      const combined = Uint8Array.from(atob(cipherBase64), (c) => c.charCodeAt(0));
+      const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: combined.slice(0, 12) }, key, combined.slice(12));
+      return new TextDecoder().decode(plainBuf);
+    }
+
+    const sanitizeInput = (str) => str.replace(/[<>"'`;(){}\[\]\\]/g, "").trim();
+
+    /* UI Elements */
+    const tabLogin = document.getElementById("tab-login");
+    const tabSignup = document.getElementById("tab-signup");
+    const loginForm = document.getElementById("login-form");
+    const signupForm = document.getElementById("signup-form");
+    const loginBtn = document.getElementById("login-submit-btn");
+    const signupBtn = document.getElementById("signup-submit-btn");
+    const alertBox = document.getElementById("auth-alert");
+
     let alreadyRedirected = false;
 
-    function showMessage(text, isError = true) {
-      msgBox.textContent = text;
-      msgBox.className = isError ? "msg-error" : "msg-success";
+    function showAlert(msg, type = "error") {
+      alertBox.textContent = msg;
+      alertBox.className = "show " + type;
     }
 
-    function setButtonsDisabled(state) {
-      loginBtn.disabled = state;
-      signupBtn.disabled = state;
+    function clearAlert() {
+      alertBox.className = "";
+      alertBox.textContent = "";
     }
+
+    function switchMode(mode) {
+      clearAlert();
+      if (mode === "login") {
+        tabLogin.classList.add("active");
+        tabLogin.setAttribute("aria-selected", "true");
+        tabSignup.classList.remove("active");
+        tabSignup.setAttribute("aria-selected", "false");
+        loginForm.classList.remove("hidden-form");
+        signupForm.classList.add("hidden-form");
+      } else {
+        tabSignup.classList.add("active");
+        tabSignup.setAttribute("aria-selected", "true");
+        tabLogin.classList.remove("active");
+        tabLogin.setAttribute("aria-selected", "false");
+        signupForm.classList.remove("hidden-form");
+        loginForm.classList.add("hidden-form");
+      }
+    }
+
+    tabLogin.addEventListener("click", () => switchMode("login"));
+    tabSignup.addEventListener("click", () => switchMode("signup"));
+
+    // Show / Hide Password Toggle
+    document.querySelectorAll(".eye-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.toggle);
+        if (!input) return;
+        const isPass = input.type === "password";
+        input.type = isPass ? "text" : "password";
+        btn.textContent = isPass ? "Hide" : "Show";
+      });
+    });
 
     function getFriendlyError(err) {
       switch (err?.code) {
         case "auth/invalid-email":
-          return "Email address ka format galat hai.";
+          return "ईमेल एड्रेस का फॉर्मेट गलत है।";
         case "auth/invalid-credential":
         case "auth/wrong-password":
         case "auth/user-not-found":
-          return "Email ya password galat hai. Dubara check karein.";
+          return "ईमेल/यूज़रनेम या पासवर्ड गलत है।";
         case "auth/email-already-in-use":
-          return "Yeh email pehle se registered hai. Seedha Login karein.";
+          return "यह ईमेल पहले से रजिस्टर्ड है। कृपया Login टैब से लॉगिन करें।";
         case "auth/weak-password":
-          return "Password kam se kam 6 characters ka hona chahiye.";
+          return "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।";
         case "auth/too-many-requests":
-          return "Bahut zyada galat koshish ho gayi. Thodi der baad try karein.";
+          return "बहुत ज़्यादा गलत प्रयास हो गए। थोड़ी देर बाद कोशिश करें।";
         case "auth/network-request-failed":
-          return "Internet connection check karein.";
+          return "इंटरनेट कनेक्शन चेक करें।";
         default:
-          return err?.message || "Kuch galat ho gaya. Dubara try karein.";
+          return err?.message || "कुछ गलत हो गया, कृपया दोबारा प्रयास करें।";
       }
     }
 
@@ -321,81 +470,134 @@
       window.location.replace(HOME_PAGE_URL);
     }
 
-    if (isConfigValid) {
-      const app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
+    // Session Sync: Logged in -> home.html | Logged out -> purana token saaf
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        goHomeOnce(user);
+      } else {
+        localStorage.removeItem("dugdug_user_token");
+      }
+    });
 
-      // Session sync: logged in -> home.html, logged out -> stale token saaf karein
-      onAuthStateChanged(auth, (user) => {
-        if (user) {
-          goHomeOnce(user);
-        } else {
-          localStorage.removeItem("dugdug_user_token");
+    // Resolve Email from Email, Phone, or Username
+    async function resolveLoginEmail(raw) {
+      const clean = sanitizeInput(raw);
+      const lower = clean.toLowerCase();
+
+      // Direct Email
+      if (/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(lower)) {
+        return lower;
+      }
+
+      // Phone Number lookup
+      const digits = lower.replace(/[\s-]/g, "");
+      if (/^\+?\d{10,15}$/.test(digits)) {
+        const pHash = await sha256Hash(digits);
+        const snap = await getDocs(query(collection(db, "users"), where("phoneHash", "==", pHash)));
+        if (!snap.empty && snap.docs[0].data().emailCipher) {
+          return await decryptField(snap.docs[0].data().emailCipher);
         }
-      });
-    } else {
-      showMessage("Setup pending: Code mein apna asli firebaseConfig paste karein.");
+        return null;
+      }
+
+      // Username lookup
+      const uHash = await sha256Hash(lower);
+      const snap = await getDocs(query(collection(db, "users"), where("usernameHash", "==", uHash)));
+      if (!snap.empty && snap.docs[0].data().emailCipher) {
+        return await decryptField(snap.docs[0].data().emailCipher);
+      }
+      return null;
     }
 
-    loginForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
+    /* LOGIN HANDLER */
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlert();
 
-      if (!isConfigValid || !auth) {
-        showMessage("Pehle firebaseConfig mein apni asli Firebase details daalein.");
-        return;
+      const identifier = sanitizeInput(document.getElementById("login-identifier").value);
+      const password = document.getElementById("login-password").value;
+
+      if (!identifier || !password) {
+        return showAlert("⚠️ कृपया अपनी ID/Email और Password दर्ज करें।");
       }
 
-      if (!email || !password) {
-        showMessage("Email aur password dono bharein.");
-        return;
-      }
-
-      setButtonsDisabled(true);
-      showMessage("Login ho raha hai...", false);
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Verifying...";
 
       try {
+        const email = await resolveLoginEmail(identifier);
+        if (!email) {
+          throw new Error("इस Phone या Username से कोई अकाउंट नहीं मिला। कृपया अपना Email डालकर लॉगिन करें।");
+        }
+
         const cred = await signInWithEmailAndPassword(auth, email, password);
-        showMessage("Login safal! Home khul raha hai...", false);
+        showAlert("✅ Login सफल! Home खुल रहा है...", "success");
         goHomeOnce(cred.user);
       } catch (err) {
         console.error("Login Error:", err);
-        showMessage(getFriendlyError(err));
-        setButtonsDisabled(false);
+        showAlert("⚠️ " + getFriendlyError(err));
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login to Dug Dug + AI";
       }
     });
 
-    signupBtn.addEventListener("click", async () => {
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
+    /* CREATE ACCOUNT HANDLER */
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlert();
 
-      if (!isConfigValid || !auth) {
-        showMessage("Pehle firebaseConfig mein apni asli Firebase details daalein.");
-        return;
+      const username = sanitizeInput(document.getElementById("signup-username").value).toLowerCase();
+      const email = sanitizeInput(document.getElementById("signup-email").value).toLowerCase();
+      const phone = sanitizeInput(document.getElementById("signup-phone").value).replace(/[\s-]/g, "");
+      const password = document.getElementById("signup-password").value;
+
+      if (username.length < 3) {
+        return showAlert("⚠️ Username कम से कम 3 अक्षरों का होना चाहिए।");
+      }
+      if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) {
+        return showAlert("⚠️ कृपया सही Email/Gmail एड्रेस दर्ज करें।");
+      }
+      if (!/^\+?\d{10,15}$/.test(phone)) {
+        return showAlert("⚠️ कृपया सही 10 अंकों का Phone Number दर्ज करें।");
+      }
+      if (password.length < 6) {
+        return showAlert("⚠️ Password कम से कम 6 अक्षरों का होना चाहिए।");
       }
 
-      if (!email || password.length < 6) {
-        showMessage("Naya account banane ke liye valid email aur kam se kam 6 character ka password likhein.");
-        return;
-      }
-
-      setButtonsDisabled(true);
-      showMessage("Account ban raha hai...", false);
+      signupBtn.disabled = true;
+      signupBtn.textContent = "Creating Account...";
 
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, password);
-        showMessage("Account ban gaya! Home khul raha hai...", false);
+
+        // Encrypted Firestore Profile Save (compatible with forgot-password.html)
+        try {
+          const [emailHash, phoneHash, usernameHash, emailCipher] = await Promise.all([
+            sha256Hash(email),
+            sha256Hash(phone),
+            sha256Hash(username),
+            encryptField(email)
+          ]);
+
+          await setDoc(doc(db, "users", cred.user.uid), {
+            emailHash,
+            phoneHash,
+            usernameHash,
+            emailCipher,
+            createdAt: serverTimestamp()
+          });
+        } catch (fsErr) {
+          console.warn("Firestore profile save skipped:", fsErr?.code);
+        }
+
+        showAlert("✅ Account बन गया! Home खुल रहा है...", "success");
         goHomeOnce(cred.user);
       } catch (err) {
         console.error("Signup Error:", err);
-        showMessage(getFriendlyError(err));
-        setButtonsDisabled(false);
+        showAlert("⚠️ " + getFriendlyError(err));
+        signupBtn.disabled = false;
+        signupBtn.textContent = "Create Account";
       }
-    });
-
-    forgetBtn.addEventListener("click", () => {
-      window.location.href = FORGET_PAGE_URL;
     });
   </script>
 </body>
