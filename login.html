@@ -177,6 +177,16 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     #msgBox {
@@ -206,7 +216,7 @@
       <p>Shanay &amp; Arohan mein login karein</p>
     </div>
 
-    <form id="loginForm" onsubmit="handleLogin(event)">
+    <form id="loginForm" onsubmit="event.preventDefault()">
       <div class="form-group">
         <label for="emailInput">Email</label>
         <input type="email" id="emailInput" placeholder="apna-email@example.com" required autocomplete="email" />
@@ -218,11 +228,11 @@
       </div>
 
       <div class="row-actions">
-        <button type="button" class="link-btn" onclick="goToForgetPassword()">Forgot Password?</button>
+        <button type="button" class="link-btn" id="forgetBtn">Forgot Password?</button>
       </div>
 
       <button type="submit" class="btn-primary" id="loginBtn">Login</button>
-      <button type="button" class="btn-secondary" id="signupBtn" onclick="handleSignup()">Create New Account</button>
+      <button type="button" class="btn-secondary" id="signupBtn">Create New Account</button>
     </form>
 
     <div id="msgBox"></div>
@@ -238,7 +248,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     // ==========================================================
-    // APNA FIREBASE CONFIG YAHAN DALEIN (home.html se match hona chahiye)
+    // APNA FIREBASE CONFIG YAHAN DALEIN (home.html se exact match hona chahiye)
     // ==========================================================
     const firebaseConfig = {
       apiKey: "YOUR_FIREBASE_API_KEY",
@@ -253,14 +263,53 @@
     const FORGET_PAGE_URL = "forget_password.html";
     // ==========================================================
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
+    const loginForm = document.getElementById("loginForm");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const signupBtn = document.getElementById("signupBtn");
+    const forgetBtn = document.getElementById("forgetBtn");
     const msgBox = document.getElementById("msgBox");
+
+    const isConfigValid = Boolean(
+      firebaseConfig.apiKey &&
+      firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY" &&
+      firebaseConfig.projectId &&
+      firebaseConfig.projectId !== "YOUR_PROJECT_ID"
+    );
+
+    let auth = null;
     let alreadyRedirected = false;
 
     function showMessage(text, isError = true) {
       msgBox.textContent = text;
       msgBox.className = isError ? "msg-error" : "msg-success";
+    }
+
+    function setButtonsDisabled(state) {
+      loginBtn.disabled = state;
+      signupBtn.disabled = state;
+    }
+
+    function getFriendlyError(err) {
+      switch (err?.code) {
+        case "auth/invalid-email":
+          return "Email address ka format galat hai.";
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          return "Email ya password galat hai. Dubara check karein.";
+        case "auth/email-already-in-use":
+          return "Yeh email pehle se registered hai. Seedha Login karein.";
+        case "auth/weak-password":
+          return "Password kam se kam 6 characters ka hona chahiye.";
+        case "auth/too-many-requests":
+          return "Bahut zyada galat koshish ho gayi. Thodi der baad try karein.";
+        case "auth/network-request-failed":
+          return "Internet connection check karein.";
+        default:
+          return err?.message || "Kuch galat ho gaya. Dubara try karein.";
+      }
     }
 
     function goHomeOnce(user) {
@@ -272,28 +321,38 @@
       window.location.replace(HOME_PAGE_URL);
     }
 
-    // Agar user pehle se logged in hai toh home.html par bhejein
-    onAuthStateChanged(auth, (user) => {
-      if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
-        return;
-      }
-      if (user) {
-        goHomeOnce(user);
-      }
-    });
+    if (isConfigValid) {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
 
-    window.handleLogin = async function (event) {
+      // Session sync: logged in -> home.html, logged out -> stale token saaf karein
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          goHomeOnce(user);
+        } else {
+          localStorage.removeItem("dugdug_user_token");
+        }
+      });
+    } else {
+      showMessage("Setup pending: Code mein apna asli firebaseConfig paste karein.");
+    }
+
+    loginForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const email = document.getElementById("emailInput").value.trim();
-      const password = document.getElementById("passwordInput").value;
-      const loginBtn = document.getElementById("loginBtn");
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
 
-      if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
+      if (!isConfigValid || !auth) {
         showMessage("Pehle firebaseConfig mein apni asli Firebase details daalein.");
         return;
       }
 
-      loginBtn.disabled = true;
+      if (!email || !password) {
+        showMessage("Email aur password dono bharein.");
+        return;
+      }
+
+      setButtonsDisabled(true);
       showMessage("Login ho raha hai...", false);
 
       try {
@@ -302,27 +361,26 @@
         goHomeOnce(cred.user);
       } catch (err) {
         console.error("Login Error:", err);
-        showMessage(err.message || "Email ya password galat hai.");
-        loginBtn.disabled = false;
+        showMessage(getFriendlyError(err));
+        setButtonsDisabled(false);
       }
-    };
+    });
 
-    window.handleSignup = async function () {
-      const email = document.getElementById("emailInput").value.trim();
-      const password = document.getElementById("passwordInput").value;
-      const signupBtn = document.getElementById("signupBtn");
+    signupBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!isConfigValid || !auth) {
+        showMessage("Pehle firebaseConfig mein apni asli Firebase details daalein.");
+        return;
+      }
 
       if (!email || password.length < 6) {
         showMessage("Naya account banane ke liye valid email aur kam se kam 6 character ka password likhein.");
         return;
       }
 
-      if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
-        showMessage("Pehle firebaseConfig mein apni asli Firebase details daalein.");
-        return;
-      }
-
-      signupBtn.disabled = true;
+      setButtonsDisabled(true);
       showMessage("Account ban raha hai...", false);
 
       try {
@@ -331,14 +389,14 @@
         goHomeOnce(cred.user);
       } catch (err) {
         console.error("Signup Error:", err);
-        showMessage(err.message || "Account banane mein dikkat aayi.");
-        signupBtn.disabled = false;
+        showMessage(getFriendlyError(err));
+        setButtonsDisabled(false);
       }
-    };
+    });
 
-    window.goToForgetPassword = function () {
+    forgetBtn.addEventListener("click", () => {
       window.location.href = FORGET_PAGE_URL;
-    };
+    });
   </script>
 </body>
 </html>
