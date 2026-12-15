@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <!-- Strict No-Zoom, Auto-Fit & Safe-Area Cover for All Devices/Notches -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-  <!-- Full Security Headers: CSP, Anti-Clickjacking, No-Sniff & No-Referrer -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://www.gstatic.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" />
-  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <!-- Security Headers: Clean CSP & No-Referrer -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://www.gstatic.com; base-uri 'self'; form-action 'self';" />
   <meta name="referrer" content="no-referrer" />
 
   <title>Dug Dug + AI</title>
@@ -220,6 +220,7 @@
       font-weight: 800;
       letter-spacing: -0.03em;
       background: linear-gradient(180deg, #ffffff 35%, rgba(255, 255, 255, 0.7) 100%);
+      background-clip: text;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       text-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
@@ -428,9 +429,13 @@
          LAYER 1: ANTI-TAMPER, ANTI-INSPECT & ZERO-DATA LEAK SHIELD
          ========================================================= */
 
-      // 1. Prevent Framing / Clickjacking
+      // 1. Prevent Framing / Clickjacking (Safe try/catch)
       if (window.top !== window.self) {
-        window.top.location = window.self.location;
+        try {
+          window.top.location = window.self.location;
+        } catch (e) {
+          // Cross-origin iframe fallback
+        }
       }
 
       // 2. Disable Right-Click, Dragging, Copy & Cut
@@ -463,16 +468,20 @@
         if (e.ctrlKey) e.preventDefault();
       }, { passive: false });
 
-      // 5. DevTools Open Detection & Console Wipe
+      // 5. DevTools Open Detection (Desktop-only safe check, no mobile false lock)
       const lockScreen = document.getElementById("security-lock-screen");
-      setInterval(() => {
-        console.clear();
-        const widthThreshold = window.outerWidth - window.innerWidth > 170;
-        const heightThreshold = window.outerHeight - window.innerHeight > 170;
-        if (widthThreshold || heightThreshold) {
-          lockScreen.style.display = "flex";
-        }
-      }, 1200);
+      const isTouchDevice = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+      if (!isTouchDevice) {
+        setInterval(() => {
+          const widthDiff = window.outerWidth - window.innerWidth;
+          const heightDiff = window.outerHeight - window.innerHeight;
+          if (widthDiff > 260 || heightDiff > 260) {
+            lockScreen.style.display = "flex";
+          } else {
+            lockScreen.style.display = "none";
+          }
+        }, 1200);
+      }
 
       // 6. Explicit Device Permission Gate
       window.DugDugPermissions = Object.freeze({
@@ -500,6 +509,10 @@
 
       const LOGIN_PAGE_URL = "login.html";
 
+      let activeInterval = null;
+      let activeTimeout = null;
+      let hasRedirected = false;
+
       async function verifyInternetSpeed() {
         if (!navigator.onLine) return false;
 
@@ -526,6 +539,8 @@
       }
 
       function redirectUser() {
+        if (hasRedirected) return;
+        hasRedirected = true;
         splashScreen.classList.add("redirect-out");
         setTimeout(() => {
           window.location.replace(LOGIN_PAGE_URL);
@@ -533,6 +548,10 @@
       }
 
       async function startSplashCheck() {
+        // Clear any running timers before restarting
+        if (activeInterval) clearInterval(activeInterval);
+        if (activeTimeout) clearTimeout(activeTimeout);
+
         errorBox.classList.remove("show");
         loaderBar.style.width = "0%";
 
@@ -545,7 +564,7 @@
           networkCheckDone = true;
         });
 
-        const interval = setInterval(() => {
+        activeInterval = setInterval(() => {
           if (!networkCheckDone || internetVerified) {
             if (progress < 90) {
               progress += 3.3;
@@ -560,8 +579,8 @@
           loaderBar.style.width = Math.min(progress, 100) + "%";
         }, 100);
 
-        setTimeout(() => {
-          clearInterval(interval);
+        activeTimeout = setTimeout(() => {
+          clearInterval(activeInterval);
           if (internetVerified) {
             loaderBar.style.width = "100%";
             setTimeout(redirectUser, 250);
