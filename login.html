@@ -312,9 +312,11 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
       getAuth,
+      setPersistence,
+      browserLocalPersistence,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
-      onAuthStateChanged
+      signOut
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
       getFirestore,
@@ -355,6 +357,17 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     Object.keys(firebaseConfig).forEach((k) => { firebaseConfig[k] = null; });
+
+    /* NO AUTO-LOGIN: Page khulne par purana session clear rahega.
+       Jab tak user khud Login ya Create Account button par tap nahi karega, login nahi hoga. */
+    localStorage.removeItem("dugdug_user_token");
+    const authInitPromise = setPersistence(auth, browserLocalPersistence)
+      .then(() => signOut(auth))
+      .catch(() => {});
+
+    if (window.location.search.includes("logout=")) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
 
     /* Same Crypto Engine as forgot-password.html */
     const PEPPER = "DugDugAI_SecVault_2026#99";
@@ -467,17 +480,10 @@
       if (user && user.uid) {
         localStorage.setItem("dugdug_user_token", user.uid);
       }
-      window.location.replace(HOME_PAGE_URL);
+      setTimeout(() => {
+        window.location.replace(HOME_PAGE_URL);
+      }, 250);
     }
-
-    // Session Sync: Logged in -> home.html | Logged out -> purana token saaf
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        goHomeOnce(user);
-      } else {
-        localStorage.removeItem("dugdug_user_token");
-      }
-    });
 
     // Resolve Email from Email, Phone, or Username
     async function resolveLoginEmail(raw) {
@@ -509,7 +515,7 @@
       return null;
     }
 
-    /* LOGIN HANDLER */
+    /* LOGIN HANDLER (Sirf button tap par chalega) */
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       clearAlert();
@@ -525,6 +531,9 @@
       loginBtn.textContent = "Verifying...";
 
       try {
+        await authInitPromise;
+        await setPersistence(auth, browserLocalPersistence);
+
         const email = await resolveLoginEmail(identifier);
         if (!email) {
           throw new Error("इस Phone या Username से कोई अकाउंट नहीं मिला। कृपया अपना Email डालकर लॉगिन करें।");
@@ -541,7 +550,7 @@
       }
     });
 
-    /* CREATE ACCOUNT HANDLER */
+    /* CREATE ACCOUNT HANDLER (Sirf button tap par chalega) */
     signupForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       clearAlert();
@@ -568,6 +577,9 @@
       signupBtn.textContent = "Creating Account...";
 
       try {
+        await authInitPromise;
+        await setPersistence(auth, browserLocalPersistence);
+
         const cred = await createUserWithEmailAndPassword(auth, email, password);
 
         // Encrypted Firestore Profile Save (compatible with forgot-password.html)
