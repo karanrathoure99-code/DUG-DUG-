@@ -2,319 +2,1030 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Strict Auto-Fit & Safe-Area Cover for Every Device & Model -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <!-- Clean Security Headers (Firebase + Groq + Cloudinary + Local Blob Previews Allowed) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://www.gstatic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.groq.com https://api.cloudinary.com https://*.google-analytics.com; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="no-referrer" />
+
   <title>Dug Dug + AI — Shanay & Arohan</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --border: #2a2f3a;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --shanay: #3b82f6;
-      --arohan: #10b981;
-      --danger: #ef4444;
+      --app-height: 100dvh;
+      --glass-bg: rgba(255, 255, 255, 0.10);
+      --glass-strong: rgba(18, 24, 46, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.24);
+      --glass-highlight: rgba(255, 255, 255, 0.45);
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.68);
+      --cyan: #00f0ff;
+      --shanay-grad: linear-gradient(135deg, #00e5ff 0%, #0077ff 100%);
+      --arohan-grad: linear-gradient(135deg, #00ffaa 0%, #059669 100%);
+      --live-grad: linear-gradient(135deg, #ff2a85 0%, #a855f7 55%, #00f0ff 100%);
+      --danger: #ff4d6d;
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
-      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      background: var(--bg);
+    html, body {
+      width: 100%;
+      height: var(--app-height);
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+      background: #060811;
       color: var(--text);
-      display: flex;
+    }
+
+    /* --- iOS 27 Ambient Liquid Mesh Background --- */
+    .liquid-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #161d3a 0%, #060811 100%);
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(clamp(55px, 8vw, 95px));
+      opacity: 0.72;
+      animation: floatLiquid 13s infinite alternate ease-in-out;
+    }
+
+    .orb-1 {
+      width: clamp(220px, 38vw, 420px);
+      height: clamp(220px, 38vw, 420px);
+      background: linear-gradient(135deg, #00f0ff, #0066ff);
+      top: -12%;
+      left: -12%;
+    }
+
+    .orb-2 {
+      width: clamp(240px, 42vw, 460px);
+      height: clamp(240px, 42vw, 460px);
+      background: linear-gradient(135deg, #b829ff, #ff2a85);
+      bottom: -14%;
+      right: -10%;
+      animation-delay: -3s;
+    }
+
+    .orb-3 {
+      width: clamp(180px, 30vw, 340px);
+      height: clamp(180px, 30vw, 340px);
+      background: linear-gradient(135deg, #00ffaa, #0099ff);
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -6s;
+    }
+
+    @keyframes floatLiquid {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -25px) scale(1.08); }
+      100% { transform: translate(-20px, 30px) scale(0.95); }
+    }
+
+    /* --- MAIN APP SHELL (Auto-Fits Every Screen) --- */
+    #appShell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 960px;
+      height: var(--app-height);
+      margin: 0 auto;
+      display: none;
       flex-direction: column;
-      height: 100vh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
     }
 
-    /* Header & Mode Switcher */
+    /* --- GLASS HEADER --- */
     header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
+      margin: 8px 10px 0;
+      padding: 10px 12px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 1px 1px var(--glass-highlight);
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
-      gap: 10px;
+      flex-shrink: 0;
     }
 
-    .brand {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-
-    .brand span {
-      color: var(--shanay);
-    }
-
-    .header-controls {
+    .header-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .glass-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .glass-icon-btn:active { transform: scale(0.92); }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: clamp(0.98rem, 2.8vw, 1.18rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .ai-pill {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.28), rgba(168, 85, 247, 0.35));
+      border: 1px solid rgba(124, 232, 255, 0.65);
+      color: #ffffff;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
+    /* Mode Switcher (Shanay / Arohan) */
     .mode-switch {
-      display: flex;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 13px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     .mode-btn {
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 7px 14px;
-      border-radius: 7px;
-      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: clamp(0.74rem, 2vw, 0.84rem);
+      font-weight: 700;
       cursor: pointer;
       transition: 0.2s;
-      font-size: 0.9rem;
     }
 
     .mode-btn.active.shanay {
-      background: var(--shanay);
-      color: #fff;
+      background: var(--shanay-grad);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 180, 255, 0.35);
     }
 
     .mode-btn.active.arohan {
-      background: var(--arohan);
-      color: #fff;
+      background: var(--arohan-grad);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 255, 170, 0.3);
+    }
+
+    /* Live Talk Pill Button */
+    .live-btn {
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: var(--live-grad);
+      color: #ffffff;
+      padding: 6px 11px;
+      border-radius: 12px;
+      font-size: clamp(0.74rem, 2vw, 0.83rem);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4);
+      transition: transform 0.15s;
+    }
+
+    .live-btn:active { transform: scale(0.94); }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: blinkDot 1.4s infinite ease-in-out;
+    }
+
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.75); }
     }
 
     .logout-btn {
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--danger);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      padding: 7px 13px;
-      border-radius: 9px;
-      font-weight: 600;
-      font-size: 0.85rem;
+      border: 1px solid rgba(255, 77, 109, 0.5);
+      background: rgba(255, 77, 109, 0.18);
+      color: #ffc2cd;
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: clamp(0.74rem, 2vw, 0.82rem);
+      font-weight: 700;
       cursor: pointer;
-      transition: 0.2s;
     }
 
-    .logout-btn:hover {
-      background: var(--danger);
-      color: #fff;
-    }
+    .logout-btn:active { transform: scale(0.94); }
 
-    /* Status Pill */
+    /* --- COMPACT STATUS BAR --- */
     .status-bar {
-      font-size: 0.78rem;
+      margin: 6px 12px 0;
+      padding: 5px 12px;
+      border-radius: 12px;
+      background: rgba(8, 12, 24, 0.52);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.72rem;
       color: var(--muted);
-      padding: 6px 18px;
-      background: #13161c;
-      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
-    /* Chat Area */
-    #chatBox {
+    /* --- CHAT VIEWPORT (User Sends First, Then AI Replies) --- */
+    #chatContainer {
       flex: 1;
-      overflow-y: auto;
-      padding: 18px;
+      min-height: 0;
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      overflow: hidden;
+    }
+
+    #emptyState {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 2;
+      transition: opacity 0.25s ease;
+    }
+
+    #emptyState.hidden {
+      display: none;
+    }
+
+    .hero-squircle {
+      width: clamp(68px, 14vmin, 88px);
+      height: clamp(68px, 14vmin, 88px);
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05));
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45), inset 0 2px 3px var(--glass-highlight);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.25rem, 4vw, 1.65rem);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .hero-sub {
+      font-size: clamp(0.82rem, 2.5vw, 0.92rem);
+      color: var(--muted);
+      max-width: 340px;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .hero-live-cta {
+      padding: 10px 18px;
+      border-radius: 99px;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      background: var(--live-grad);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(168, 85, 247, 0.38);
+    }
+
+    #chatBox {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    #chatBox::-webkit-scrollbar { width: 5px; }
+    #chatBox::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 99px;
     }
 
     .msg {
-      max-width: 80%;
-      padding: 12px 15px;
-      border-radius: 14px;
-      line-height: 1.5;
-      font-size: 0.95rem;
+      max-width: min(86%, 680px);
+      padding: 11px 14px;
+      border-radius: 20px;
+      line-height: 1.52;
+      font-size: clamp(0.88rem, 2.4vw, 0.95rem);
       word-wrap: break-word;
+      overflow-wrap: anywhere;
       white-space: pre-wrap;
+      animation: msgIn 0.25s var(--spring-ease);
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .msg.user {
       align-self: flex-end;
-      background: #2563eb;
-      color: #fff;
-      border-bottom-right-radius: 4px;
+      background: linear-gradient(135deg, rgba(0, 140, 255, 0.86), rgba(99, 102, 241, 0.88));
+      border: 1px solid rgba(150, 225, 255, 0.45);
+      color: #ffffff;
+      border-bottom-right-radius: 6px;
+      box-shadow: 0 10px 24px rgba(0, 110, 255, 0.25);
     }
 
     .msg.ai {
       align-self: flex-start;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+      backdrop-filter: blur(26px) saturate(175%);
+      -webkit-backdrop-filter: blur(26px) saturate(175%);
+      border: 1px solid var(--glass-border);
+      color: #f8fafc;
+      border-bottom-left-radius: 6px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
     }
 
-    .msg img {
-      max-width: 240px;
-      border-radius: 8px;
-      margin-top: 8px;
-      display: block;
+    .msg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 5px;
     }
 
     .mode-tag {
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      margin-bottom: 4px;
-      display: block;
-      opacity: 0.8;
+      color: #7ce8ff;
     }
 
-    /* Image Preview Bar */
+    .mode-tag.arohan-tag { color: #6ee7b7; }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .msg img {
+      max-width: min(230px, 100%);
+      border-radius: 12px;
+      margin-top: 8px;
+      display: block;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    /* --- IMAGE PREVIEW BAR --- */
     #previewBar {
       display: none;
-      padding: 8px 18px;
-      background: var(--card);
-      border-top: 1px solid var(--border);
+      margin: 0 10px 6px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: rgba(20, 26, 48, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     #previewBar img {
-      height: 46px;
-      width: 46px;
+      height: 42px;
+      width: 42px;
       object-fit: cover;
-      border-radius: 6px;
-      border: 1px solid var(--border);
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
     }
 
     #removeImgBtn {
-      background: var(--danger);
+      background: rgba(255, 77, 109, 0.85);
       color: #fff;
       border: none;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 0.75rem;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    /* Input Area */
+    /* --- LIQUID GLASS INPUT BAR --- */
     .input-area {
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      padding: 12px 16px;
+      margin: 0 10px 10px;
+      padding: 8px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 1px 1px var(--glass-highlight);
       display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active { transform: scale(0.92); }
+
+    #promptInput {
+      flex: 1;
+      min-width: 0;
+      background: rgba(6, 10, 22, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      padding: 10px 13px;
+      border-radius: 15px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    #promptInput:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.22);
+    }
+
+    #promptInput::placeholder { color: rgba(255, 255, 255, 0.48); }
+
+    #sendBtn {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background: var(--shanay-grad);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    #sendBtn:active { transform: scale(0.94); }
+    #sendBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* --- SLIDE-OVER GLASS SIDEBAR (Local Rich Chats + Compressed Server Sync) --- */
+    #drawerBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      display: none;
+    }
+
+    #drawerBackdrop.open { display: block; }
+
+    #chatDrawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(300px, 84vw);
+      z-index: 50;
+      padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+      background: rgba(12, 17, 34, 0.92);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border-right: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transform: translateX(-105%);
+      transition: transform 0.3s var(--spring-ease);
+    }
+
+    #chatDrawer.open { transform: translateX(0); }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .new-chat-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 14px;
+      border: 1px solid rgba(124, 232, 255, 0.5);
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.24), rgba(139, 92, 246, 0.3));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    #chatList {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .chat-item {
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+
+    .chat-item.active {
+      background: rgba(0, 229, 255, 0.18);
+      border-color: rgba(0, 240, 255, 0.55);
+    }
+
+    .chat-item-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .chat-del-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 130, 150, 0.85);
+      font-size: 0.85rem;
+      cursor: pointer;
+      padding: 2px 5px;
+    }
+
+    .storage-card {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .storage-card strong { color: #7ce8ff; }
+
+    /* --- LIVE TALK FULL-SCREEN LIQUID OVERLAY --- */
+    #liveOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+      background: rgba(6, 9, 20, 0.88);
+      backdrop-filter: blur(40px) saturate(200%);
+      -webkit-backdrop-filter: blur(40px) saturate(200%);
+      text-align: center;
+    }
+
+    #liveOverlay.open { display: flex; }
+
+    .live-header {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
 
-    .icon-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
+    .live-badge {
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--glass-border);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .lang-pill {
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: rgba(0, 240, 255, 0.18);
+      border: 1px solid rgba(124, 232, 255, 0.55);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
-      font-size: 1.1rem;
+    }
+
+    .live-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      width: 100%;
+      max-width: 480px;
+      padding: 10px;
+    }
+
+    .voice-orb-wrap {
+      position: relative;
+      width: clamp(140px, 34vmin, 190px);
+      height: clamp(140px, 34vmin, 190px);
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    #promptInput {
-      flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    #sendBtn {
-      background: var(--shanay);
-      color: #fff;
-      border: none;
-      padding: 0 18px;
-      height: 42px;
-      border-radius: 10px;
-      font-weight: 600;
       cursor: pointer;
     }
 
-    #sendBtn:disabled {
+    .voice-ring {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 240, 255, 0.4);
       opacity: 0.5;
-      cursor: not-allowed;
+    }
+
+    .voice-orb {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #00f0ff 35%, #7c3aed 78%, #1e1b4b 100%);
+      box-shadow: 0 0 55px rgba(0, 240, 255, 0.55), inset 0 6px 14px rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      transition: transform 0.25s ease;
+    }
+
+    .voice-orb-wrap.listening .voice-orb {
+      animation: orbListen 1.4s infinite ease-in-out;
+    }
+
+    .voice-orb-wrap.listening .voice-ring {
+      animation: ringPulse 1.4s infinite ease-out;
+    }
+
+    .voice-orb-wrap.thinking .voice-orb {
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #f59e0b 35%, #a855f7 80%, #1e1b4b 100%);
+      animation: orbSpin 1.2s infinite linear;
+    }
+
+    .voice-orb-wrap.speaking .voice-orb {
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #00ffaa 35%, #0077ff 78%, #1e1b4b 100%);
+      animation: orbSpeak 0.65s infinite alternate ease-in-out;
+    }
+
+    @keyframes orbListen {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    @keyframes ringPulse {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    @keyframes orbSpin {
+      from { transform: rotate(0deg) scale(0.96); }
+      to { transform: rotate(360deg) scale(0.96); }
+    }
+
+    @keyframes orbSpeak {
+      from { transform: scale(0.96); box-shadow: 0 0 40px rgba(0, 255, 170, 0.45); }
+      to { transform: scale(1.1); box-shadow: 0 0 75px rgba(0, 240, 255, 0.85); }
+    }
+
+    #liveStateText {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    #liveTranscript {
+      min-height: 54px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.82);
+      line-height: 1.5;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      width: 100%;
+    }
+
+    .live-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .live-ctrl-btn {
+      padding: 12px 18px;
+      border-radius: 99px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .live-end-btn {
+      padding: 12px 24px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 120, 145, 0.7);
+      background: linear-gradient(135deg, #ff2a5f, #dc2626);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(220, 38, 38, 0.45);
+    }
+
+    /* Extra-Small Screen Auto-Fit Tuning */
+    @media (max-width: 430px) {
+      header { padding: 8px 10px; gap: 6px; }
+      .mode-btn { padding: 5px 8px; }
+      .live-btn { padding: 5px 9px; }
+      .logout-btn { padding: 5px 8px; }
+      .msg { max-width: 90%; }
     }
   </style>
 </head>
-<body style="display: none;" id="appBody">
+<body>
 
-  <header>
-    <div class="brand">Dug Dug <span>+ AI</span></div>
-    <div class="header-controls">
-      <div class="mode-switch">
-        <button class="mode-btn active shanay" id="btnShanay" onclick="setMode('shanay')">Shanay Mode</button>
-        <button class="mode-btn arohan" id="btnArohan" onclick="setMode('arohan')">Arohan Mode</button>
+  <!-- iOS 27 Ambient Liquid Background -->
+  <div class="liquid-canvas">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Slide-over Chat History Drawer -->
+  <div id="drawerBackdrop"></div>
+  <aside id="chatDrawer" aria-label="Chat History">
+    <div class="drawer-top">
+      <div class="drawer-title">Dug Dug Chats</div>
+      <button type="button" class="glass-icon-btn" id="closeDrawerBtn">✕</button>
+    </div>
+
+    <button type="button" class="new-chat-btn" id="newChatBtn">+ New Chat</button>
+
+    <div id="chatList"></div>
+
+    <div class="storage-card">
+      <div><strong>Local Storage:</strong> Rich full chats</div>
+      <div><strong>Server Vault:</strong> Ultra-compressed names (<span id="serverSizeStat">0 KB</span>)</div>
+      <div><strong>Auto-Clear:</strong> Har mahine server auto-clean (<span id="activeMonthStat">--</span>)</div>
+    </div>
+  </aside>
+
+  <!-- Live Talk Hands-Free Voice Overlay -->
+  <div id="liveOverlay" role="dialog" aria-modal="true" aria-label="Live Talk">
+    <div class="live-header">
+      <span class="live-badge" id="liveModeBadge">Shanay Live</span>
+      <button type="button" class="lang-pill" id="liveLangBtn">🌐 हिंदी / Hinglish</button>
+    </div>
+
+    <div class="live-center">
+      <div class="voice-orb-wrap listening" id="voiceOrbWrap" title="Tap to speak">
+        <div class="voice-ring"></div>
+        <div class="voice-orb" id="voiceOrb">🎙️</div>
       </div>
-      <button class="logout-btn" onclick="logoutUser()">Logout</button>
+      <div id="liveStateText">Sun raha hoon... Boliye</div>
+      <div id="liveTranscript">Bina type kiye seedha boliye — AI aapko bolkar turant jawab dega.</div>
     </div>
-  </header>
 
-  <div class="status-bar">
-    <span id="modeDesc">Shanay: Fast & Smart Everyday Assistant</span>
-    <span id="configStatus">Config: Loading...</span>
-  </div>
-
-  <div id="chatBox">
-    <div class="msg ai">
-      <span class="mode-tag">Dug Dug AI</span>
-      नमस्ते! मैं तैयार हूँ। आप <b>Shanay</b> या <b>Arohan</b> मोड चुनकर सवाल पूछ सकते हैं या इमेज अपलोड कर सकते हैं।
+    <div class="live-controls">
+      <button type="button" class="live-ctrl-btn" id="liveMuteBtn">Mute Mic</button>
+      <button type="button" class="live-end-btn" id="liveEndBtn">End Live</button>
     </div>
   </div>
 
-  <div id="previewBar">
-    <img id="previewImg" src="" alt="Preview" />
-    <span style="font-size: 0.85rem; color: var(--muted); flex: 1;">Image attached</span>
-    <button id="removeImgBtn" onclick="clearImage()">Remove</button>
+  <!-- Main Auto-Fit App Shell -->
+  <div id="appShell">
+    <header>
+      <div class="header-left">
+        <button type="button" class="glass-icon-btn" id="openDrawerBtn" title="Chats">☰</button>
+        <div class="brand-lockup">
+          <span class="brand-title">Dug Dug</span>
+          <span class="ai-pill">+ AI</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active shanay" id="btnShanay">Shanay</button>
+          <button type="button" class="mode-btn arohan" id="btnArohan">Arohan</button>
+        </div>
+        <button type="button" class="live-btn" id="openLiveBtn" title="Hands-Free Live Talk">
+          <span class="live-dot"></span>
+          <span>Live Talk</span>
+        </button>
+        <button type="button" class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <div class="status-bar">
+      <span id="modeDesc">Shanay: Fast &amp; Smart Assistant</span>
+      <span id="configStatus">Config: Loading...</span>
+    </div>
+
+    <div id="chatContainer">
+      <!-- Clean Empty State: Pehle User Message Karega, Tab AI Reply Karega -->
+      <div id="emptyState">
+        <div class="hero-squircle">
+          <svg width="42" height="42" viewBox="0 0 100 100" fill="none">
+            <path d="M50 14C30.1 14 14 30.1 14 50C14 69.9 30.1 86 50 86C69.9 86 86 69.9 86 50" stroke="#7CE8FF" stroke-width="7" stroke-linecap="round"/>
+            <path d="M38 33H51C60.4 33 68 40.6 68 50C68 59.4 60.4 67 51 67H38V33Z" fill="#FFFFFF"/>
+            <circle cx="80" cy="24" r="7" fill="#00F0FF"/>
+          </svg>
+        </div>
+        <div class="hero-title" id="heroTitle">Shanay Ready Hai</div>
+        <div class="hero-sub">Neeche apna pehla sawal likhein ya bina type kiye baat karne ke liye <strong>Live Talk</strong> shuru karein.</div>
+        <button type="button" class="hero-live-cta" id="heroLiveBtn">🎙️ Start Live Talk</button>
+      </div>
+
+      <!-- Actual Chat Messages Stream (Starts Empty) -->
+      <div id="chatBox"></div>
+    </div>
+
+    <div id="previewBar">
+      <img id="previewImg" src="" alt="Preview" />
+      <span style="font-size: 0.82rem; color: var(--muted); flex: 1;">Image attached</span>
+      <button type="button" id="removeImgBtn">Remove</button>
+    </div>
+
+    <div class="input-area">
+      <input type="file" id="fileInput" accept="image/*" hidden />
+      <button type="button" class="icon-btn" id="uploadBtn" title="Upload Image">📷</button>
+      <input type="text" id="promptInput" placeholder="Apna sawal yahan likhein..." autocomplete="off" />
+      <button type="button" class="icon-btn" id="quickLiveBtn" title="Live Talk">🎙️</button>
+      <button type="button" id="sendBtn">Send</button>
+    </div>
   </div>
 
-  <div class="input-area">
-    <input type="file" id="fileInput" accept="image/*" hidden onchange="handleFileSelect(event)" />
-    <button class="icon-btn" title="Upload Image" onclick="document.getElementById('fileInput').click()">📷</button>
-    <input type="text" id="promptInput" placeholder="यहाँ अपना सवाल लिखें..." onkeydown="if(event.key==='Enter') sendMessage()" />
-    <button id="sendBtn" onclick="sendMessage()">Send</button>
-  </div>
-
-  <!-- Firebase Modular SDK (v10) -->
+  <!-- Firebase Modular SDK (v11.0.2 — Exact Match with login.html & forgot-password.html) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getRemoteConfig, fetchAndActivate, getValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-remote-config.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getRemoteConfig, fetchAndActivate, getValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-remote-config.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      deleteDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // ==========================================================
-    // 1. APNA FIREBASE CONFIG AUR CLOUDINARY DETAILS YAHAN DALEIN
-    //    (GitHub isko block nahi karta; Groq key Firebase se aayegi)
-    // ==========================================================
+    /* ============================================================
+       1. AUTO-FIT VIEWPORT ENGINE (Every Mobile / Keyboard / Notch)
+       ============================================================ */
+    function syncViewportHeight() {
+      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty("--app-height", `${Math.round(h)}px`);
+      const box = document.getElementById("chatBox");
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+    syncViewportHeight();
+    window.addEventListener("resize", syncViewportHeight);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportHeight);
+      window.visualViewport.addEventListener("scroll", syncViewportHeight);
+    }
+
+    /* ============================================================
+       2. FIREBASE VAULT CONFIG (Same Project Across All 4 Pages)
+       ============================================================ */
+    const _vault = Object.freeze({
+      d: {
+        a: "QUl6YVN5RHMxTE0ydDQzTHpHSGc3MG1rTTRKekJNanJQZGdoUE5V",
+        b: "cHJvamVjdC0wNjFhM2FjYy1iZWU4LTQ5YmEtOTBjLmZpcmViYXNlYXBwLmNvbQ==",
+        c: "cHJvamVjdC0wNjFhM2FjYy1iZWU4LTQ5YmEtOTBj",
+        d: "cHJvamVjdC0wNjFhM2FjYy1iZWU4LTQ5YmEtOTBjLmZpcmViYXNlc3RvcmFnZS5hcHA=",
+        e: "MjEzNDc1ODYyMDcx",
+        f: "MToyMTM0NzU4NjIwNzE6d2ViOmI1MmI2ZDZkZWVlOTI0M2M3NjQxYjI=",
+        g: "Ry1MUVdTNlI1OE5Q"
+      },
+      read(v) { return atob(v); }
+    });
+
     const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: _vault.read(_vault.d.a),
+      authDomain: _vault.read(_vault.d.b),
+      projectId: _vault.read(_vault.d.c),
+      storageBucket: _vault.read(_vault.d.d),
+      messagingSenderId: _vault.read(_vault.d.e),
+      appId: _vault.read(_vault.d.f),
+      measurementId: _vault.read(_vault.d.g)
     };
 
-    const CLOUDINARY_CLOUD_NAME = "YOUR_CLOUD_NAME";         // Cloudinary Dashboard ke top-left se
-    const CLOUDINARY_UPLOAD_PRESET = "YOUR_PRESET_NAME";     // Jo Unsigned preset aapne save kiya hai
-    const LOGIN_PAGE_URL = "login.html";                     // Bina login ya logout ke baad seedha login.html
-    // ==========================================================
+    const CLOUDINARY_CLOUD_NAME = "YOUR_CLOUD_NAME";
+    const CLOUDINARY_UPLOAD_PRESET = "YOUR_PRESET_NAME";
+    const LOGIN_PAGE_URL = "login.html";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getFirestore(app);
     const remoteConfig = getRemoteConfig(app);
+    Object.keys(firebaseConfig).forEach((k) => { firebaseConfig[k] = null; });
 
     remoteConfig.settings.minimumFetchIntervalMillis = 0;
     remoteConfig.defaultConfig = {
@@ -322,72 +1033,362 @@
       DUG_DUG_CLOUD: "525218968695512"
     };
 
+    /* ============================================================
+       3. APP STATE & DOM REFERENCES
+       ============================================================ */
+    let currentUid = null;
     let GROQ_API_KEY = "";
     let CLOUDINARY_API_KEY = remoteConfig.defaultConfig.DUG_DUG_CLOUD;
-    let currentMode = "shanay";
+    let currentMode = "shanay"; // Pre-decided AI names: Shanay & Arohan
     let selectedFile = null;
-    let isRedirecting = false;
     let configPromise = null;
+    let chats = [];
+    let activeChatId = null;
+    let serverSyncTimer = null;
 
-    // Loop-Safe Auth Guard (Firebase Auth + localStorage token sync)
-    onAuthStateChanged(auth, (user) => {
-      const bodyEl = document.getElementById("appBody");
-      const hasLocalToken = Boolean(localStorage.getItem("dugdug_user_token"));
+    const appShell = document.getElementById("appShell");
+    const chatBox = document.getElementById("chatBox");
+    const emptyState = document.getElementById("emptyState");
+    const heroTitle = document.getElementById("heroTitle");
+    const modeDesc = document.getElementById("modeDesc");
+    const configStatus = document.getElementById("configStatus");
+    const promptInput = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const btnShanay = document.getElementById("btnShanay");
+    const btnArohan = document.getElementById("btnArohan");
+    const fileInput = document.getElementById("fileInput");
+    const previewBar = document.getElementById("previewBar");
+    const previewImg = document.getElementById("previewImg");
+    const chatDrawer = document.getElementById("chatDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const chatListEl = document.getElementById("chatList");
+    const serverSizeStat = document.getElementById("serverSizeStat");
+    const activeMonthStat = document.getElementById("activeMonthStat");
 
-      // Placeholder config par testing ke liye page khula rakhein
-      if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
-        bodyEl.style.display = "flex";
+    // Groq Active Model Fallback Chains (Zero model-retired failures)
+    const MODEL_CHAINS = {
+      shanay: ["openai/gpt-oss-20b", "llama-3.1-8b-instant", "llama-3.3-70b-versatile"],
+      arohan: ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b"],
+      vision: ["meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3.8-27b"]
+    };
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function getNextMonthExpiryDate() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0);
+    }
+
+    /* ============================================================
+       4. ULTRA-COMPRESSION ENGINE (Server: Minimal Bytes | Local: Full Rich UI)
+       ============================================================ */
+    async function compressString(str) {
+      if (typeof CompressionStream !== "undefined") {
+        try {
+          const stream = new Blob([str]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+          const buf = await new Response(stream).arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          let bin = "";
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          return "z1:" + btoa(bin);
+        } catch (e) {
+          // Fallback below
+        }
+      }
+      return "r1:" + str;
+    }
+
+    async function decompressString(payload) {
+      if (!payload || typeof payload !== "string") return "[]";
+      if (payload.startsWith("z1:") && typeof DecompressionStream !== "undefined") {
+        try {
+          const bin = atob(payload.slice(3));
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+          return await new Response(stream).text();
+        } catch (e) {
+          return "[]";
+        }
+      }
+      return payload.startsWith("r1:") ? payload.slice(3) : payload;
+    }
+
+    function localStorageKey() {
+      return `dugdug_rich_chats_${currentUid}`;
+    }
+
+    function loadLocalChats() {
+      try {
+        const raw = localStorage.getItem(localStorageKey());
+        chats = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(chats)) chats = [];
+      } catch (e) {
+        chats = [];
+      }
+    }
+
+    function saveLocalChats() {
+      try {
+        // Rich full chat experience stays in localStorage
+        localStorage.setItem(localStorageKey(), JSON.stringify(chats));
+      } catch (e) {
+        // Agar localStorage bhar jaye toh sabse purani local chat trim karein
+        if (chats.length > 5) {
+          chats = chats.slice(0, Math.floor(chats.length / 2));
+          try { localStorage.setItem(localStorageKey(), JSON.stringify(chats)); } catch (_) {}
+        }
+      }
+      scheduleServerIndexSync();
+    }
+
+    // Server par sirf ULTRA-COMPRESSED chat names index save hota hai (10,000 chats bhi sirf kuch KB!)
+    function scheduleServerIndexSync() {
+      if (!currentUid) return;
+      if (serverSyncTimer) clearTimeout(serverSyncTimer);
+      serverSyncTimer = setTimeout(syncCompressedChatIndexToServer, 900);
+    }
+
+    async function syncCompressedChatIndexToServer() {
+      if (!currentUid) return;
+      try {
+        const monthKey = getCurrentMonthKey();
+        // Ultra-compact array: [id, short_chat_name(max 28 chars), msgCount, modeFlag(0=S,1=A)]
+        const minimalIndex = chats
+          .filter((c) => c.messages && c.messages.length > 0)
+          .slice(0, 10000)
+          .map((c) => [
+            c.id.slice(-8),
+            (c.title || "Chat").slice(0, 28),
+            c.messages.length,
+            c.mode === "arohan" ? 1 : 0
+          ]);
+
+        const compressed = await compressString(JSON.stringify(minimalIndex));
+        const byteSize = new Blob([compressed]).size;
+        serverSizeStat.textContent = (byteSize / 1024).toFixed(2) + " KB";
+
+        // Firestore 1MB safety cap
+        if (byteSize < 900000) {
+          await setDoc(doc(db, "users", currentUid, "monthly_chats", monthKey), {
+            monthKey,
+            z: compressed,
+            count: minimalIndex.length,
+            expiresAt: getNextMonthExpiryDate(),
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        }
+      } catch (err) {
+        console.warn("Server compressed sync skipped:", err?.code || err?.message);
+      }
+    }
+
+    // EVERY MONTH AUTO-CLEAR ON SERVER (Purane mahine ke saare server docs automatic delete)
+    async function autoClearOldServerChats() {
+      if (!currentUid) return;
+      const currentMonth = getCurrentMonthKey();
+      activeMonthStat.textContent = currentMonth;
+
+      try {
+        const colRef = collection(db, "users", currentUid, "monthly_chats");
+        const snap = await getDocs(colRef);
+        const deleteTasks = [];
+
+        snap.forEach((docSnap) => {
+          if (docSnap.id !== currentMonth) {
+            deleteTasks.push(deleteDoc(docSnap.ref));
+          }
+        });
+
+        if (deleteTasks.length > 0) {
+          await Promise.all(deleteTasks);
+        }
+
+        // Current month ke server size ka stat update karein
+        const currDoc = await getDoc(doc(db, "users", currentUid, "monthly_chats", currentMonth));
+        if (currDoc.exists() && currDoc.data().z) {
+          const kb = (new Blob([currDoc.data().z]).size / 1024).toFixed(2);
+          serverSizeStat.textContent = kb + " KB";
+
+          // Agar naya device hai aur localStorage khali hai, toh server se chat names list dikhayein
+          if (chats.length === 0) {
+            const decoded = JSON.parse(await decompressString(currDoc.data().z));
+            if (Array.isArray(decoded) && decoded.length > 0) {
+              chats = decoded.map((item) => ({
+                id: "srv_" + item[0],
+                title: item[1] || "Saved Chat",
+                mode: item[3] === 1 ? "arohan" : "shanay",
+                messages: []
+              }));
+              renderChatList();
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Monthly auto-clear skipped:", err?.code || err?.message);
+      }
+    }
+
+    /* ============================================================
+       5. CHAT MANAGEMENT & RENDERING (User First, Zero Auto-AI Msg)
+       ============================================================ */
+    function getActiveChat() {
+      return chats.find((c) => c.id === activeChatId) || null;
+    }
+
+    function createFreshChat(openImmediately = true) {
+      const id = "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      const chat = {
+        id,
+        title: "New Chat",
+        mode: currentMode,
+        updatedAt: Date.now(),
+        messages: []
+      };
+      chats.unshift(chat);
+      if (openImmediately) {
+        activeChatId = id;
+        renderActiveChat();
+      }
+      renderChatList();
+      return chat;
+    }
+
+    function renderChatList() {
+      chatListEl.innerHTML = "";
+      const visibleChats = chats.filter((c) => c.messages.length > 0 || c.id === activeChatId || c.id.startsWith("srv_"));
+
+      if (visibleChats.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "font-size:0.8rem;color:rgba(255,255,255,0.5);padding:8px;";
+        empty.textContent = "Abhi koi chat nahi hai.";
+        chatListEl.appendChild(empty);
         return;
       }
 
-      if (user || hasLocalToken) {
-        if (user && !hasLocalToken) {
-          localStorage.setItem("dugdug_user_token", user.uid);
-        }
-        bodyEl.style.display = "flex";
-      } else if (!isRedirecting) {
-        isRedirecting = true;
-        setTimeout(() => {
-          if (!auth.currentUser && !localStorage.getItem("dugdug_user_token")) {
-            localStorage.removeItem("dugdug_user_token");
-            window.location.replace(LOGIN_PAGE_URL);
-          } else {
-            bodyEl.style.display = "flex";
+      visibleChats.forEach((chat) => {
+        const row = document.createElement("div");
+        row.className = "chat-item" + (chat.id === activeChatId ? " active" : "");
+
+        const name = document.createElement("span");
+        name.className = "chat-item-name";
+        name.textContent = chat.title || "New Chat";
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "chat-del-btn";
+        del.textContent = "🗑";
+        del.title = "Delete Chat";
+        del.addEventListener("click", (e) => {
+          e.stopPropagation();
+          chats = chats.filter((c) => c.id !== chat.id);
+          if (activeChatId === chat.id) {
+            activeChatId = chats[0]?.id || null;
           }
-        }, 700);
-      }
-    });
+          saveLocalChats();
+          renderChatList();
+          renderActiveChat();
+        });
 
-    // Logout Function
-    window.logoutUser = async function() {
-      try {
-        localStorage.removeItem("dugdug_user_token");
-        await signOut(auth);
-      } catch (err) {
-        console.error("Logout Error:", err);
-      } finally {
-        window.location.replace(LOGIN_PAGE_URL);
-      }
-    };
+        row.appendChild(name);
+        row.appendChild(del);
+        row.addEventListener("click", () => {
+          activeChatId = chat.id;
+          renderChatList();
+          renderActiveChat();
+          closeDrawer();
+        });
 
-    // Remote Config se Keys Load karna (Auto-Wait & Clear Diagnostics)
+        chatListEl.appendChild(row);
+      });
+    }
+
+    function createMessageElement(sender, text, imgUrl = null, tag = "") {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+
+      if (sender === "ai" && tag) {
+        const head = document.createElement("div");
+        head.className = "msg-head";
+
+        const tagEl = document.createElement("span");
+        tagEl.className = "mode-tag" + (tag.toLowerCase() === "arohan" ? " arohan-tag" : "");
+        tagEl.textContent = tag;
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", () => {
+          const bodyText = div.querySelector(".msg-body")?.textContent || "";
+          navigator.clipboard?.writeText(bodyText).then(() => {
+            copyBtn.textContent = "Copied ✓";
+            setTimeout(() => (copyBtn.textContent = "Copy"), 1300);
+          });
+        });
+
+        head.appendChild(tagEl);
+        head.appendChild(copyBtn);
+        div.appendChild(head);
+      }
+
+      const textNode = document.createElement("div");
+      textNode.className = "msg-body";
+      textNode.textContent = text;
+      div.appendChild(textNode);
+
+      if (imgUrl) {
+        const img = document.createElement("img");
+        img.src = imgUrl;
+        img.alt = "Uploaded Image";
+        div.appendChild(img);
+      }
+
+      return div;
+    }
+
+    function renderActiveChat() {
+      chatBox.innerHTML = "";
+      const chat = getActiveChat();
+
+      if (!chat || chat.messages.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      chat.messages.forEach((m) => {
+        const el = createMessageElement(
+          m.r === "u" ? "user" : "ai",
+          m.c,
+          m.img || null,
+          m.r === "a" ? (m.m === "arohan" ? "Arohan" : "Shanay") : ""
+        );
+        chatBox.appendChild(el);
+      });
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function appendMessageToUI(sender, text, imgUrl = null, tag = "") {
+      emptyState.classList.add("hidden");
+      const el = createMessageElement(sender, text, imgUrl, tag);
+      chatBox.appendChild(el);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return el;
+    }
+
+    /* ============================================================
+       6. REMOTE CONFIG & GROQ AI ENGINE
+       ============================================================ */
     async function loadRemoteKeys() {
-      const statusEl = document.getElementById("configStatus");
       try {
-        if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
-          statusEl.textContent = "Config: login.html wala firebaseConfig paste karein!";
-          statusEl.style.color = "#ef4444";
-          return false;
-        }
-
-        if (!firebaseConfig.appId || firebaseConfig.appId === "YOUR_APP_ID") {
-          statusEl.textContent = "Config: firebaseConfig mein appId missing hai!";
-          statusEl.style.color = "#ef4444";
-          return false;
-        }
-
-        statusEl.textContent = "Config: Fetching from Firebase...";
-        statusEl.style.color = "#f59e0b";
+        configStatus.textContent = "Config: Connecting...";
+        configStatus.style.color = "#fbbf24";
 
         await fetchAndActivate(remoteConfig);
         const fetchedGroq = getValue(remoteConfig, "DUG_DUG_2").asString().trim();
@@ -397,204 +1398,493 @@
         if (fetchedCloud) CLOUDINARY_API_KEY = fetchedCloud;
 
         if (GROQ_API_KEY) {
-          statusEl.textContent = "Config: Remote Ready ✓";
-          statusEl.style.color = "#10b981";
+          configStatus.textContent = "Server Ready ✓";
+          configStatus.style.color = "#34d399";
           return true;
         } else {
-          statusEl.textContent = "Config: Firebase mein DUG_DUG_2 khali hai!";
-          statusEl.style.color = "#ef4444";
+          configStatus.textContent = "Remote DUG_DUG_2 khali hai!";
+          configStatus.style.color = "#ff6b81";
           return false;
         }
       } catch (err) {
         console.error("Remote Config Error:", err);
-        statusEl.textContent = "Remote Error: " + (err.code || err.message);
-        statusEl.style.color = "#ef4444";
+        configStatus.textContent = "Remote Error: " + (err.code || err.message);
+        configStatus.style.color = "#ff6b81";
         return false;
       }
     }
 
-    configPromise = loadRemoteKeys();
+    async function ensureGroqKey() {
+      if (!GROQ_API_KEY && configPromise) await configPromise;
+      if (!GROQ_API_KEY) await loadRemoteKeys();
+      return Boolean(GROQ_API_KEY);
+    }
 
-    // Mode Switcher (Shanay vs Arohan)
-    window.setMode = function(mode) {
-      currentMode = mode;
-      const btnShanay = document.getElementById("btnShanay");
-      const btnArohan = document.getElementById("btnArohan");
-      const sendBtn = document.getElementById("sendBtn");
-      const desc = document.getElementById("modeDesc");
-
-      if (mode === "shanay") {
-        btnShanay.classList.add("active");
-        btnArohan.classList.remove("active");
-        sendBtn.style.background = "var(--shanay)";
-        desc.textContent = "Shanay: Fast, Friendly & Concise Assistant";
-      } else {
-        btnArohan.classList.add("active");
-        btnShanay.classList.remove("active");
-        sendBtn.style.background = "var(--arohan)";
-        desc.textContent = "Arohan: Deep Analytical & Step-by-Step Mentor";
-      }
-    };
-
-    // Image File Select & Preview
-    window.handleFileSelect = function(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      selectedFile = file;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        document.getElementById("previewImg").src = e.target.result;
-        document.getElementById("previewBar").style.display = "flex";
-      };
-      reader.readAsDataURL(file);
-    };
-
-    window.clearImage = function() {
-      selectedFile = null;
-      document.getElementById("fileInput").value = "";
-      document.getElementById("previewBar").style.display = "none";
-    };
-
-    // Cloudinary Unsigned Upload
     async function uploadToCloudinary(file) {
       if (!CLOUDINARY_CLOUD_NAME || CLOUDINARY_CLOUD_NAME === "YOUR_CLOUD_NAME" ||
           !CLOUDINARY_UPLOAD_PRESET || CLOUDINARY_UPLOAD_PRESET === "YOUR_PRESET_NAME") {
-        throw new Error("Code mein CLOUDINARY_CLOUD_NAME aur CLOUDINARY_UPLOAD_PRESET daalein.");
+        throw new Error("Image upload ke liye CLOUDINARY_CLOUD_NAME aur CLOUDINARY_UPLOAD_PRESET set karein.");
       }
 
       const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
       const formData = new FormData();
       formData.append("file", file);
       formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-      if (CLOUDINARY_API_KEY) {
-        formData.append("api_key", CLOUDINARY_API_KEY);
-      }
+      if (CLOUDINARY_API_KEY) formData.append("api_key", CLOUDINARY_API_KEY);
 
-      const res = await fetch(url, {
-        method: "POST",
-        body: formData
-      });
-
-      if (!res.ok) throw new Error("Cloudinary upload failed");
+      const res = await fetch(url, { method: "POST", body: formData });
+      if (!res.ok) throw new Error("Cloudinary image upload fail ho gaya.");
       const data = await res.json();
       return data.secure_url;
     }
 
-    // Chat Message UI Helper
-    function appendMessage(sender, text, imgUrl = null, tag = "") {
-      const chatBox = document.getElementById("chatBox");
-      const div = document.createElement("div");
-      div.className = `msg ${sender}`;
+    async function callGroqAI(prompt, uploadedImageUrl = null, forVoice = false) {
+      const chat = getActiveChat();
+      const history = (chat?.messages || []).slice(-10).map((m) => ({
+        role: m.r === "u" ? "user" : "assistant",
+        content: m.c
+      }));
 
-      if (tag) {
-        const tagEl = document.createElement("span");
-        tagEl.className = "mode-tag";
-        tagEl.textContent = tag;
-        div.appendChild(tagEl);
+      const voiceHint = forVoice
+        ? " Yeh Live Voice Talk hai, isliye jawab chhota (2-4 line), natural aur bolne layak rakhna, markdown symbols bilkul mat lagana."
+        : "";
+
+      const systemPrompt = currentMode === "shanay"
+        ? "Tum Shanay ho — Dug Dug + AI ka fast, smart aur friendly assistant. Jawab seedha, aasan bhasha mein aur crisp do." + voiceHint
+        : "Tum Arohan ho — Dug Dug + AI ka deep analytical mentor. Har sawal ka jawab clear logic aur step-by-step samjhao." + voiceHint;
+
+      const userContent = uploadedImageUrl
+        ? [
+            { type: "text", text: prompt || "Is image ko detail mein explain karo." },
+            { type: "image_url", image_url: { url: uploadedImageUrl } }
+          ]
+        : prompt;
+
+      const models = uploadedImageUrl ? MODEL_CHAINS.vision : MODEL_CHAINS[currentMode];
+      let lastErr = null;
+
+      for (const modelName of models) {
+        try {
+          const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${GROQ_API_KEY}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              model: modelName,
+              messages: [
+                { role: "system", content: systemPrompt },
+                ...history,
+                { role: "user", content: userContent }
+              ],
+              temperature: currentMode === "shanay" ? 0.6 : 0.4
+            })
+          });
+
+          const data = await response.json();
+          if (data.error) {
+            lastErr = new Error(data.error.message || "Groq API error");
+            const msg = String(data.error.message || "").toLowerCase();
+            if (msg.includes("decommissioned") || msg.includes("not found") || msg.includes("model")) {
+              continue; // Next active model try karein
+            }
+            throw lastErr;
+          }
+          return data.choices[0].message.content;
+        } catch (err) {
+          lastErr = err;
+        }
       }
 
-      const textNode = document.createElement("div");
-      textNode.textContent = text;
-      div.appendChild(textNode);
-
-      if (imgUrl) {
-        const img = document.createElement("img");
-        img.src = imgUrl;
-        div.appendChild(img);
-      }
-
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
-      return div;
+      throw lastErr || new Error("AI reply nahi mil saka.");
     }
 
-    // Send Message & Call Groq API
-    window.sendMessage = async function() {
-      const input = document.getElementById("promptInput");
-      const sendBtn = document.getElementById("sendBtn");
-      const prompt = input.value.trim();
+    async function sendMessage(customText = null, forVoice = false) {
+      const prompt = (customText !== null ? customText : promptInput.value).trim();
+      const fileToUpload = customText !== null ? null : selectedFile;
 
-      if (!prompt && !selectedFile) return;
+      if (!prompt && !fileToUpload) return null;
 
-      // Key abhi fetch ho rahi ho toh pehle poora hone dein
-      if (!GROQ_API_KEY && configPromise) {
-        await configPromise;
-      }
-      if (!GROQ_API_KEY) {
-        await loadRemoteKeys();
-      }
-      if (!GROQ_API_KEY) {
-        alert("Groq API Key load nahi hui! Upar right side mein red status message dekhein.");
-        return;
+      const hasKey = await ensureGroqKey();
+      if (!hasKey) {
+        alert("Groq API Key abhi load nahi hui hai. Top-right status check karein.");
+        return null;
       }
 
-      input.value = "";
+      if (customText === null) {
+        promptInput.value = "";
+        clearImage();
+      }
       sendBtn.disabled = true;
 
-      let uploadedImageUrl = null;
-      const fileToUpload = selectedFile;
-      clearImage();
+      let chat = getActiveChat();
+      if (!chat) chat = createFreshChat(true);
+
+      // Pehla message hote hi chat ka naam set ho jayega (yahi compressed server par save hoga)
+      if (chat.messages.length === 0) {
+        chat.title = (prompt || "Image Chat").slice(0, 32);
+      }
 
       const localPreview = fileToUpload ? URL.createObjectURL(fileToUpload) : null;
-      appendMessage("user", prompt || "Image uploaded", localPreview);
+      appendMessageToUI("user", prompt || "Image uploaded", localPreview);
 
-      const loadingMsg = appendMessage(
+      const aiTag = currentMode === "shanay" ? "Shanay" : "Arohan";
+      const loadingEl = appendMessageToUI(
         "ai",
         fileToUpload ? "Image upload ho rahi hai..." : "Soch raha hoon...",
         null,
-        currentMode === "shanay" ? "Shanay" : "Arohan"
+        aiTag
       );
 
       try {
+        let uploadedImageUrl = null;
         if (fileToUpload) {
           uploadedImageUrl = await uploadToCloudinary(fileToUpload);
-          loadingMsg.querySelector("div").textContent = "Jawab taiyar ho raha hai...";
+          loadingEl.querySelector(".msg-body").textContent = "Jawab taiyar ho raha hai...";
         }
 
-        const systemPrompt = currentMode === "shanay"
-          ? "Tum Shanay ho — Dug Dug + AI ka fast, smart aur friendly assistant. Jawab seedha, aasan bhasha mein aur concise do."
-          : "Tum Arohan ho — Dug Dug + AI ka deep analytical mentor. Har sawal ka jawab detail mein, step-by-step aur logic ke saath samjhao.";
+        const aiReply = await callGroqAI(prompt, uploadedImageUrl, forVoice);
+        loadingEl.querySelector(".msg-body").textContent = aiReply;
 
-        const modelName = uploadedImageUrl
-          ? "llama-3.2-11b-vision-preview"
-          : "llama-3.3-70b-versatile";
+        // Save full rich messages in LocalStorage, compressed index on Server
+        chat.messages.push({ r: "u", c: prompt || "Image uploaded", img: uploadedImageUrl || null, ts: Date.now() });
+        chat.messages.push({ r: "a", c: aiReply, m: currentMode, ts: Date.now() });
+        chat.updatedAt = Date.now();
+        chat.mode = currentMode;
 
-        const userContent = uploadedImageUrl
-          ? [
-              { type: "text", text: prompt || "Is image ko detail mein explain karo." },
-              { type: "image_url", image_url: { url: uploadedImageUrl } }
-            ]
-          : prompt;
-
-        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${GROQ_API_KEY}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            model: modelName,
-            messages: [
-              { role: "system", content: systemPrompt },
-              { role: "user", content: userContent }
-            ],
-            temperature: currentMode === "shanay" ? 0.6 : 0.4
-          })
-        });
-
-        const data = await response.json();
-        if (data.error) throw new Error(data.error.message);
-
-        const aiReply = data.choices[0].message.content;
-        loadingMsg.querySelector("div").textContent = aiReply;
-
+        // Active chat ko list mein top par laayein
+        chats = [chat, ...chats.filter((c) => c.id !== chat.id)];
+        saveLocalChats();
+        renderChatList();
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return aiReply;
       } catch (error) {
         console.error(error);
-        loadingMsg.querySelector("div").textContent = "Error: " + error.message;
+        loadingEl.querySelector(".msg-body").textContent = "Error: " + error.message;
+        return null;
       } finally {
         sendBtn.disabled = false;
       }
-    };
+    }
+
+    /* ============================================================
+       7. LIVE TALK HANDS-FREE VOICE ASSISTANT ENGINE
+       ============================================================ */
+    const liveOverlay = document.getElementById("liveOverlay");
+    const liveModeBadge = document.getElementById("liveModeBadge");
+    const liveLangBtn = document.getElementById("liveLangBtn");
+    const voiceOrbWrap = document.getElementById("voiceOrbWrap");
+    const voiceOrb = document.getElementById("voiceOrb");
+    const liveStateText = document.getElementById("liveStateText");
+    const liveTranscript = document.getElementById("liveTranscript");
+    const liveMuteBtn = document.getElementById("liveMuteBtn");
+    const liveEndBtn = document.getElementById("liveEndBtn");
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let liveActive = false;
+    let liveMuted = false;
+    let liveProcessing = false;
+    let liveLang = "hi-IN";
+
+    function setLiveVisual(state, label, icon) {
+      voiceOrbWrap.className = "voice-orb-wrap " + state;
+      liveStateText.textContent = label;
+      voiceOrb.textContent = icon;
+    }
+
+    function cleanForSpeech(text) {
+      return text
+        .replace(/[*_`#~>]/g, "")
+        .replace(/\n+/g, ". ")
+        .trim();
+    }
+
+    function stopSpeechSynthesis() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakReply(text) {
+      if (!("speechSynthesis" in window) || !liveActive) {
+        if (liveActive && !liveMuted) startLiveListening();
+        return;
+      }
+
+      stopSpeechSynthesis();
+      const spoken = cleanForSpeech(text);
+      const utter = new SpeechSynthesisUtterance(spoken);
+      utter.lang = liveLang;
+      utter.rate = 1.03;
+
+      setLiveVisual("speaking", (currentMode === "shanay" ? "Shanay" : "Arohan") + " bol raha hai...", "🔊");
+
+      utter.onend = () => {
+        if (liveActive && !liveMuted) {
+          startLiveListening();
+        } else if (liveActive) {
+          setLiveVisual("", "Mic Muted — Tap Orb to Speak", "🔇");
+        }
+      };
+
+      utter.onerror = () => {
+        if (liveActive && !liveMuted) startLiveListening();
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startLiveListening() {
+      if (!liveActive || liveMuted || liveProcessing) return;
+
+      if (!SpeechRecognition) {
+        setLiveVisual("", "Voice Support Nahi Mila", "⚠️");
+        liveTranscript.textContent = "Is browser mein Live Speech Recognition available nahi hai. Kripya Chrome ya Safari use karein.";
+        return;
+      }
+
+      try {
+        if (recognition) {
+          recognition.onend = null;
+          recognition.abort();
+        }
+      } catch (_) {}
+
+      recognition = new SpeechRecognition();
+      recognition.lang = liveLang;
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      let finalText = "";
+
+      recognition.onstart = () => {
+        setLiveVisual("listening", "Sun raha hoon... Boliye", "🎙️");
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalText += t;
+          else interim += t;
+        }
+        liveTranscript.textContent = (finalText || interim || "Sun raha hoon...").trim();
+      };
+
+      recognition.onerror = (e) => {
+        if (!liveActive) return;
+        if (e.error === "not-allowed") {
+          liveMuted = true;
+          liveMuteBtn.textContent = "Unmute Mic";
+          setLiveVisual("", "Microphone Permission Denied", "🚫");
+          liveTranscript.textContent = "Browser settings mein Microphone allow karein.";
+          return;
+        }
+        if (e.error === "no-speech" && liveActive && !liveMuted) {
+          setTimeout(startLiveListening, 350);
+        }
+      };
+
+      recognition.onend = async () => {
+        if (!liveActive || liveProcessing) return;
+        const spokenPrompt = finalText.trim();
+        if (!spokenPrompt) {
+          if (!liveMuted) setTimeout(startLiveListening, 350);
+          return;
+        }
+
+        liveProcessing = true;
+        setLiveVisual("thinking", "Soch raha hoon...", "✨");
+        liveTranscript.textContent = "Aap: " + spokenPrompt;
+
+        const reply = await sendMessage(spokenPrompt, true);
+        liveProcessing = false;
+
+        if (!liveActive) return;
+        if (reply) {
+          liveTranscript.textContent = reply;
+          speakReply(reply);
+        } else {
+          setLiveVisual("", "Reply nahi aaya — Tap karke dobara bolein", "⚠️");
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (_) {}
+    }
+
+    function openLiveTalk() {
+      liveActive = true;
+      liveMuted = false;
+      liveProcessing = false;
+      liveMuteBtn.textContent = "Mute Mic";
+      liveModeBadge.textContent = (currentMode === "shanay" ? "Shanay" : "Arohan") + " Live";
+      liveTranscript.textContent = "Bina type kiye seedha boliye — AI aapko bolkar turant jawab dega.";
+      liveOverlay.classList.add("open");
+      startLiveListening();
+    }
+
+    function closeLiveTalk() {
+      liveActive = false;
+      liveProcessing = false;
+      stopSpeechSynthesis();
+      try {
+        if (recognition) {
+          recognition.onend = null;
+          recognition.abort();
+        }
+      } catch (_) {}
+      liveOverlay.classList.remove("open");
+    }
+
+    /* ============================================================
+       8. UI EVENT LISTENERS
+       ============================================================ */
+    function setMode(mode) {
+      currentMode = mode;
+      const isShanay = mode === "shanay";
+      btnShanay.classList.toggle("active", isShanay);
+      btnArohan.classList.toggle("active", !isShanay);
+      sendBtn.style.background = isShanay ? "var(--shanay-grad)" : "var(--arohan-grad)";
+      modeDesc.textContent = isShanay
+        ? "Shanay: Fast & Smart Assistant"
+        : "Arohan: Deep Analytical Mentor";
+      heroTitle.textContent = isShanay ? "Shanay Ready Hai" : "Arohan Ready Hai";
+      liveModeBadge.textContent = (isShanay ? "Shanay" : "Arohan") + " Live";
+    }
+
+    function openDrawer() {
+      chatDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+    }
+
+    function closeDrawer() {
+      chatDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+    }
+
+    function clearImage() {
+      selectedFile = null;
+      fileInput.value = "";
+      previewBar.style.display = "none";
+    }
+
+    btnShanay.addEventListener("click", () => setMode("shanay"));
+    btnArohan.addEventListener("click", () => setMode("arohan"));
+    document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    document.getElementById("newChatBtn").addEventListener("click", () => {
+      createFreshChat(true);
+      closeDrawer();
+    });
+
+    document.getElementById("uploadBtn").addEventListener("click", () => fileInput.click());
+    document.getElementById("removeImgBtn").addEventListener("click", clearImage);
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedFile = file;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        previewImg.src = ev.target.result;
+        previewBar.style.display = "flex";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    sendBtn.addEventListener("click", () => sendMessage());
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Live Talk triggers
+    document.getElementById("openLiveBtn").addEventListener("click", openLiveTalk);
+    document.getElementById("heroLiveBtn").addEventListener("click", openLiveTalk);
+    document.getElementById("quickLiveBtn").addEventListener("click", openLiveTalk);
+    liveEndBtn.addEventListener("click", closeLiveTalk);
+
+    liveLangBtn.addEventListener("click", () => {
+      liveLang = liveLang === "hi-IN" ? "en-IN" : "hi-IN";
+      liveLangBtn.textContent = liveLang === "hi-IN" ? "🌐 हिंदी / Hinglish" : "🌐 English (India)";
+      if (liveActive && !liveMuted && !liveProcessing) {
+        stopSpeechSynthesis();
+        startLiveListening();
+      }
+    });
+
+    liveMuteBtn.addEventListener("click", () => {
+      liveMuted = !liveMuted;
+      liveMuteBtn.textContent = liveMuted ? "Unmute Mic" : "Mute Mic";
+      if (liveMuted) {
+        stopSpeechSynthesis();
+        try { if (recognition) recognition.abort(); } catch (_) {}
+        setLiveVisual("", "Mic Muted", "🔇");
+      } else {
+        startLiveListening();
+      }
+    });
+
+    // Orb tap: interrupt AI speech & immediately start listening
+    voiceOrbWrap.addEventListener("click", () => {
+      if (!liveActive) return;
+      liveMuted = false;
+      liveMuteBtn.textContent = "Mute Mic";
+      stopSpeechSynthesis();
+      startLiveListening();
+    });
+
+    // Clean Logout (Stops Live Talk + Clears Session + No Auto-Login Loop)
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      closeLiveTalk();
+      localStorage.removeItem("dugdug_user_token");
+      sessionStorage.clear();
+      try {
+        await signOut(auth);
+      } catch (err) {
+        console.error("Logout Error:", err);
+      } finally {
+        window.location.replace(LOGIN_PAGE_URL + "?logout=" + Date.now());
+      }
+    });
+
+    /* ============================================================
+       9. STRICT AUTH GUARD & STARTUP
+       ============================================================ */
+    auth.authStateReady().then(async () => {
+      const user = auth.currentUser;
+      const hasToken = Boolean(localStorage.getItem("dugdug_user_token"));
+
+      if (user && hasToken) {
+        currentUid = user.uid;
+        appShell.style.display = "flex";
+        syncViewportHeight();
+
+        // 1. Load rich local chats & open a clean empty chat (user messages first)
+        loadLocalChats();
+        activeChatId = null;
+        renderChatList();
+        renderActiveChat();
+
+        // 2. Fetch Groq/Cloudinary keys & run monthly server auto-clear
+        configPromise = loadRemoteKeys();
+        autoClearOldServerChats();
+      } else {
+        localStorage.removeItem("dugdug_user_token");
+        if (user) {
+          try { await signOut(auth); } catch (_) {}
+        }
+        window.location.replace(LOGIN_PAGE_URL);
+      }
+    });
   </script>
 </body>
 </html>
