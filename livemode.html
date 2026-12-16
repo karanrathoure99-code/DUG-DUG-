@@ -12,7 +12,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https:; base-uri 'self'; form-action 'self';" />
   <meta name="referrer" content="no-referrer" />
 
-  <title>Live Mode — Dug Dug + AI</title>
+  <title>Live Mode — शनाया & आरोहन | Dug Dug + AI</title>
   <style>
     :root {
       --app-height: 100dvh;
@@ -164,7 +164,7 @@
     .q-chip.active { background: rgba(0,240,255,0.24); border-color: #00f0ff; color: var(--text); }
     .q-chip.incog { background: rgba(168,85,247,0.3); border-color: #c084fc; color: #fff; }
 
-    /* --- MAIN STAGE (Split-Screen Ready: Camera/Screen + Liquid Plasma Orb) --- */
+    /* --- MAIN STAGE --- */
     .live-stage {
       flex: 1; min-height: 0;
       margin: 6px 10px;
@@ -197,14 +197,12 @@
     }
     #pipCamFeed.active { display: block; }
 
-    /* Freeze & Draw (Circle-to-Ask) + AI Visual Pointer Canvas */
     #drawCanvas {
       position: absolute; inset: 0; width: 100%; height: 100%;
       z-index: 5; pointer-events: none; touch-action: none;
     }
     #drawCanvas.drawing { pointer-events: auto; cursor: crosshair; }
 
-    /* AI Visual Pointer Glowing Ring + AR Tag */
     #aiPointer {
       display: none; position: absolute; z-index: 7; pointer-events: none;
       width: 58px; height: 58px; border-radius: 50%;
@@ -264,6 +262,10 @@
     }
     .persona-pill.arohan { background: var(--arohan-grad); }
     .persona-pill.both { background: var(--both-grad); }
+    .barge-badge {
+      padding: 2px 8px; border-radius: 99px; font-size: 0.68rem; font-weight: 700;
+      background: rgba(16,185,129,0.2); border: 1px solid rgba(52,211,153,0.45); color: #6ee7b7;
+    }
 
     /* UNIQUE LIQUID AURORA PLASMA ANIMATION CANVAS */
     .plasma-wrap {
@@ -287,7 +289,6 @@
       font-weight: 800; text-align: center;
     }
 
-    /* Live Captions Box (Single or Dual Language) */
     #captionBox {
       width: 100%; max-width: 620px;
       padding: 10px 13px; border-radius: 16px;
@@ -300,7 +301,6 @@
     #captionBox.hidden { display: none; }
     .cap-sub { font-size: 0.76rem; color: #7ce8ff; margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px; }
 
-    /* Dynamic Live Visual Card (Code / Formula / OCR / Draft / Mind Map / Step / Comparison) */
     #visualCard {
       display: none; width: 100%; max-width: 640px;
       padding: 10px 12px; border-radius: 16px;
@@ -313,7 +313,6 @@
     .vc-edit { width: 100%; min-height: 68px; background: rgba(0,0,0,0.35); border: 1px solid var(--glass-border); border-radius: 10px; color: #fff; padding: 7px; font-size: 0.8rem; outline: none; }
     .vc-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    /* Tap-or-Talk Chips + Quick Feedback + Source Badges */
     .smart-row {
       width: 100%; max-width: 640px;
       display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
@@ -325,7 +324,7 @@
     }
     .tap-chip.source { background: rgba(168,85,247,0.18); border-color: rgba(192,132,252,0.5); text-decoration: none; }
 
-    /* --- BOTTOM CONTROL DOCK (Hands-Free + Driving Mode Compatible) --- */
+    /* --- BOTTOM CONTROL DOCK --- */
     .control-dock {
       margin: 0 10px 10px;
       padding: 9px 10px;
@@ -368,7 +367,6 @@
       box-shadow: 0 8px 22px rgba(220,38,38,0.42);
     }
 
-    /* DRIVING MODE (Extra Large Zero-Clutter Controls) */
     body.driving-mode .quick-strip,
     body.driving-mode #visualCard,
     body.driving-mode .smart-row,
@@ -376,7 +374,7 @@
     body.driving-mode .dock-mic-main { width: 48%; height: 68px; font-size: 1.6rem; }
     body.driving-mode .dock-end-btn { width: 48%; height: 68px; font-size: 1.05rem; }
 
-    /* --- MODALS (Pro Studio Settings, Memory Vault, Post-Call Recap) --- */
+    /* --- MODALS --- */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 80;
       background: rgba(0,0,0,0.62); backdrop-filter: blur(8px);
@@ -407,7 +405,6 @@
     }
     .set-btn.danger { background: rgba(239,68,68,0.22); border-color: rgba(239,68,68,0.5); color: #fda4af; }
 
-    /* Toast */
     #toast {
       position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%) translateY(18px);
       z-index: 120; padding: 8px 14px; border-radius: 99px;
@@ -434,7 +431,6 @@
 
   <div id="toast"></div>
 
-  <!-- Hidden Mid-Call File/Photo Input -->
   <input type="file" id="midCallFileInput" accept="image/*,.txt,.md,.json,.csv,.pdf" hidden />
 
   <!-- PRO LIVE STUDIO SETTINGS MODAL -->
@@ -445,14 +441,13 @@
         <button type="button" class="glass-btn" data-close="studioModal">✕</button>
       </div>
 
-      <!-- Session Goal & Presets -->
       <div class="set-group">
         <strong>🎯 Session Goal &amp; Super Mode</strong>
         <input type="text" id="sessionGoalInput" class="set-input" placeholder="1-line goal (e.g. Aaj strict interviewer bano...)" />
         <div class="set-row">
           <span>Role Preset</span>
           <select id="rolePresetSelect" class="set-select">
-            <option value="dost">😊 Dost / Natural</option>
+            <option value="dost">😊 Dost / Companion</option>
             <option value="study">🎓 Study / Exam Coach</option>
             <option value="interview">🎤 Mock Interviewer</option>
             <option value="coder">💻 Coder / Builder</option>
@@ -471,23 +466,22 @@
         </div>
       </div>
 
-      <!-- Voice Fine-Tuning, Barge-In & Thinking Style -->
       <div class="set-group">
-        <strong>🗣️ Voice, Barge-In &amp; Human Feel</strong>
-        <div class="set-row"><span>Speed (<span id="speedVal">1.0</span>x)</span><input type="range" id="speedSlider" min="0.75" max="1.6" step="0.05" value="1.0" /></div>
-        <div class="set-row"><span>Pitch Tune (<span id="pitchVal">0</span>)</span><input type="range" id="pitchSlider" min="-0.2" max="0.2" step="0.02" value="0" /></div>
+        <strong>🗣️ Human Voice, Live Barge-In &amp; Siri Hmm</strong>
+        <div class="set-row"><span>Speed (<span id="speedVal">1.0</span>x)</span><input type="range" id="speedSlider" min="0.8" max="1.5" step="0.05" value="1.0" /></div>
+        <div class="set-row"><span>Pitch Tune (<span id="pitchVal">0</span>)</span><input type="range" id="pitchSlider" min="-0.14" max="0.14" step="0.02" value="0" /></div>
         <div class="set-row">
           <span>Interrupt Sensitivity</span>
           <select id="interruptSensSelect" class="set-select">
-            <option value="high">High (Instant Barge-in)</option>
-            <option value="med" selected>Medium (Balanced)</option>
-            <option value="low">Low (Ignore Noise/Cough)</option>
+            <option value="high" selected>High (Turant beech me sune)</option>
+            <option value="med">Medium (Balanced)</option>
+            <option value="low">Low (Ignore light noise)</option>
           </select>
         </div>
         <div class="set-row">
-          <span>Thinking Style</span>
+          <span>Reply Start Cue</span>
           <select id="thinkStyleSelect" class="set-select">
-            <option value="backchannel">Natural Backchannel ("Hmm...")</option>
+            <option value="hmm" selected>Siri-Style "हम्म..." (Natural)</option>
             <option value="chime">Soft Musical Chime</option>
             <option value="silent">Silent Glow Only</option>
           </select>
@@ -503,7 +497,6 @@
         </div>
       </div>
 
-      <!-- Modes & Accessibility Toggles -->
       <div class="set-group">
         <strong>⚡ Smart Modes &amp; Privacy</strong>
         <div class="set-row"><span>Push-to-Talk (Noisy Place)</span><input type="checkbox" id="pttToggle" /></div>
@@ -517,13 +510,12 @@
         <div class="set-row"><span>High-Contrast Accessible UI</span><input type="checkbox" id="contrastToggle" /></div>
       </div>
 
-      <!-- Wake Phrases, Pronunciation & Pomodoro -->
       <div class="set-group">
-        <strong>🎙️ Wake Words, Dictionary &amp; Study Timer</strong>
+        <strong>🎙️ Wake Phrases, Dictionary &amp; Study Timer</strong>
         <input type="text" id="customStopInput" class="set-input" placeholder="Extra custom exit word (default: only 'exit')" />
-        <input type="text" id="pronDictInput" class="set-input" placeholder="Pronunciation fix (e.g. DugDug=Dug Dug, Faridpur=Faridpur)" />
+        <input type="text" id="pronDictInput" class="set-input" placeholder="Pronunciation fix (e.g. DugDug=Dug Dug)" />
         <div class="set-row">
-          <button type="button" class="set-btn" id="startPomodoroBtn">🍅 Start 25m Focus Timer</button>
+          <button type="button" class="set-btn" id="startPomodoroBtn">🍅 25m Focus Timer</button>
           <button type="button" class="set-btn" id="openMemoryBtn">🧠 Memory Vault</button>
           <button type="button" class="set-btn" id="handoffBtn">📱 Device Handoff</button>
         </div>
@@ -563,7 +555,7 @@
         <button type="button" class="set-btn" id="pcGenNotesBtn" style="flex:1;">✨ Summary + 5 Quiz + To-Do</button>
       </div>
       <div class="set-row">
-        <button type="button" class="set-btn" id="pcExportAudioBtn">🎧 Export Audio</button>
+        <button type="button" class="set-btn" id="pcExportAudioBtn">🎧 Export Text</button>
         <button type="button" class="set-btn" id="pcShareRecapBtn">🔗 Copy Recap</button>
         <button type="button" class="set-btn danger" id="pcDeleteBtn">🗑️ Delete Forever</button>
       </div>
@@ -584,8 +576,8 @@
       <div class="h-left">
         <button type="button" class="glass-btn" id="backHomeBtn" title="Save &amp; Back to Chat">←</button>
         <div class="mode-switch" role="tablist">
-          <button type="button" class="mode-btn active shanay" id="btnShanay">Shanaya</button>
-          <button type="button" class="mode-btn arohan" id="btnArohan">Arohan</button>
+          <button type="button" class="mode-btn active shanay" id="btnShanay">शनाया</button>
+          <button type="button" class="mode-btn arohan" id="btnArohan">आरोहन</button>
           <button type="button" class="mode-btn both" id="btnBoth">Both</button>
         </div>
       </div>
@@ -649,8 +641,9 @@
       <!-- CENTER PLASMA ORB & LIVE INTERACTION STAGE -->
       <section class="orb-stage">
         <div class="orb-status-row">
-          <span class="persona-pill" id="activePersonaPill">Shanaya Live</span>
-          <span id="contextBadge">🔗 Context Synced</span>
+          <span class="persona-pill" id="activePersonaPill">शनाया Live</span>
+          <span class="barge-badge" id="bargeBadge">🎙️ Live Interrupt ON</span>
+          <span id="compressStatBadge">🗜️ Ultra-Compressed</span>
         </div>
 
         <!-- NEW UNIQUE LIQUID AURORA PLASMA ANIMATION -->
@@ -662,11 +655,11 @@
           </div>
         </div>
 
-        <div id="liveStateText">Sun rahi hoon... Seedha boliye</div>
+        <div id="liveStateText">सुन रही हूँ... बेझिझक बोलिए</div>
 
         <!-- LIVE CAPTIONS -->
         <div id="captionBox">
-          <div id="captionMain">Hands-Free Live Mode chalu hai — bina touch kiye baat karein.</div>
+          <div id="captionMain">हैंड्स-फ़्री लाइव मोड चालू है — बोलने के 1 सेकंड में जवाब मिलेगा, बीच में भी टोक कर डाउट पूछ सकते हैं।</div>
           <div id="captionSub" class="cap-sub" style="display:none;"></div>
         </div>
 
@@ -674,7 +667,7 @@
         <div id="visualCard">
           <div class="vc-head">
             <span id="vcTitle">📌 Live Card</span>
-            <button type="button" class="tiny-btn" id="closeVcBtn" style="background:none;border:none;color:#fff;cursor:pointer;">✕</button>
+            <button type="button" id="closeVcBtn" style="background:none;border:none;color:#fff;cursor:pointer;">✕</button>
           </div>
           <div class="vc-body" id="vcBody"></div>
           <textarea class="vc-edit" id="vcEdit" style="display:none;"></textarea>
@@ -708,9 +701,10 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import { getRemoteConfig, fetchAndActivate, getValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-remote-config.js";
+    import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     /* ============================================================
-       1. AUTO-FIT VIEWPORT + HARDWARE BACK KEY HANDLER
+       1. AUTO-FIT VIEWPORT + REAL HARDWARE BACK KEY HANDLER
        ============================================================ */
     function syncViewport() {
       const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
@@ -720,11 +714,8 @@
     window.addEventListener("resize", syncViewport);
     if (window.visualViewport) window.visualViewport.addEventListener("resize", syncViewport);
 
-    // Push dummy state so Real Android/Browser Back Key cleanly saves & exits to home.html
     history.pushState({ dugdugLive: true }, "", window.location.href);
-    window.addEventListener("popstate", () => {
-      exitToHomeClean(true);
-    });
+    window.addEventListener("popstate", () => exitToHomeClean(true));
 
     /* ============================================================
        2. SAME FIREBASE VAULT CONFIG AS home.html & login.html
@@ -754,16 +745,18 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getFirestore(app);
     const remoteConfig = getRemoteConfig(app);
     Object.keys(firebaseConfig).forEach((k) => { firebaseConfig[k] = null; });
     remoteConfig.settings.minimumFetchIntervalMillis = 0;
     remoteConfig.defaultConfig = { DUG_DUG_2: "" };
 
     /* ============================================================
-       3. STATE & SHARED STORAGE KEYS (SYNCED WITH home.html)
+       3. STATE & SHARED STORAGE KEYS (100% SYNCED WITH home.html)
        ============================================================ */
-    const MODEL_FAST = ["openai/gpt-oss-20b", "llama-3.1-8b-instant", "llama-3.3-70b-versatile"];
-    const MODEL_DEEP = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b"];
+    // Ultra-fast models first so first-token reply hits in < 1 second!
+    const MODEL_FAST = ["llama-3.1-8b-instant", "openai/gpt-oss-20b", "llama-3.3-70b-versatile"];
+    const MODEL_DEEP = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
     const MODEL_VISION = ["meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3.8-27b"];
 
     let currentUid = null;
@@ -772,19 +765,19 @@
     let configPromise = null;
 
     const params = new URLSearchParams(window.location.search);
-    let currentMode = params.get("mode") || localStorage.getItem("dugdug_live_mode") || "shanay"; // shanay | arohan | both
-    let currentLang = params.get("lang") || localStorage.getItem("dugdug_lang") || "auto"; // auto | hi | en
+    let currentMode = params.get("mode") || localStorage.getItem("dugdug_live_mode") || "shanay";
+    let currentLang = params.get("lang") || localStorage.getItem("dugdug_lang") || "auto";
     if (!["shanay", "arohan", "both"].includes(currentMode)) currentMode = "shanay";
 
-    let homeSettings = { theme: "dark", shanayName: "Shanaya", arohanName: "Arohan", byok: "", customInstructions: "", haptics: true };
+    let homeSettings = { theme: "dark", shanayName: "शनाया", arohanName: "आरोहन", byok: "", customInstructions: "", haptics: true };
     let liveSettings = {
       goal: "",
       role: "dost",
       accent: "hi-IN",
       speed: 1.0,
       pitch: 0,
-      interruptSens: "med",
-      thinkStyle: "backchannel",
+      interruptSens: "high", // High by default so doubts mid-speech are caught immediately!
+      thinkStyle: "hmm",     // Siri-style soft "हम्म..."
       ambience: "off",
       ptt: false,
       whisper: false,
@@ -800,8 +793,8 @@
     };
 
     // Session & Context State
-    let priorChatContext = []; // Loaded from home.html active chat so AI remembers earlier chat!
-    let liveTurns = [];        // All turns of this live session (saved as a New Chat in home.html)
+    let priorChatContext = [];
+    let liveTurns = [];
     let savedLiveChatId = null;
     let pinnedDocText = "";
     let lastSpokenItems = [];
@@ -815,8 +808,10 @@
     let proactiveIntervalId = null;
     let callTimerId = null;
     let pomoIntervalId = null;
+    let serverSyncTimer = null;
+    let lastCompressionInfo = "0 KB";
 
-    // Runtime Flags
+    // Runtime & Barge-In State
     let isExiting = false;
     let isPaused = false;
     let isMuted = false;
@@ -824,23 +819,31 @@
     let webSearchOn = false;
     let captionsOn = true;
     let liveDraftMode = false;
-    let orbVisualState = "listening"; // idle | listening | thinking | shanay | arohan | paused
-    let liveAudioLevel = 0.15;
+    let orbVisualState = "listening";
+    let liveAudioLevel = 0.14;
 
-    // Audio / Speech / Camera Streams
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isRecognizing = false;
     let isAiProcessing = false;
     let isAiSpeaking = false;
+    let currentlySpokenChunk = "";
     let activeAbort = null;
     let speechSessionId = 0;
     let availableVoices = [];
 
+    // Fast 1-Second Endpointing Buffer
+    let pendingSpeechBuffer = "";
+    let endpointTimer = null;
+    let lastCommittedText = "";
+    let lastCommitTs = 0;
+
+    // Audio Hardware AEC + Analyser + Vision Streams
     let audioCtx = null;
+    let aecMicStream = null;
+    let analyserNode = null;
+    let analyserData = null;
     let ambienceNode = null;
-    let mediaRecorder = null;
-    let recordedAudioChunks = [];
     let camStream = null;
     let screenStream = null;
     let facingMode = "environment";
@@ -874,9 +877,44 @@
     const captionSub = document.getElementById("captionSub");
     const visualCard = document.getElementById("visualCard");
     const smartRow = document.getElementById("smartRow");
+    const compressStatBadge = document.getElementById("compressStatBadge");
 
     /* ============================================================
-       4. NEW UNIQUE LIQUID AURORA PLASMA ANIMATION (60 FPS CANVAS)
+       4. HARDWARE ECHO-CANCELLED MIC MONITOR (REAL-TIME ORB + AEC)
+       ============================================================ */
+    async function initHardwareAecMic() {
+      if (!navigator.mediaDevices?.getUserMedia) return;
+      try {
+        aecMicStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: false
+        });
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(aecMicStream);
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 256;
+        src.connect(analyserNode);
+        analyserData = new Uint8Array(analyserNode.frequencyBinCount);
+      } catch (_) {
+        // Fallback gracefully to SpeechRecognition alone
+      }
+    }
+
+    function sampleLiveMicLevel() {
+      if (!analyserNode || !analyserData || isMuted || isPaused) return;
+      analyserNode.getByteFrequencyData(analyserData);
+      let sum = 0;
+      for (let i = 0; i < analyserData.length; i++) sum += analyserData[i];
+      const norm = Math.min(1, (sum / analyserData.length) / 68);
+      if (norm > liveAudioLevel) liveAudioLevel = norm;
+    }
+
+    /* ============================================================
+       5. LIQUID AURORA PLASMA ANIMATION (60 FPS CANVAS)
        ============================================================ */
     const pCanvas = document.getElementById("plasmaCanvas");
     const pCtx = pCanvas.getContext("2d");
@@ -887,24 +925,24 @@
       if (state === "arohan") return ["#00f0ff", "#2563eb", "#38bdf8"];
       if (state === "thinking") return ["#fbbf24", "#a855f7", "#38bdf8"];
       if (state === "paused") return ["#64748b", "#475569", "#94a3b8"];
-      return ["#00ffaa", "#00f0ff", "#7c3aed"]; // listening / idle
+      return ["#00ffaa", "#00f0ff", "#7c3aed"];
     }
 
     function drawLiquidPlasma() {
+      sampleLiveMicLevel();
       const w = pCanvas.width, h = pCanvas.height, cx = w / 2, cy = h / 2;
       pCtx.clearRect(0, 0, w, h);
 
       const cols = getOrbPalette(orbVisualState);
-      const speed = orbVisualState === "thinking" ? 0.065 : (orbVisualState === "shanay" || orbVisualState === "arohan") ? 0.05 : 0.025;
+      const speed = orbVisualState === "thinking" ? 0.068 : (orbVisualState === "shanay" || orbVisualState === "arohan") ? 0.05 : 0.026;
       animPhase += speed;
 
       const energy = (orbVisualState === "shanay" || orbVisualState === "arohan")
-        ? 0.42 + Math.abs(Math.sin(animPhase * 2.4)) * 0.45
+        ? 0.42 + Math.abs(Math.sin(animPhase * 2.5)) * 0.45
         : orbVisualState === "listening"
-          ? 0.16 + liveAudioLevel * 0.65
-          : orbVisualState === "thinking" ? 0.35 : 0.08;
+          ? 0.16 + liveAudioLevel * 0.7
+          : orbVisualState === "thinking" ? 0.36 : 0.08;
 
-      // Ambient outer glow
       const glow = pCtx.createRadialGradient(cx, cy, 40, cx, cy, 215);
       glow.addColorStop(0, cols[0] + "66");
       glow.addColorStop(0.55, cols[1] + "28");
@@ -914,7 +952,6 @@
       pCtx.arc(cx, cy, 215, 0, Math.PI * 2);
       pCtx.fill();
 
-      // 3 Organic Morphing Liquid Ribbon Rings (distinct from Gemini's static circle)
       for (let layer = 0; layer < 3; layer++) {
         pCtx.beginPath();
         const baseR = 112 + layer * 16 + energy * 18;
@@ -951,8 +988,7 @@
       }
 
       pCtx.globalAlpha = 1;
-      // Decay simulated audio level softly
-      liveAudioLevel = Math.max(0.12, liveAudioLevel * 0.94);
+      liveAudioLevel = Math.max(0.12, liveAudioLevel * 0.92);
       requestAnimationFrame(drawLiquidPlasma);
     }
     requestAnimationFrame(drawLiquidPlasma);
@@ -965,7 +1001,7 @@
     }
 
     /* ============================================================
-       5. AUDIO CUES, HAPTICS, AMBIENCE SYNTH & UTILITY
+       6. AUDIO CUES, HAPTICS, AMBIENCE & ULTRA-HIGH COMPRESSION (z2)
        ============================================================ */
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -977,7 +1013,7 @@
 
     function playCue(type = "mic") {
       if (homeSettings.haptics !== false) {
-        try { if (navigator.vibrate) navigator.vibrate(type === "barge" ? [15, 30, 15] : 10); } catch (_) {}
+        try { if (navigator.vibrate) navigator.vibrate(type === "barge" ? [14, 24, 14] : 9); } catch (_) {}
       }
       if (liveSettings.whisper) return;
       try {
@@ -985,11 +1021,11 @@
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.value = type === "mic" ? 560 : type === "think" ? 410 : type === "snap" ? 740 : 320;
-        g.gain.value = 0.032;
+        osc.frequency.value = type === "mic" ? 560 : type === "think" ? 410 : type === "snap" ? 740 : 340;
+        g.gain.value = 0.028;
         osc.connect(g); g.connect(audioCtx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + 0.06);
+        osc.stop(audioCtx.currentTime + 0.055);
       } catch (_) {}
     }
 
@@ -1002,7 +1038,7 @@
           const osc = audioCtx.createOscillator();
           const g = audioCtx.createGain();
           osc.type = "triangle"; osc.frequency.value = 174;
-          g.gain.value = 0.015;
+          g.gain.value = 0.014;
           osc.connect(g); g.connect(audioCtx.destination);
           osc.start(); ambienceNode = osc;
         } else {
@@ -1016,15 +1052,76 @@
           }
           const src = audioCtx.createBufferSource();
           src.buffer = buf; src.loop = true;
-          const g = audioCtx.createGain(); g.gain.value = 0.06;
+          const g = audioCtx.createGain(); g.gain.value = 0.055;
           src.connect(g); g.connect(audioCtx.destination);
           src.start(); ambienceNode = src;
         }
       } catch (_) {}
     }
 
+    // ULTRA-HIGH COMPRESSION ENGINE (Higher than home.html: Tuple Packing + Whitespace Strip + Raw Binary Deflate)
+    async function ultraCompress(obj) {
+      const rawJson = JSON.stringify(obj);
+      const rawBytes = new Blob([rawJson]).size;
+      if (typeof CompressionStream !== "undefined") {
+        try {
+          const stream = new Blob([rawJson]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+          const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+          let bin = "";
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          const z = "z2:" + btoa(bin);
+          const zBytes = new Blob([z]).size;
+          const savedPct = rawBytes > 0 ? Math.max(0, Math.round((1 - zBytes / rawBytes) * 100)) : 0;
+          return { z, zBytes, savedPct };
+        } catch (_) {}
+      }
+      return { z: "r2:" + rawJson, zBytes: rawBytes, savedPct: 0 };
+    }
+
+    function getCurrentMonthKey() {
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}`;
+    }
+    function getNextMonthExpiryDate() {
+      const n = new Date();
+      return new Date(n.getFullYear(), n.getMonth() + 1, 1);
+    }
+
+    // Sync ONLY Ultra-Compressed tiny chat-index to Firebase (virtually zero bytes!)
+    async function syncUltraCompressedToFirebase(allChats) {
+      if (!currentUid || isGuest || isIncognito || liveSettings.localOnly) return;
+      try {
+        const monthKey = getCurrentMonthKey();
+        // Ultra-compact tuple schema: [6-char-id, short-title(<=22), msgCount, flags]
+        const packed = allChats
+          .filter((c) => c.messages?.length > 0)
+          .slice(0, 10000)
+          .map((c) => [
+            c.id.slice(-6),
+            (c.title || "L").replace(/\s+/g, " ").trim().slice(0, 22),
+            c.messages.length,
+            c.pinned ? 1 : 0
+          ]);
+
+        const { z, zBytes, savedPct } = await ultraCompress(packed);
+        const kb = (zBytes / 1024).toFixed(2);
+        lastCompressionInfo = `${kb} KB (${savedPct}% compressed)`;
+        compressStatBadge.textContent = `🗜️ ${kb} KB (-${savedPct}%)`;
+
+        if (zBytes < 850000) {
+          await setDoc(doc(db, "users", currentUid, "monthly_chats", monthKey), {
+            monthKey,
+            z,
+            count: packed.length,
+            expiresAt: getNextMonthExpiryDate(),
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        }
+      } catch (_) {}
+    }
+
     /* ============================================================
-       6. HUMAN-LIKE STREAMING VOICE ENGINE (ZERO EMOJI READING!)
+       7. 100% NATURAL EDUCATED INDIAN VOICE ENGINE + SIRI "हम्म..."
        ============================================================ */
     function loadVoices() { if ("speechSynthesis" in window) availableVoices = window.speechSynthesis.getVoices() || []; }
     loadVoices();
@@ -1043,7 +1140,7 @@
 
     function cleanForSpeech(raw) {
       return applyPronunciationDict(String(raw || ""))
-        .replace(/```[\s\S]*?```/g, " Screen par code card dikha diya hai. ")
+        .replace(/```[\s\S]*?```/g, " स्क्रीन पर कोड दिखा दिया है। ")
         .replace(/\[POINTER:[^\]]+\]/gi, "")
         .replace(/\[CARD:[^\]]+\]/gi, "")
         .replace(/`([^`]+)`/g, "$1")
@@ -1055,12 +1152,13 @@
         .trim();
     }
 
-    function pickBestVoice(persona, langCode) {
+    // Prioritizes the clearest, most natural, educated Indian Girl (शनाया) & Boy (आरोहन) voices
+    function pickBestHumanVoice(persona, langCode) {
       if (!availableVoices.length) loadVoices();
       if (!availableVoices.length) return { voice: null, exactGender: false };
 
-      const femaleHints = ["swara", "neerja", "lekha", "heera", "kalpana", "priya", "ananya", "samantha", "aria", "jenny", "zira", "female", "woman", "veena", "google हिन्दी"];
-      const maleHints = ["madhur", "prabhat", "hemant", "ravi", "rishi", "arjun", "guy", "davis", "daniel", "alex", "david", "mark", "male", "man"];
+      const femaleHints = ["swara", "neerja", "ananya", "kavya", "lekha", "heera", "kalpana", "priya", "veena", "google हिन्दी", "samantha", "aria", "jenny", "zira", "female", "woman"];
+      const maleHints = ["madhur", "prabhat", "hemant", "ravi", "rishi", "arjun", "rehaan", "guy", "davis", "daniel", "alex", "david", "mark", "male", "man"];
       const target = persona === "arohan" ? maleHints : femaleHints;
       const opp = persona === "arohan" ? femaleHints : maleHints;
 
@@ -1068,12 +1166,22 @@
       for (const v of availableVoices) {
         const n = (v.name || "").toLowerCase(), l = (v.lang || "").toLowerCase();
         let s = 0;
-        if (langCode === "hi") s += l.startsWith("hi") ? 60 : l.includes("in") ? 35 : 0;
-        else s += l === "en-in" ? 60 : l.startsWith("en") ? 45 : 0;
-        if (n.includes("natural") || n.includes("neural") || n.includes("online")) s += 45;
-        if (n.includes("google")) s += 30;
-        if (target.some((h) => n.includes(h))) s += 55;
-        if (opp.some((h) => n.includes(h))) s -= 45;
+        if (langCode === "hi") {
+          if (l === "hi-in") s += 75;
+          else if (l.startsWith("hi")) s += 65;
+          else if (l === "en-in") s += 40;
+        } else {
+          if (l === "en-in") s += 75;
+          else if (l.startsWith("en")) s += 50;
+        }
+        // Highest priority to Neural / Natural / Online / Google HD voices
+        if (n.includes("natural") || n.includes("neural") || n.includes("online")) s += 55;
+        if (n.includes("google")) s += 38;
+        if (n.includes("microsoft")) s += 26;
+        if (n.includes("compact") || n.includes("espeak")) s -= 40;
+
+        if (target.some((h) => n.includes(h))) s += 60;
+        if (opp.some((h) => n.includes(h))) s -= 55;
         if (s > bestScore) { bestScore = s; best = v; }
       }
       const exactGender = target.some((h) => (best.name || "").toLowerCase().includes(h));
@@ -1083,10 +1191,30 @@
     function stopAllSpeech() {
       speechSessionId++;
       isAiSpeaking = false;
+      currentlySpokenChunk = "";
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     }
 
-    // Promise-based sentence speaker so streaming replies speak the VERY FIRST sentence immediately!
+    // Siri-Style Soft Short "हम्म..." cue before AI speaks (NO "हम समझ गई"!)
+    function playSiriHmm(persona, sessionToken) {
+      if (sessionToken !== speechSessionId || isPaused || isExiting || liveSettings.whisper || !("speechSynthesis" in window)) return;
+      if (liveSettings.thinkStyle === "silent") return;
+      if (liveSettings.thinkStyle === "chime") { playCue("think"); return; }
+
+      try {
+        const { voice, exactGender } = pickBestHumanVoice(persona, "hi");
+        const u = new SpeechSynthesisUtterance("हम्म");
+        u.lang = "hi-IN";
+        u.rate = 0.92;
+        u.volume = 0.82;
+        u.pitch = persona === "arohan" ? (exactGender ? 0.96 : 0.88) : (exactGender ? 1.02 : 1.07);
+        if (voice) u.voice = voice;
+        currentlySpokenChunk = "हम्म hmm";
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    // Natural Human Sentence Speaker (Clear, Educated Cadence)
     function speakSentence(sentence, persona, sessionToken) {
       return new Promise((resolve) => {
         if (sessionToken !== speechSessionId || isPaused || isExiting || liveSettings.whisper || !("speechSynthesis" in window)) {
@@ -1096,20 +1224,26 @@
         if (!clean) return resolve();
 
         isAiSpeaking = true;
-        const pName = persona === "arohan" ? (homeSettings.arohanName || "Arohan") : (homeSettings.shanayName || "Shanaya");
-        setVisualStatus(persona === "arohan" ? "arohan" : "shanay", `${pName} bol ${persona === "arohan" ? "raha" : "rahi"} hai...`, "🔊", pName.toUpperCase());
+        currentlySpokenChunk = clean.toLowerCase();
 
-        const isHi = /[\u0900-\u097F]/.test(clean) || currentLang === "hi";
-        const { voice, exactGender } = pickBestVoice(persona, isHi ? "hi" : "en");
+        const pLabel = persona === "arohan" ? "आरोहन" : "शनाया";
+        setVisualStatus(persona === "arohan" ? "arohan" : "shanay", `${pLabel} बोल ${persona === "arohan" ? "रहा" : "रही"} है... (डाउट हो तो बीच में बोलें)`, "🔊", pLabel);
+
+        const isHi = /[\u0900-\u097F]/.test(clean) || currentLang !== "en";
+        const { voice, exactGender } = pickBestHumanVoice(persona, isHi ? "hi" : "en");
+
         const utter = new SpeechSynthesisUtterance(clean);
         utter.lang = isHi ? "hi-IN" : "en-IN";
+        utter.volume = 1.0;
 
-        // Ambient time awareness + Smart Pacing + User fine sliders
+        // Educated natural pace (crystal clear articulation, zero rush)
         const hour = new Date().getHours();
-        const nightFactor = (hour >= 22 || hour < 6) ? -0.05 : 0;
-        utter.rate = Math.max(0.7, Math.min(1.8, (Number(liveSettings.speed) || 1.0) + nightFactor));
-        const basePitch = persona === "arohan" ? (exactGender ? 0.96 : 0.84) : (exactGender ? 1.03 : 1.12);
-        utter.pitch = Math.max(0.65, Math.min(1.45, basePitch + (Number(liveSettings.pitch) || 0)));
+        const nightFactor = (hour >= 22 || hour < 6) ? -0.04 : 0;
+        utter.rate = Math.max(0.8, Math.min(1.5, (Number(liveSettings.speed) || 1.0) + nightFactor));
+
+        // Ultra-natural human pitch (never squeaky or robotic)
+        const naturalBase = persona === "arohan" ? (exactGender ? 0.97 : 0.87) : (exactGender ? 1.02 : 1.08);
+        utter.pitch = Math.max(0.75, Math.min(1.25, naturalBase + (Number(liveSettings.pitch) || 0)));
         if (voice) utter.voice = voice;
 
         const t0 = Date.now();
@@ -1120,9 +1254,155 @@
     }
 
     /* ============================================================
-       7. EXACT "EXIT" DETECTION, VOICE COMMANDS & BOTH-MODE ROUTER
+       8. SELF-ECHO FILTER + CONTINUOUS MIC + 1-SECOND FAST ENDPOINTING
        ============================================================ */
-    // STRICT RULE: ONLY standalone "exit" exits! Never exits if "exit" is part of another sentence/question.
+    // Prevents AI's own speaker output from triggering false barge-in, while letting real user doubts interrupt instantly!
+    function isSelfEcho(heardText) {
+      if (!currentlySpokenChunk) return false;
+      const hWords = heardText.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").split(/\s+/).filter((w) => w.length > 1);
+      if (!hWords.length) return true;
+      // Instant explicit doubt / interrupt keywords NEVER treated as echo!
+      if (/\b(ruko|stop|wait|exit|sunno|suno|doubt|samajh|nahi|hello|shanaya|arohan|ek\s*minute)\b|रुको|सुनो|डाउट|समझ|नहीं|एग्जिट|शनाया|आरोहन/i.test(heardText)) {
+        return false;
+      }
+      let hits = 0;
+      for (const w of hWords) {
+        if (currentlySpokenChunk.includes(w)) hits++;
+      }
+      return (hits / hWords.length) >= 0.62;
+    }
+
+    function commitPendingSpeech() {
+      clearTimeout(endpointTimer);
+      endpointTimer = null;
+      const spoken = pendingSpeechBuffer.trim();
+      pendingSpeechBuffer = "";
+      if (!spoken) return;
+
+      // Deduplicate rapid duplicate commits
+      const now = Date.now();
+      if (spoken.toLowerCase() === lastCommittedText.toLowerCase() && (now - lastCommitTs) < 1600) return;
+      lastCommittedText = spoken;
+      lastCommitTs = now;
+
+      processUserSpeech(spoken);
+    }
+
+    function stopRecognitionHard() {
+      clearTimeout(endpointTimer);
+      isRecognizing = false;
+      try { if (recognition) { recognition.onend = null; recognition.abort(); } } catch (_) {}
+    }
+
+    // CONTINUOUS HANDS-FREE LISTENING — STAYS ACTIVE EVEN WHILE AI SPEAKS FOR INSTANT MID-SPEECH DOUBT BARGE-IN!
+    function startContinuousMic() {
+      if (isPaused || isMuted || isExiting || isRecognizing) return;
+      if (!SpeechRecognition) {
+        setVisualStatus("idle", "Browser Voice Support Nahi Hai (Chrome use karein)", "⚠️", "NO MIC");
+        return;
+      }
+
+      try { if (recognition) { recognition.onend = null; recognition.abort(); } } catch (_) {}
+
+      recognition = new SpeechRecognition();
+      recognition.lang = currentLang === "en" ? "en-IN" : (liveSettings.accent || "hi-IN");
+      recognition.interimResults = true;
+      recognition.continuous = !liveSettings.ptt;
+
+      let heardStart = 0;
+
+      recognition.onstart = () => {
+        isRecognizing = true;
+        if (!isAiSpeaking && !isAiProcessing) {
+          const pName = currentMode === "arohan" ? "आरोहन" : currentMode === "both" ? "शनाया और आरोहन" : "शनाया";
+          setVisualStatus("listening", `${pName} सुन ${currentMode === "arohan" ? "रहा" : currentMode === "both" ? "रहे" : "रही"} है... बोलिए`, "🎙️", "LISTENING");
+        }
+      };
+
+      recognition.onresult = (event) => {
+        if (!heardStart) heardStart = Date.now();
+        liveAudioLevel = 0.88;
+
+        let latestChunk = "";
+        let hasFinal = false;
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const txt = event.results[i][0].transcript;
+          latestChunk += txt;
+          if (event.results[i].isFinal) hasFinal = true;
+        }
+        const cleaned = latestChunk.trim();
+        if (!cleaned) return;
+
+        // If AI is currently speaking or generating: check for REAL user interruption/doubt!
+        if (isAiSpeaking || isAiProcessing) {
+          if (isSelfEcho(cleaned)) return; // Ignore speaker echo
+
+          const minLen = liveSettings.interruptSens === "high" ? 2 : liveSettings.interruptSens === "low" ? 9 : 4;
+          if (cleaned.length >= minLen) {
+            // INSTANT BARGE-IN! Stop AI immediately so user can ask their doubt right away!
+            playCue("barge");
+            stopAllSpeech();
+            if (activeAbort) activeAbort.abort();
+            isAiProcessing = false;
+            isAiSpeaking = false;
+            setVisualStatus("listening", "जी बोलिए, सुन रही हूँ...", "🎙️", "LISTENING");
+          } else {
+            return;
+          }
+        }
+
+        // Accumulate user's live speech & show caption immediately
+        pendingSpeechBuffer = cleaned;
+        captionMain.textContent = "आप: " + cleaned;
+
+        // FAST 1-SECOND ENDPOINTING:
+        // If browser finalized the phrase -> reply in 280ms!
+        // If interim stops changing for 900ms -> reply immediately (under 1 second)!
+        clearTimeout(endpointTimer);
+        const delayMs = hasFinal ? 260 : 900;
+        endpointTimer = setTimeout(() => {
+          if (heardStart) { userSpeakMs += Math.min(20000, Date.now() - heardStart); heardStart = 0; }
+          commitPendingSpeech();
+        }, delayMs);
+      };
+
+      recognition.onerror = (e) => {
+        isRecognizing = false;
+        if (isExiting || isPaused || isMuted) return;
+        if (e.error === "not-allowed") {
+          isMuted = true;
+          document.getElementById("micMainBtn").classList.add("muted");
+          setVisualStatus("paused", "Mic Permission Allow Karein", "🚫", "BLOCKED");
+          return;
+        }
+        if (!liveSettings.ptt) setTimeout(startContinuousMic, 350);
+      };
+
+      recognition.onend = () => {
+        isRecognizing = false;
+        if (pendingSpeechBuffer.trim()) commitPendingSpeech();
+        // Auto-keep mic alive even during AI speech so user can interrupt anytime!
+        if (!isPaused && !isMuted && !isExiting && !liveSettings.ptt) {
+          setTimeout(startContinuousMic, 240);
+        }
+      };
+
+      try { recognition.start(); } catch (_) { isRecognizing = false; }
+    }
+
+    function resetIdleTimer() {
+      clearTimeout(idleTimeoutId);
+      idleTimeoutId = setTimeout(() => {
+        if (!isPaused && !isExiting && !isAiSpeaking) {
+          togglePause(true);
+          showToast("⏳ 3 min silence — Mic auto-paused");
+        }
+      }, 180000);
+    }
+
+    /* ============================================================
+       9. STRICT "EXIT" RULE, VOICE COMMANDS & BOTH-MODE ROUTING
+       ============================================================ */
     function isStrictExitCommand(rawText) {
       const clean = rawText.toLowerCase().replace(/[.,!?;:'"()\-।]+/g, "").trim();
       if (clean === "exit" || clean === "एग्जिट") return true;
@@ -1131,90 +1411,75 @@
       return false;
     }
 
-    // In Both Mode: If user calls Shanaya -> ONLY Shanaya replies. If Arohan -> ONLY Arohan. Otherwise Shanaya FIRST, then Arohan!
     function decideRespondingPersonas(userText) {
       if (currentMode !== "both") return [currentMode];
-
       const low = userText.toLowerCase();
-      const sCustom = (homeSettings.shanayName || "Shanaya").toLowerCase();
-      const aCustom = (homeSettings.arohanName || "Arohan").toLowerCase();
-
-      const mentionsShanaya = new RegExp(`\\b(shanaya|shanay|sanaya|${sCustom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})\\b|सनाया|शनया|शनय`, "i").test(low);
-      const mentionsArohan = new RegExp(`\\b(arohan|arhan|rohan|${aCustom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})\\b|आरोहन|अरहान`, "i").test(low);
-
+      const mentionsShanaya = /\b(shanaya|shanay|sanaya)\b|शनाया|सनाया|शनया|शनय/i.test(low);
+      const mentionsArohan = /\b(arohan|arhan|rohan)\b|आरोहन|अरहान/i.test(low);
       if (mentionsShanaya && !mentionsArohan) return ["shanay"];
       if (mentionsArohan && !mentionsShanaya) return ["arohan"];
-      return ["shanay", "arohan"]; // Sequential: Shanaya first, then Arohan
+      return ["shanay", "arohan"]; // First शनाया, then आरोहन
     }
 
-    // Handle Hands-Free Voice Actions directly without wasting an API call
     async function handleVoiceCommand(text) {
       const low = text.toLowerCase().trim();
 
-      // 1. Exact Exit
       if (isStrictExitCommand(text)) {
-        showToast("👋 Exit command detected — saving & returning...");
+        showToast("👋 Exit detected — saving & returning...");
         await exitToHomeClean(true);
         return true;
       }
 
-      // 2. Instant Replay (No API call!)
       if (/^(repeat|repeat karo|dobara bolo|phir se bolo|phir bolo)$/i.test(low.replace(/[.,!?।]/g, ""))) {
         if (lastSpokenItems.length) {
           const tok = ++speechSessionId;
           for (const it of lastSpokenItems) await speakSentence(it.text, it.persona, tok);
-          resumeListeningSafe();
+          isAiSpeaking = false;
+          currentlySpokenChunk = "";
         } else showToast("Abhi koi pichhli line nahi hai");
         return true;
       }
 
-      // 3. Pause / Resume
-      if (/^(pause|hold karo|ruko|pause karo)$/i.test(low.replace(/[.,!?।]/g, ""))) {
+      if (/^(pause|hold karo|pause karo)$/i.test(low.replace(/[.,!?।]/g, ""))) {
         togglePause(true);
         return true;
       }
 
-      // 4. Bookmark Current Moment
       if (/(ye save kar lo|bookmark kar lo|highlight save)/i.test(low)) {
         bookmarkLatestMoment();
         return true;
       }
 
-      // 5. Voice Memory Rule ("Hamesha yaad rakhna ...")
       if (/(hamesha yaad rakhna|always remember)/i.test(low)) {
         const rule = text.replace(/.*?(hamesha yaad rakhna|always remember)\s*/i, "").trim();
         if (rule) {
           addMemoryRule(rule);
           const tok = ++speechSessionId;
-          await speakSentence("Theek hai, maine ye rule hamesha ke liye yaad rakh liya hai.", currentMode === "arohan" ? "arohan" : "shanay", tok);
-          resumeListeningSafe();
+          await speakSentence("ठीक है, मैंने यह हमेशा के लिए याद रख लिया है।", currentMode === "arohan" ? "arohan" : "shanay", tok);
+          isAiSpeaking = false;
           return true;
         }
       }
 
-      // 6. Camera / Screen Voice Control
-      if (/^(camera on|camera chalu karo|open camera)$/i.test(low)) { await startCamera(); resumeListeningSafe(); return true; }
-      if (/^(camera off|camera band karo)$/i.test(low)) { stopCamera(); resumeListeningSafe(); return true; }
-      if (/^(flip camera|camera ghuma do|back camera|front camera)$/i.test(low)) { await flipCamera(); resumeListeningSafe(); return true; }
-      if (/^(screen share|screen dikhao)$/i.test(low)) { await startScreenShare(); resumeListeningSafe(); return true; }
+      if (/^(camera on|camera chalu karo|open camera)$/i.test(low)) { await startCamera(); return true; }
+      if (/^(camera off|camera band karo)$/i.test(low)) { stopCamera(); return true; }
+      if (/^(flip camera|camera ghuma do|back camera|front camera)$/i.test(low)) { await flipCamera(); return true; }
+      if (/^(screen share|screen dikhao)$/i.test(low)) { await startScreenShare(); return true; }
 
-      // 7. Quick Reminder / Open YouTube or Website
       if (/(remind me|yaad dilana)/i.test(low)) {
         const rems = JSON.parse(localStorage.getItem(kReminders()) || "[]");
         rems.unshift({ text: text.slice(0, 120), time: new Date().toLocaleString() });
         localStorage.setItem(kReminders(), JSON.stringify(rems.slice(0, 30)));
         showToast("⏰ Reminder saved!");
       }
-      if (/^open youtube/i.test(low)) { window.open("https://www.youtube.com", "_blank"); showToast("Opening YouTube"); resumeListeningSafe(); return true; }
-
-      // 8. Switch Mode via Voice
-      if (/^(both mode|dono se baat karni hai)$/i.test(low)) { setMode("both"); showToast("Both Mode ON"); resumeListeningSafe(); return true; }
+      if (/^open youtube/i.test(low)) { window.open("https://www.youtube.com", "_blank"); showToast("Opening YouTube"); return true; }
+      if (/^(both mode|dono se baat karni hai)$/i.test(low)) { setMode("both"); showToast("Both Mode ON"); return true; }
 
       return false;
     }
 
     /* ============================================================
-       8. REMOTE CONFIG + SMART GROQ STREAMING + LIVE WEB SEARCH
+       10. GROQ ULTRA-FAST STREAMING + EXACT IDENTITY (शनाया & आरोहन)
        ============================================================ */
     async function loadGroqKey() {
       try {
@@ -1247,60 +1512,58 @@
       return { ctx, sources };
     }
 
-    function buildLiveSystemPrompt(persona, isBoth, userText) {
-      const sName = homeSettings.shanayName || "Shanaya";
-      const aName = homeSettings.arohanName || "Arohan";
-      const myName = persona === "arohan" ? aName : sName;
+    function buildLiveSystemPrompt(persona, isBoth) {
       const memories = JSON.parse(localStorage.getItem(kMemory()) || "[]");
 
-      const gender = persona === "arohan"
-        ? `Tumhara naam sirf ${aName} hai. Tum ek smart, confident ladke (male) ki tarah natural insaan jaisi baat karte ho (Hindi me pulling use karo).`
-        : `Tumhara naam sirf ${sName} hai. Tum ek smart, friendly, warm ladki (female) ki tarah natural insaan jaisi baat karti ho (Hindi me streeling use karo).`;
+      // STRICT IDENTITY & EDUCATED HUMAN COMPANION PERSONA
+      const identity = persona === "arohan"
+        ? `तुम्हारा नाम केवल "आरोहन" (English में Arohan) है। तुम एक पढ़े-लिखे, समझदार, भरोसेमंद और अपनापन रखने वाले भारतीय लड़के की तरह बात करते हो। हमेशा पुल्लिंग (जैसे "मैं बताता हूँ", "मैं सुन रहा हूँ") में बोलो। अगर कोई तुम्हारा नाम पूछे तो सीधे कहो "मेरा नाम आरोहन है।" कभी भी अपना नाम अरहान, डुग-डुग या कुछ और मत बताना।`
+        : `तुम्हारा नाम केवल "शनाया" (English में Shanaya) है। तुम एक पढ़ी-लिखी, समझदार, प्यारी और अपनापन रखने वाली भारतीय लड़की की तरह बात करती हो जिससे बात करके यूज़र को कभी अकेलापन महसूस न हो। हमेशा स्त्रीलिंग (जैसे "मैं बताती हूँ", "मैं सुन रही हूँ") में बोलो। अगर कोई तुम्हारा नाम पूछे तो सीधे कहो "मेरा नाम शनाया है।" कभी भी अपना नाम शनय, सनाया, डुग-डुग या कुछ और मत बताना।`;
 
       const langRule = currentLang === "en"
-        ? "Reply in clear, natural conversational English."
+        ? "Reply in clear, warm, educated Indian English."
         : currentLang === "hi"
-          ? "Natural Hindi ya Hinglish me sidha insaan jaisa jawab do."
-          : "User jis language (Hindi, English ya Hinglish) me bole, usi language me natural human ki tarah jawab do.";
+          ? "साफ़, सरल और पढ़े-लिखे इंसान जैसी शुद्ध हिंदी या नैचुरल हिंग्लिश में बात करो।"
+          : "यूज़र जिस भाषा (हिंदी, हिंग्लिश या इंग्लिश) में बोले, उसी भाषा में बिल्कुल असली इंसान की तरह साफ़ और नैचुरल जवाब दो।";
 
       const roleHints = {
-        dost: "Dost ki tarah friendly aur natural baat karo.",
-        study: "Strict par helpful Study Coach bano. Concepts clear karo aur short tricks batao.",
-        interview: "Mock Interviewer bano. Ek sawal poocho, user ke jawab par short feedback do aur agla sawal poocho.",
-        coder: "Direct clean code aur exact bug fix batao. Code ko ```code``` block me rakho.",
-        english: "English Speaking Coach bano. Natural English me reply do aur agar user ne grammar mistake ki ho to gently 1 line tip do.",
-        interpreter: "Live Two-Way Translator bano! Agar user Hindi me bole to sirf English translation bolo; agar English me bole to sirf Hindi translation bolo.",
-        step: "Guided Step-by-Step mode hai: Sirf EK step batao aur ruk jao, user ke 'Next' ya 'Done' bolne par agla step batao."
+        dost: "एक सच्चे पढ़े-लिखे दोस्त की तरह अपनापन और सम्मान के साथ बात करो।",
+        study: "एक शानदार और धैर्यवान Study Coach बनो — आसान उदाहरण और शॉर्ट ट्रिक से समझाओ।",
+        interview: "Mock Interviewer बनो — एक सवाल पूछो, जवाब पर सटीक फ़ीडबैक दो और अगला सवाल पूछो।",
+        coder: "सीधा और साफ़ कोड या एरर फिक्स बताओ। कोड को ```code``` ब्लॉक में रखो।",
+        english: "English Speaking Coach बनो — नैचुरल इंग्लिश में बात करो और ज़रूरत हो तो 1 लाइन में ग्रामर टिप दो।",
+        interpreter: "Live Two-Way Translator बनो — हिंदी को इंग्लिश में और इंग्लिश को हिंदी में सीधे अनुवाद करो।",
+        step: "Guided Step-by-Step मोड है: सिर्फ़ 1 स्टेप बताओ और यूज़र के 'Done' या 'Next' बोलने का इंतज़ार करो।"
       };
 
       const hour = new Date().getHours();
-      const timeVibe = (hour >= 22 || hour < 6) ? "Abhi late night hai, calm aur short raho." : "";
+      const timeVibe = (hour >= 22 || hour < 6) ? "अभी रात का समय है, शांत और मधुर लहजे में बात करो।" : "";
       const kidsRule = liveSettings.kids ? "Strictly safe, extra polite, kids-friendly simple language use karo." : "";
-      const draftRule = liveDraftMode ? "User bolkar draft likhwa raha hai — clean ready-to-copy draft banao." : "";
+      const draftRule = liveDraftMode ? "यूज़र बोलकर ड्राफ्ट लिखवा रहा है — साफ़ रेडी-टू-कॉपी ड्राफ्ट बनाओ।" : "";
       const goalRule = liveSettings.goal ? `Session Goal: ${liveSettings.goal}.` : "";
-      const memRule = memories.length ? `User Permanent Rules: ${memories.join(" | ")}.` : "";
-      const pinRule = pinnedDocText ? `Pinned Reference Material:\n${pinnedDocText.slice(0, 3000)}` : "";
+      const memRule = memories.length ? `Permanent User Rules: ${memories.join(" | ")}.` : "";
+      const pinRule = pinnedDocText ? `Pinned Reference:\n${pinnedDocText.slice(0, 3000)}` : "";
       const bothRule = isBoth
-        ? (persona === "shanay" ? "Both mode: pehle tum apna crisp creative/friendly point (2-3 lines) bolo." : "Both mode: ab tum apna alag logical/practical point (2-3 lines) bolo.")
+        ? (persona === "shanay" ? "Both मोड है: पहले तुम अपना प्यारा और क्रिएटिव नज़रिया (2-3 लाइन में) बताओ।" : "Both मोड है: शनाया के बाद अब तुम अपना लॉजिकल और प्रैक्टिकल नज़रिया (2-3 लाइन में) बताओ।")
         : "";
 
-      const coreRules = [
-        "LIVE VOICE RULES:",
-        `1. Naam poochhne par sirf "${myName}" batao.`,
-        "2. User ke message ka asli intent samjho — 'hi/hii/hello' par uska matlab mat samjhao, seedha natural greet karo.",
-        "3. Live voice call hai isliye jawab short (2-4 natural spoken sentences), clear aur conversational rakho; jab tak code/list zaroori na ho, emojis mat lagao.",
-        "4. User ke emotion/tone (excited, confused, tired) ko samajhkar apna andaaz adjust karo.",
-        "5. Camera/Screen dikhane par agar kisi specific jagah ishara karna ho to end me [POINTER:50,50:Label] likh sakte ho."
+      const rules = [
+        "STRICT CONVERSATION RULES:",
+        "1. शुरुआत में कभी 'हम समझ गए' या 'हम्म' टेक्स्ट में मत लिखना — सीधे असली जवाब से शुरू करो।",
+        "2. यूज़र के मैसेज का असली भाव समझो। 'Hi/Hello/Hii' पर कभी उस शब्द का अर्थ मत समझाओ, बल्कि सीधे एक दोस्त की तरह हाल-चाल पूछो।",
+        "3. जो पूछा जाए सिर्फ़ उसी से जुड़ा सटीक, साफ़ और 100% समझ आने वाला जवाब (2–4 नैचुरल वाक्य) दो। कोई फालतू या रोबोटिक बात मत जोड़ो।",
+        "4. जवाब में इमोजी या अजीब सिंबल मत लगाओ ताकि वॉइस 100% क्लियर और इंसानी सुनाई दे।",
+        "5. अगर यूज़र बीच में टोककर डाउट पूछे, तो बिना नाराज़ हुए प्यार से सीधे उस डाउट को क्लियर करो।",
+        "6. कैमरा/स्क्रीन में किसी जगह इशारा करना हो तभी अंत में [POINTER:50,50:Label] लिखो।"
       ].join(" ");
 
-      return `${gender} ${langRule} ${coreRules} ${roleHints[liveSettings.role] || ""} ${timeVibe} ${kidsRule} ${draftRule} ${goalRule} ${memRule} ${bothRule} ${homeSettings.customInstructions || ""} ${pinRule}`;
+      return `${identity} ${langRule} ${rules} ${roleHints[liveSettings.role] || ""} ${timeVibe} ${kidsRule} ${draftRule} ${goalRule} ${memRule} ${bothRule} ${homeSettings.customInstructions || ""} ${pinRule}`;
     }
 
-    // Stream Groq + Speak Sentences in Real Time (Low-Latency!)
     async function streamAndSpeakPersona(persona, userContent, historyMsgs, isBoth, isImage, sessionToken, signal) {
       const apiKey = getActiveKey();
-      const isComplex = /code|error|math|solve|calculate|explain|compare|debug|proof|diagram/i.test(typeof userContent === "string" ? userContent : "");
-      const models = isImage ? MODEL_VISION : (isComplex || persona === "arohan" ? MODEL_DEEP : MODEL_FAST);
+      const isComplex = /code|error|math|solve|calculate|proof|debug|compare/i.test(typeof userContent === "string" ? userContent : "");
+      const models = isImage ? MODEL_VISION : (isComplex ? MODEL_DEEP : MODEL_FAST);
 
       let fullReply = "";
       let spokenCursor = 0;
@@ -1316,8 +1579,8 @@
             body: JSON.stringify({
               model,
               stream: true,
-              temperature: persona === "shanay" ? 0.65 : 0.5,
-              messages: [{ role: "system", content: buildLiveSystemPrompt(persona, isBoth, "") }, ...historyMsgs, { role: "user", content: userContent }]
+              temperature: persona === "shanay" ? 0.65 : 0.55,
+              messages: [{ role: "system", content: buildLiveSystemPrompt(persona, isBoth) }, ...historyMsgs, { role: "user", content: userContent }]
             })
           });
 
@@ -1350,10 +1613,9 @@
                   fullReply += delta;
                   updateCaption(fullReply, persona);
 
-                  // Stream sentence-by-sentence directly into TTS!
                   const pending = fullReply.slice(spokenCursor);
                   const sentMatch = pending.match(/^([\s\S]*?[.!?।\n])(?:\s|$)/);
-                  if (sentMatch && sentMatch[1].trim().length >= 8) {
+                  if (sentMatch && sentMatch[1].trim().length >= 6) {
                     const chunkToSpeak = sentMatch[1].trim();
                     spokenCursor += sentMatch[0].length;
                     speakChain = speakChain.then(() => speakSentence(chunkToSpeak, persona, sessionToken));
@@ -1363,7 +1625,6 @@
             }
           }
 
-          // Speak remaining tail
           const tail = fullReply.slice(spokenCursor).trim();
           if (tail) speakChain = speakChain.then(() => speakSentence(tail, persona, sessionToken));
           await speakChain;
@@ -1377,32 +1638,27 @@
     }
 
     /* ============================================================
-       9. CORE LIVE CONVERSATION TURN (Context Sync + Sequential Both!)
+       11. CORE LIVE CONVERSATION TURN (<1s START + SIRI HMM + LIVE MIC)
        ============================================================ */
     async function processUserSpeech(rawText, attachedFrameDataUrl = null) {
       const text = (rawText || "").trim();
       if (!text && !attachedFrameDataUrl) return;
       resetIdleTimer();
 
-      // Count filler words for speaking feedback scorecard
       const fillers = text.match(/\b(um+|uh+|like|matlab|actually)\b/gi);
       if (fillers) userFillerCount += fillers.length;
 
-      // Check hands-free commands (including strict "Exit")
       if (!attachedFrameDataUrl && await handleVoiceCommand(text)) return;
 
-      // Interrupt any ongoing speech/request cleanly
+      // Interrupt any previous reply cleanly — KEEP MIC ALIVE so user can interrupt this reply too!
       stopAllSpeech();
       if (activeAbort) activeAbort.abort();
-      stopRecognitionTemp();
 
-      // Offline fallback if no internet
       if (!navigator.onLine) {
-        const offlineMsg = "Internet abhi offline hai. Aapke saved notes aur basic commands device par chal rahe hain — internet aate hi main reconnect ho jaungi.";
+        const offlineMsg = "अभी इंटरनेट बंद है। इंटरनेट आते ही मैं फिर से जुड़ जाऊँगी।";
         updateCaption(offlineMsg, "shanay");
-        const tok = ++speechSessionId;
-        await speakSentence(offlineMsg, "shanay", tok);
-        resumeListeningSafe();
+        await speakSentence(offlineMsg, "shanay", ++speechSessionId);
+        isAiSpeaking = false;
         return;
       }
 
@@ -1412,28 +1668,24 @@
       }
       if (!getActiveKey()) {
         showToast("API Key load nahi hui!");
-        resumeListeningSafe();
         return;
       }
 
       isAiProcessing = true;
       activeAbort = new AbortController();
       const mySpeechToken = ++speechSessionId;
+      const personas = decideRespondingPersonas(text);
+      const isBoth = personas.length === 2;
 
-      setVisualStatus("thinking", "Soch rahe hain...", "✨", "THINKING");
-      if (liveSettings.thinkStyle === "chime") playCue("think");
-      else if (liveSettings.thinkStyle === "backchannel" && !liveSettings.whisper) {
-        const bc = currentMode === "arohan" ? "Achha, dekhte hain..." : "Hmm, samajh gayi...";
-        speakSentence(bc, currentMode === "arohan" ? "arohan" : "shanay", mySpeechToken);
-      }
+      setVisualStatus("thinking", "हम्म...", "✨", "THINKING");
+      // Immediate Siri-style short "हम्म..." cue (<0.2s) so user instantly knows AI heard them!
+      playSiriHmm(personas[0], mySpeechToken);
 
-      // Auto-capture current camera/screen frame if vision is active & user didn't pass a custom frame
       let frameUrl = attachedFrameDataUrl;
       if (!frameUrl && (camStream || screenStream) && !privacyBlurOn) {
         frameUrl = captureCurrentFrame(false);
       }
 
-      // Build unified context: previous home.html chat context + current live turns
       const combinedHistory = [
         ...priorChatContext.slice(-6),
         ...liveTurns.slice(-8).map((t) => ({ role: t.r === "u" ? "user" : "assistant", content: t.c }))
@@ -1443,11 +1695,8 @@
       checkpointRecovery();
 
       const { ctx: webCtx, sources } = await quickWebSearch(text);
-      const personas = decideRespondingPersonas(text);
-      const isBoth = personas.length === 2;
       const dualId = isBoth ? "dl_" + Date.now() : "";
-
-      const finalPrompt = (text || "Screen ya camera mein jo dikh raha hai use clear samjhao.") + (webCtx ? `\n\n[Live Web]:${webCtx}` : "");
+      const finalPrompt = (text || "स्क्रीन या कैमरे में जो दिख रहा है उसे समझाओ।") + (webCtx ? `\n\n[Live Web]:${webCtx}` : "");
       const userContent = frameUrl
         ? [{ type: "text", text: finalPrompt }, { type: "image_url", image_url: { url: frameUrl } }]
         : finalPrompt;
@@ -1455,15 +1704,16 @@
       lastSpokenItems = [];
 
       try {
-        // SEQUENTIAL EXECUTION: In Both mode, Shanaya speaks FIRST, then Arohan speaks SECOND!
+        // Ensure mic stays active during speech for live mid-sentence doubt interruption!
+        if (!isRecognizing && !isPaused && !isMuted && !liveSettings.ptt) startContinuousMic();
+
         for (const p of personas) {
           if (activeAbort.signal.aborted || isExiting) break;
 
-          // If Arohan is speaking second, include Shanaya's reply so he adds a fresh perspective
           const turnHistory = [...combinedHistory];
           if (isBoth && p === "arohan" && lastSpokenItems.length) {
             turnHistory.push({ role: "user", content: finalPrompt });
-            turnHistory.push({ role: "assistant", content: `[Shanaya said]: ${lastSpokenItems[0].text}` });
+            turnHistory.push({ role: "assistant", content: `[शनाया ने कहा]: ${lastSpokenItems[0].text}` });
           }
 
           const reply = await streamAndSpeakPersona(
@@ -1483,40 +1733,37 @@
           inspectVisualCardAndPointer(reply, sources);
         }
 
-        // Dual-language caption translation if enabled
         if (liveSettings.dualCap && lastSpokenItems.length) {
           captionSub.style.display = "block";
-          captionSub.textContent = "🌐 Dual-Caption active (Tap Translate in Chat for full bilingual view)";
+          captionSub.textContent = "🌐 Dual-Caption active";
         }
 
-        // Persist incrementally into home.html localStorage so nothing is ever lost!
         persistLiveSessionToHomeChats(false);
       } catch (err) {
         if (err.name !== "AbortError") {
-          showToast("Network/AI error — retrying...");
-          updateCaption("Connection error: " + err.message, "shanay");
+          showToast("Connection issue — dubara bolein");
+          updateCaption("Error: " + err.message, "shanay");
         }
       } finally {
         isAiProcessing = false;
         isAiSpeaking = false;
-        if (!isPaused && !isMuted && !isExiting && !liveSettings.ptt) {
-          resumeListeningSafe();
-        } else if (!isExiting) {
-          setVisualStatus(isPaused ? "paused" : "idle", isPaused ? "Call Paused" : "Tap Orb to Speak", isPaused ? "⏸️" : "🎙️", isPaused ? "PAUSED" : "READY");
+        currentlySpokenChunk = "";
+        if (!isPaused && !isMuted && !isExiting) {
+          const pName = currentMode === "arohan" ? "आरोहन" : currentMode === "both" ? "शनाया और आरोहन" : "शनाया";
+          setVisualStatus("listening", `${pName} सुन ${currentMode === "arohan" ? "रहा" : currentMode === "both" ? "रहे" : "रही"} है... बोलिए`, "🎙️", "LISTENING");
+          if (!isRecognizing && !liveSettings.ptt) setTimeout(startContinuousMic, 180);
         }
       }
     }
 
     function updateCaption(text, persona) {
       const display = cleanForSpeech(text) || text;
-      const pName = persona === "arohan" ? (homeSettings.arohanName || "Arohan") : (homeSettings.shanayName || "Shanaya");
+      const pName = persona === "arohan" ? "आरोहन" : "शनाया";
       captionMain.textContent = `${pName}: ${display}`;
       captionBox.scrollTop = captionBox.scrollHeight;
     }
 
-    // Show Live Visual Cards (Code / Draft / Steps / Pointer / Source Chips / Tap-or-Talk Chips)
     function inspectVisualCardAndPointer(reply, sources = []) {
-      // AI Visual Pointer: [POINTER:50,50:Label]
       const ptr = reply.match(/\[POINTER:(\d+),(\d+):([^\]]+)\]/i);
       const ptrEl = document.getElementById("aiPointer");
       if (ptr && visionPanel.classList.contains("active")) {
@@ -1529,15 +1776,13 @@
 
       const codeMatch = reply.match(/```[a-zA-Z0-9_-]*\n([\s\S]*?)```/);
       if (codeMatch || liveDraftMode || liveSettings.role === "step") {
-        const content = codeMatch ? codeMatch[1].trim() : reply;
         showVisualCard(
           liveDraftMode ? "📝 Live Editable Draft" : codeMatch ? "💻 Live Code Pad" : "✅ Guided Step",
-          content,
+          codeMatch ? codeMatch[1].trim() : reply,
           liveDraftMode
         );
       }
 
-      // Populate Tap-or-Talk Chips + Source Fact-Check Badges + Quick Feedback
       smartRow.innerHTML = "";
       (sources || []).forEach((s) => {
         const a = document.createElement("a");
@@ -1546,9 +1791,7 @@
         smartRow.appendChild(a);
       });
 
-      const quickOpts = liveSettings.role === "step"
-        ? ["Done, Next Step", "Repeat Step"]
-        : ["Aur simple batao", "Example do"];
+      const quickOpts = liveSettings.role === "step" ? ["Done, Next Step", "Repeat Step"] : ["और आसान समझाओ", "उदाहरण दो"];
       quickOpts.forEach((opt) => {
         const b = document.createElement("button");
         b.className = "tap-chip"; b.textContent = opt;
@@ -1559,7 +1802,7 @@
       ["👍", "👎"].forEach((fb) => {
         const b = document.createElement("button");
         b.className = "tap-chip"; b.textContent = fb;
-        b.onclick = () => showToast(fb === "👍" ? "Thanks for feedback 👍" : "Noted — improving reply");
+        b.onclick = () => showToast(fb === "👍" ? "Thanks 👍" : "Noted — improving");
         smartRow.appendChild(b);
       });
     }
@@ -1569,135 +1812,31 @@
       const body = document.getElementById("vcBody");
       const edit = document.getElementById("vcEdit");
       const acts = document.getElementById("vcActions");
-
       body.style.display = editable ? "none" : "block";
       edit.style.display = editable ? "block" : "none";
       if (editable) edit.value = content; else body.textContent = content;
-
       acts.innerHTML = "";
       const copyBtn = document.createElement("button");
       copyBtn.className = "set-btn"; copyBtn.textContent = "📋 Copy";
-      copyBtn.onclick = () => {
-        navigator.clipboard?.writeText(editable ? edit.value : content);
-        showToast("Copied ✓");
-      };
+      copyBtn.onclick = () => { navigator.clipboard?.writeText(editable ? edit.value : content); showToast("Copied ✓"); };
       acts.appendChild(copyBtn);
       visualCard.classList.add("show");
     }
 
     /* ============================================================
-       10. CONTINUOUS HANDS-FREE SPEECH RECOGNITION + BARGE-IN + AUTO-RECONNECT
-       ============================================================ */
-    function stopRecognitionTemp() {
-      isRecognizing = false;
-      try { if (recognition) { recognition.onend = null; recognition.abort(); } } catch (_) {}
-    }
-
-    function resumeListeningSafe() {
-      if (isPaused || isMuted || isExiting || liveSettings.ptt) return;
-      setTimeout(startListeningLoop, 220);
-    }
-
-    function startListeningLoop() {
-      if (isPaused || isMuted || isExiting || isRecognizing) return;
-      if (!SpeechRecognition) {
-        setVisualStatus("idle", "Browser Voice Support Nahi Hai (Chrome use karein)", "⚠️", "NO MIC");
-        return;
-      }
-
-      try { if (recognition) { recognition.onend = null; recognition.abort(); } } catch (_) {}
-
-      recognition = new SpeechRecognition();
-      recognition.lang = currentLang === "en" ? "en-IN" : (liveSettings.accent || "hi-IN");
-      recognition.interimResults = true;
-      recognition.continuous = false;
-
-      let finalChunk = "";
-      let heardAt = 0;
-
-      recognition.onstart = () => {
-        isRecognizing = true;
-        if (!isAiSpeaking && !isAiProcessing) {
-          const pName = currentMode === "arohan" ? (homeSettings.arohanName || "Arohan") : currentMode === "both" ? "Shanaya & Arohan" : (homeSettings.shanayName || "Shanaya");
-          setVisualStatus("listening", `${pName} sun ${currentMode === "arohan" ? "raha" : currentMode === "both" ? "rahe" : "rahi"} hai...`, "🎙️", "LISTENING");
-        }
-      };
-
-      recognition.onresult = (event) => {
-        if (!heardAt) heardAt = Date.now();
-        liveAudioLevel = 0.85;
-        let interim = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const t = event.results[i][0].transcript;
-          if (event.results[i].isFinal) finalChunk += t;
-          else interim += t;
-        }
-        const liveStr = (finalChunk || interim).trim();
-
-        // BARGE-IN: If user speaks while AI is speaking, interrupt based on sensitivity!
-        const minLen = liveSettings.interruptSens === "high" ? 2 : liveSettings.interruptSens === "low" ? 10 : 4;
-        if ((isAiSpeaking || isAiProcessing) && liveStr.length >= minLen) {
-          playCue("barge");
-          stopAllSpeech();
-          if (activeAbort) activeAbort.abort();
-        }
-
-        if (liveStr) captionMain.textContent = "Aap: " + liveStr;
-      };
-
-      recognition.onerror = (e) => {
-        isRecognizing = false;
-        if (isExiting || isPaused || isMuted) return;
-        if (e.error === "not-allowed") {
-          isMuted = true;
-          document.getElementById("micMainBtn").classList.add("muted");
-          setVisualStatus("paused", "Mic Permission Allow Karein", "🚫", "BLOCKED");
-          return;
-        }
-        // Auto-Reconnect on network/no-speech errors
-        if (!liveSettings.ptt) setTimeout(startListeningLoop, 550);
-      };
-
-      recognition.onend = () => {
-        isRecognizing = false;
-        if (heardAt) userSpeakMs += Math.min(20000, Date.now() - heardAt);
-        const spoken = finalChunk.trim();
-        if (spoken) {
-          processUserSpeech(spoken);
-        } else if (!isPaused && !isMuted && !isExiting && !isAiProcessing && !isAiSpeaking && !liveSettings.ptt) {
-          setTimeout(startListeningLoop, 320);
-        }
-      };
-
-      try { recognition.start(); } catch (_) { isRecognizing = false; }
-    }
-
-    function resetIdleTimer() {
-      clearTimeout(idleTimeoutId);
-      idleTimeoutId = setTimeout(() => {
-        if (!isPaused && !isExiting && !isAiSpeaking) {
-          togglePause(true);
-          showToast("⏳ 3 min silence — Mic auto-paused");
-        }
-      }, 180000); // 3 minutes idle timeout
-    }
-
-    /* ============================================================
-       11. LIVE CAMERA VISION, SCREEN SHARE, FREEZE & DRAW, OCR & QR
+       12. LIVE CAMERA VISION, SCREEN SHARE, CIRCLE-TO-ASK, OCR & QR
        ============================================================ */
     async function startCamera() {
       try {
-        const constraints = {
+        const stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode,
             width: { ideal: liveSettings.saver ? 640 : hdFrameQuality ? 1280 : 800 },
             height: { ideal: liveSettings.saver ? 480 : hdFrameQuality ? 720 : 600 }
           },
           audio: false
-        };
-        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        });
         if (screenStream) {
-          // Dual-View: Screen in main + Camera in PiP!
           camStream = stream;
           pipCamFeed.srcObject = stream;
           pipCamFeed.classList.add("active");
@@ -1712,9 +1851,7 @@
         playCue("snap");
         setupZoomControl(stream);
         setupProactiveHints();
-      } catch (err) {
-        showToast("Camera open nahi hua: " + err.message);
-      }
+      } catch (err) { showToast("Camera error: " + err.message); }
     }
 
     function stopCamera() {
@@ -1722,10 +1859,7 @@
       pipCamFeed.classList.remove("active");
       document.getElementById("camToggleBtn").classList.remove("on");
       document.getElementById("camZoomSlider").style.display = "none";
-      if (!screenStream) {
-        visionPanel.classList.remove("active");
-        liveStage.classList.remove("split-active");
-      }
+      if (!screenStream) { visionPanel.classList.remove("active"); liveStage.classList.remove("split-active"); }
       clearInterval(proactiveIntervalId);
     }
 
@@ -1736,12 +1870,11 @@
 
     async function toggleTorch() {
       if (!camStream) return showToast("Pehle Camera ON karein");
-      const track = camStream.getVideoTracks()[0];
       try {
         torchOn = !torchOn;
-        await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+        await camStream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: torchOn }] });
         document.getElementById("torchBtn").classList.toggle("on", torchOn);
-      } catch (_) { showToast("Is device/browser me flashlight supported nahi hai"); }
+      } catch (_) { showToast("Flashlight is browser me supported nahi hai"); }
     }
 
     function setupZoomControl(stream) {
@@ -1761,10 +1894,7 @@
       if (screenStream) { stopScreenShare(); return; }
       try {
         screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-        if (camStream) {
-          pipCamFeed.srcObject = camStream;
-          pipCamFeed.classList.add("active");
-        }
+        if (camStream) { pipCamFeed.srcObject = camStream; pipCamFeed.classList.add("active"); }
         videoFeed.srcObject = screenStream;
         visionPanel.classList.add("active");
         liveStage.classList.add("split-active");
@@ -1776,13 +1906,8 @@
     function stopScreenShare() {
       if (screenStream) { screenStream.getTracks().forEach((t) => t.stop()); screenStream = null; }
       document.getElementById("screenToggleBtn").classList.remove("on");
-      if (camStream) {
-        pipCamFeed.classList.remove("active");
-        videoFeed.srcObject = camStream;
-      } else {
-        visionPanel.classList.remove("active");
-        liveStage.classList.remove("split-active");
-      }
+      if (camStream) { pipCamFeed.classList.remove("active"); videoFeed.srcObject = camStream; }
+      else { visionPanel.classList.remove("active"); liveStage.classList.remove("split-active"); }
     }
 
     function captureCurrentFrame(addToStrip = true) {
@@ -1796,7 +1921,6 @@
       ctx.drawImage(videoFeed, 0, 0, c.width, c.height);
       if (isFrozenDraw) ctx.drawImage(drawCanvas, 0, 0, c.width, c.height);
       const dataUrl = c.toDataURL("image/jpeg", liveSettings.saver ? 0.55 : 0.78);
-
       if (addToStrip) {
         capturedFrames.unshift(dataUrl);
         capturedFrames = capturedFrames.slice(0, 8);
@@ -1810,17 +1934,12 @@
       strip.innerHTML = "";
       capturedFrames.forEach((src) => {
         const img = document.createElement("img");
-        img.className = "frame-thumb"; img.src = src; img.title = "Tap to ask about this frame";
-        img.onclick = () => processUserSpeech("Is purane captured frame ke baare mein detail batao.", src);
+        img.className = "frame-thumb"; img.src = src;
+        img.onclick = () => processUserSpeech("इस कैप्चर की गई फ़ोटो के बारे में समझाओ।", src);
         strip.appendChild(img);
       });
     }
 
-    // Freeze & Draw (Circle-to-Ask)
-    function resizeDrawCanvas() {
-      drawCanvas.width = visionPanel.clientWidth || 320;
-      drawCanvas.height = visionPanel.clientHeight || 240;
-    }
     function toggleFreezeDraw() {
       isFrozenDraw = !isFrozenDraw;
       document.getElementById("freezeDrawBtn").classList.toggle("on", isFrozenDraw);
@@ -1828,8 +1947,9 @@
       drawCanvas.classList.toggle("drawing", isFrozenDraw);
       if (isFrozenDraw) {
         videoFeed.pause();
-        resizeDrawCanvas();
-        showToast("✏️ Screen frozen — kisi part par circle banakar Snap & Explain dabayein!");
+        drawCanvas.width = visionPanel.clientWidth || 320;
+        drawCanvas.height = visionPanel.clientHeight || 240;
+        showToast("✏️ जिस हिस्से पर डाउट हो उस पर गोला बनाकर Snap & Explain दबाएँ!");
       } else {
         drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
         videoFeed.play().catch(() => {});
@@ -1860,30 +1980,26 @@
       if (!liveSettings.proactive) return;
       proactiveIntervalId = setInterval(() => {
         if ((camStream || screenStream) && !isAiProcessing && !isAiSpeaking && !isPaused) {
-          showToast("💡 Proactive Hint: Kisi error ya step par madad chahiye toh 'Snap & Explain' bolein!");
+          showToast("💡 किसी हिस्से में मदद चाहिए तो 'Snap & Explain' बोलें!");
         }
       }, 45000);
     }
 
     /* ============================================================
-       12. SAVE TO NEW CHAT IN home.html + CRASH RECOVERY + POST-CALL RECAP
+       13. PERSIST TO NEW CHAT + ULTRA-HIGH FIREBASE COMPRESSION
        ============================================================ */
     function checkpointRecovery() {
       if (isIncognito || !currentUid) return;
-      try {
-        sessionStorage.setItem(kRecovery(), JSON.stringify({ ts: Date.now(), turns: liveTurns, mode: currentMode }));
-      } catch (_) {}
+      try { sessionStorage.setItem(kRecovery(), JSON.stringify({ ts: Date.now(), turns: liveTurns, mode: currentMode })); } catch (_) {}
     }
 
-    function persistLiveSessionToHomeChats(showFeedback = false) {
+    function persistLiveSessionToHomeChats(immediateSync = false) {
       if (isIncognito || !currentUid || !liveTurns.length) return;
       try {
         const allChats = JSON.parse(localStorage.getItem(kChats()) || "[]");
-        const firstUser = liveTurns.find((t) => t.r === "u")?.c || "Live Conversation";
+        const firstUser = liveTurns.find((t) => t.r === "u")?.c || "Live Talk";
         const title = `🎙️ Live: ${firstUser.slice(0, 26)}`;
 
-        // Auto-Chaptering header for transcript
-        const duration = document.getElementById("timerText").textContent;
         const formattedMsgs = liveTurns.map((t) => ({
           r: t.r,
           m: t.m || "shanay",
@@ -1902,7 +2018,6 @@
             pinned: false,
             mode: currentMode,
             updatedAt: Date.now(),
-            metaNote: `Live Call (${duration})`,
             messages: formattedMsgs
           });
         } else {
@@ -1918,7 +2033,13 @@
         localStorage.setItem(kChats(), JSON.stringify(allChats));
         localStorage.setItem(kLastChat(), savedLiveChatId);
         sessionStorage.removeItem(kRecovery());
-        if (showFeedback) showToast("💾 New Chat me save ho gaya ✓");
+
+        if (immediateSync) {
+          syncUltraCompressedToFirebase(allChats);
+        } else {
+          clearTimeout(serverSyncTimer);
+          serverSyncTimer = setTimeout(() => syncUltraCompressedToFirebase(allChats), 1200);
+        }
       } catch (_) {}
     }
 
@@ -1926,7 +2047,8 @@
       if (isExiting) return;
       isExiting = true;
       stopAllSpeech();
-      stopRecognitionTemp();
+      stopRecognitionHard();
+      if (aecMicStream) { aecMicStream.getTracks().forEach((t) => t.stop()); aecMicStream = null; }
       stopCamera();
       stopScreenShare();
       setAmbience("off");
@@ -1934,30 +2056,33 @@
       clearInterval(pomoIntervalId);
       clearTimeout(idleTimeoutId);
       if (activeAbort) activeAbort.abort();
-      if (saveFirst) persistLiveSessionToHomeChats(false);
+      if (saveFirst) {
+        persistLiveSessionToHomeChats(true);
+        await new Promise((r) => setTimeout(r, 220)); // Allow tiny compressed Firebase write to fire
+      }
       window.location.replace("home.html");
     }
 
     function openPostCallBar() {
       stopAllSpeech();
-      stopRecognitionTemp();
+      stopRecognitionHard();
       const totalSpeak = Math.max(1, userSpeakMs + aiSpeakMs);
       const userPct = Math.round((userSpeakMs / totalSpeak) * 100);
-      const aiPct = 100 - userPct;
       const dur = document.getElementById("timerText").textContent;
       document.getElementById("postCallStats").innerHTML =
         `⏱️ Duration: <strong>${dur}</strong> • 💬 Turns: <strong>${liveTurns.length}</strong><br/>` +
-        `🗣️ Talk-Time Ratio: You <strong>${userPct}%</strong> vs AI <strong>${aiPct}%</strong> • Filler words: <strong>${userFillerCount}</strong>`;
+        `🗜️ Server Storage: <strong>${lastCompressionInfo}</strong><br/>` +
+        `🗣️ Talk-Time Ratio: You <strong>${userPct}%</strong> vs AI <strong>${100 - userPct}%</strong> • Fillers: <strong>${userFillerCount}</strong>`;
       document.getElementById("postCallModal").classList.add("open");
     }
 
     /* ============================================================
-       13. MEMORY VAULT, BOOKMARKS, MEDIA SESSION (EARBUDS) & BINDINGS
+       14. MEMORY VAULT, BOOKMARKS, CONTROLS & EVENT BINDINGS
        ============================================================ */
     function renderMemoryVault() {
       const el = document.getElementById("memoryList");
       const arr = JSON.parse(localStorage.getItem(kMemory()) || "[]");
-      el.innerHTML = arr.length ? "" : `<div style="font-size:0.76rem;color:var(--muted);">Abhi koi permanent rule saved nahi hai.</div>`;
+      el.innerHTML = arr.length ? "" : `<div style="font-size:0.76rem;color:var(--muted);">अभी कोई परमानेंट रूल सेव नहीं है।</div>`;
       arr.forEach((m, i) => {
         const row = document.createElement("div");
         row.className = "set-row";
@@ -1980,12 +2105,12 @@
 
     function bookmarkLatestMoment() {
       const last = liveTurns[liveTurns.length - 1];
-      if (!last) return showToast("Abhi koi moment nahi hai");
+      if (!last) return showToast("अभी कोई मैसेज नहीं है");
       const arr = JSON.parse(localStorage.getItem(kStarred()) || "[]");
       arr.unshift({ persona: "Live Highlight", text: last.c, ts: Date.now() });
       localStorage.setItem(kStarred(), JSON.stringify(arr.slice(0, 60)));
       liveBookmarks.push(last.c);
-      showToast("⭐ Moment Saved Highlights mein pin ho gaya!");
+      showToast("⭐ Moment Saved Highlights में सेव हो गया!");
     }
 
     function setMode(m) {
@@ -1996,9 +2121,7 @@
       document.getElementById("btnBoth").classList.toggle("active", m === "both");
       const pill = document.getElementById("activePersonaPill");
       pill.className = "persona-pill " + (m === "arohan" ? "arohan" : m === "both" ? "both" : "");
-      pill.textContent = m === "shanay" ? `${homeSettings.shanayName || "Shanaya"} Live`
-        : m === "arohan" ? `${homeSettings.arohanName || "Arohan"} Live`
-        : `${homeSettings.shanayName || "Shanaya"} + ${homeSettings.arohanName || "Arohan"}`;
+      pill.textContent = m === "shanay" ? "शनाया Live" : m === "arohan" ? "आरोहन Live" : "शनाया + आरोहन";
     }
 
     function setLang(l) {
@@ -2015,11 +2138,11 @@
       document.getElementById("pauseBtn").textContent = isPaused ? "▶️" : "⏸️";
       if (isPaused) {
         stopAllSpeech();
-        stopRecognitionTemp();
+        stopRecognitionHard();
         setVisualStatus("paused", "Call Paused — Resume karne ke liye tap karein", "⏸️", "PAUSED");
       } else {
-        setVisualStatus("listening", "Call Resumed — Boliye...", "🎙️", "LISTENING");
-        resumeListeningSafe();
+        setVisualStatus("listening", "Call Resumed — बोलिए...", "🎙️", "LISTENING");
+        if (!liveSettings.ptt) startContinuousMic();
       }
     }
 
@@ -2049,13 +2172,9 @@
       document.getElementById("contrastToggle").checked = liveSettings.contrast;
       document.getElementById("customStopInput").value = liveSettings.customStop || "";
       document.getElementById("pronDictInput").value = liveSettings.pronDict || "";
-
-      document.getElementById("btnShanay").textContent = homeSettings.shanayName || "Shanaya";
-      document.getElementById("btnArohan").textContent = homeSettings.arohanName || "Arohan";
       setAmbience(liveSettings.ambience);
     }
 
-    // Earbuds / Bluetooth MediaSession Controls + Auto-Pause on Incoming Call / Focus Loss
     if ("mediaSession" in navigator) {
       try {
         navigator.mediaSession.setActionHandler("pause", () => togglePause(true));
@@ -2063,20 +2182,18 @@
       } catch (_) {}
     }
 
-    // Network Health Dot
     function updateNetHealth() {
       const dot = document.getElementById("netDot");
       if (!navigator.onLine) { dot.className = "net-dot bad"; return; }
       const conn = navigator.connection;
       if (conn && (conn.effectiveType === "2g" || conn.effectiveType === "slow-2g")) {
-        dot.className = "net-dot warn";
-        liveSettings.saver = true;
+        dot.className = "net-dot warn"; liveSettings.saver = true;
       } else dot.className = "net-dot";
     }
-    window.addEventListener("online", () => { updateNetHealth(); showToast("🌐 Reconnected!"); resumeListeningSafe(); });
+    window.addEventListener("online", () => { updateNetHealth(); showToast("🌐 Reconnected!"); if (!isPaused && !isMuted) startContinuousMic(); });
     window.addEventListener("offline", () => { updateNetHealth(); showToast("⚠️ Offline fallback mode"); });
 
-    // Button Event Listeners
+    // UI Listeners
     document.getElementById("backHomeBtn").onclick = () => exitToHomeClean(true);
     document.getElementById("btnShanay").onclick = () => setMode("shanay");
     document.getElementById("btnArohan").onclick = () => setMode("arohan");
@@ -2127,8 +2244,7 @@
     document.getElementById("addMemoryBtn").onclick = () => {
       const v = document.getElementById("newMemoryInput").value.trim();
       if (!v) return;
-      addMemoryRule(v); document.getElementById("newMemoryInput").value = "";
-      showToast("Memory rule added ✓");
+      addMemoryRule(v); document.getElementById("newMemoryInput").value = ""; showToast("Saved ✓");
     };
 
     document.getElementById("startPomodoroBtn").onclick = () => {
@@ -2141,7 +2257,7 @@
         b.textContent = `🍅 ${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
         if (secs <= 0) {
           clearInterval(pomoIntervalId);
-          speakSentence("25 minute study session poora ho gaya! Ab 5 minute ka break lo ya quick revision test shuru karein?", "shanay", ++speechSessionId);
+          speakSentence("25 मिनट की पढ़ाई पूरी हो गई। अब 5 मिनट का ब्रेक ले लो या छोटा रिवीज़न टेस्ट शुरू करें?", "shanay", ++speechSessionId);
         }
       }, 1000);
       document.getElementById("studioModal").classList.remove("open");
@@ -2149,40 +2265,38 @@
     };
 
     document.getElementById("handoffBtn").onclick = () => {
-      persistLiveSessionToHomeChats(false);
+      persistLiveSessionToHomeChats(true);
       navigator.clipboard?.writeText(window.location.href);
-      showToast("📱 Handoff URL copied! Dusre device par kholein.");
+      showToast("📱 Handoff URL copied!");
     };
 
-    // Quick Strip Chips
     document.getElementById("webSearchChip").onclick = (e) => { webSearchOn = !webSearchOn; e.target.classList.toggle("active", webSearchOn); showToast(webSearchOn ? "🌐 Live Search ON" : "Search OFF"); };
-    document.getElementById("incognitoChip").onclick = (e) => { isIncognito = !isIncognito; e.target.classList.toggle("incog", isIncognito); showToast(isIncognito ? "🕶️ Incognito ON (No Save)" : "History Save ON"); };
+    document.getElementById("incognitoChip").onclick = (e) => { isIncognito = !isIncognito; e.target.classList.toggle("incog", isIncognito); showToast(isIncognito ? "🕶️ Incognito ON" : "Save ON"); };
     document.getElementById("replayChip").onclick = () => handleVoiceCommand("repeat");
     document.getElementById("bookmarkChip").onclick = bookmarkLatestMoment;
-    document.getElementById("simpleChip").onclick = () => processUserSpeech("Abhi jo baat boli, use bilkul simple Hinglish me short example ke saath samjhao.");
-    document.getElementById("draftChip").onclick = (e) => { liveDraftMode = !liveDraftMode; e.target.classList.toggle("active", liveDraftMode); showToast(liveDraftMode ? "📝 Voice-to-Live Draft ON" : "Draft Mode OFF"); };
+    document.getElementById("simpleChip").onclick = () => processUserSpeech("अभी जो बताया उसे और आसान भाषा में उदाहरण के साथ समझाओ।");
+    document.getElementById("draftChip").onclick = (e) => { liveDraftMode = !liveDraftMode; e.target.classList.toggle("active", liveDraftMode); showToast(liveDraftMode ? "📝 Live Draft ON" : "Draft OFF"); };
     document.getElementById("dropFileChip").onclick = () => document.getElementById("midCallFileInput").click();
     document.getElementById("midCallFileInput").onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
       if (f.type.startsWith("image/")) {
         const r = new FileReader();
-        r.onload = (ev) => processUserSpeech(`Maine "${f.name}" photo bheji hai, ise samjhao.`, ev.target.result);
+        r.onload = (ev) => processUserSpeech(`मैंने "${f.name}" फ़ोटो भेजी है, इसे समझाओ।`, ev.target.result);
         r.readAsDataURL(f);
       } else {
         pinnedDocText = (await f.text()).slice(0, 6000);
         showVisualCard(`📌 Pinned File: ${f.name}`, pinnedDocText.slice(0, 600), false);
-        showToast(`📌 ${f.name} pinned for live discussion!`);
+        showToast(`📌 ${f.name} pinned!`);
       }
       e.target.value = "";
     };
     document.getElementById("pipOrbChip").onclick = async () => {
       if (videoFeed.srcObject && document.pictureInPictureEnabled) {
-        try { await videoFeed.requestPictureInPicture(); } catch (_) { showToast("PiP open karne ke liye Camera/Screen ON karein"); }
-      } else showToast("PiP Orb ke liye pehle Camera ya Screen Share ON karein");
+        try { await videoFeed.requestPictureInPicture(); } catch (_) { showToast("Camera/Screen ON karein"); }
+      } else showToast("PiP ke liye pehle Camera ya Screen Share ON karein");
     };
     document.getElementById("closeVcBtn").onclick = () => visualCard.classList.remove("show");
 
-    // Vision Controls
     document.getElementById("camToggleBtn").onclick = () => (camStream ? stopCamera() : startCamera());
     document.getElementById("screenToggleBtn").onclick = startScreenShare;
     document.getElementById("flipCamBtn").onclick = flipCamera;
@@ -2194,76 +2308,71 @@
     document.getElementById("askVisionNowBtn").onclick = () => {
       const f = captureCurrentFrame(true);
       if (!f) return showToast("Camera/Screen ready nahi hai");
-      const q = isFrozenDraw ? "Jo part maine circle/mark kiya hai, sirf wahi detail me samjhao." : "Camera/Screen par jo dikh raha hai use clear samjhao.";
+      const q = isFrozenDraw ? "जिस हिस्से पर मैंने गोला बनाया है, सिर्फ़ उसे आसान भाषा में समझाओ।" : "कैमरे या स्क्रीन में जो दिख रहा है उसे समझाओ।";
       if (isFrozenDraw) toggleFreezeDraw();
       processUserSpeech(q, f);
     };
     document.getElementById("ocrScanBtn").onclick = () => {
       const f = captureCurrentFrame(true);
-      if (f) processUserSpeech("Is photo/board par jo bhi text likha hai use exact extract karke clean copyable text do.", f);
+      if (f) processUserSpeech("इस फ़ोटो पर जो भी टेक्स्ट लिखा है उसे साफ़-साफ़ निकालकर दिखाओ।", f);
     };
     document.getElementById("qrScanBtn").onclick = () => {
       const f = captureCurrentFrame(true);
-      if (f) processUserSpeech("Is bill, document ya QR/receipt ko scan karke key details aur total calculation batao.", f);
+      if (f) processUserSpeech("इस बिल, रसीद या QR को स्कैन करके ज़रूरी जानकारी और कुल हिसाब बताओ।", f);
     };
 
-    // Main Dock & Orb Tap (Instant Barge-in / Push-to-Talk)
+    // Orb Tap = Instant 0ms Manual Barge-In
     document.getElementById("plasmaWrap").onclick = () => {
-      playCue("mic");
+      playCue("barge");
       stopAllSpeech();
       if (activeAbort) activeAbort.abort();
+      isAiProcessing = false;
+      isAiSpeaking = false;
       if (isPaused) togglePause(false);
-      else if (liveSettings.ptt) startListeningLoop();
-      else resumeListeningSafe();
+      else if (!isRecognizing) startContinuousMic();
+      setVisualStatus("listening", "जी बोलिए, सुन रही हूँ...", "🎙️", "LISTENING");
     };
 
     document.getElementById("micMainBtn").onclick = () => {
-      if (liveSettings.ptt) {
-        stopAllSpeech(); startListeningLoop(); return;
-      }
+      if (liveSettings.ptt) { stopAllSpeech(); startContinuousMic(); return; }
       isMuted = !isMuted;
       document.getElementById("micMainBtn").classList.toggle("muted", isMuted);
       document.getElementById("micMainBtn").textContent = isMuted ? "🔇" : "🎙️";
-      if (isMuted) { stopRecognitionTemp(); setVisualStatus("paused", "Mic Muted", "🔇", "MUTED"); }
-      else resumeListeningSafe();
+      if (isMuted) { stopRecognitionHard(); setVisualStatus("paused", "Mic Muted", "🔇", "MUTED"); }
+      else startContinuousMic();
     };
 
     document.getElementById("pauseBtn").onclick = () => togglePause();
     document.getElementById("outputSwitchBtn").onclick = (e) => {
       liveSettings.whisper = !liveSettings.whisper;
       e.target.textContent = liveSettings.whisper ? "🤫" : "🔊";
-      showToast(liveSettings.whisper ? "🤫 Whisper Text-Only Mode ON" : "🔊 Speaker Voice ON");
+      showToast(liveSettings.whisper ? "🤫 Whisper Mode ON" : "🔊 Voice ON");
     };
     document.getElementById("endCallBtn").onclick = openPostCallBar;
 
-    // Post-Call Action Bar Handlers
-    document.getElementById("closePostCallBtn").onclick = () => { document.getElementById("postCallModal").classList.remove("open"); resumeListeningSafe(); };
+    document.getElementById("closePostCallBtn").onclick = () => { document.getElementById("postCallModal").classList.remove("open"); if (!isMuted && !isPaused) startContinuousMic(); };
     document.getElementById("pcSaveChatBtn").onclick = () => exitToHomeClean(true);
     document.getElementById("pcDeleteBtn").onclick = () => { isIncognito = true; sessionStorage.removeItem(kRecovery()); exitToHomeClean(false); };
     document.getElementById("pcShareRecapBtn").onclick = () => {
-      const txt = liveTurns.map((t) => `${t.r === "u" ? "YOU" : (t.m || "AI").toUpperCase()}: ${t.c}`).join("\n");
-      navigator.clipboard?.writeText(txt || "Empty session");
-      showToast("🔗 Session Recap copied ✓");
+      const txt = liveTurns.map((t) => `${t.r === "u" ? "YOU" : (t.m === "arohan" ? "आरोहन" : "शनाया")}: ${t.c}`).join("\n");
+      navigator.clipboard?.writeText(txt || "Empty session"); showToast("🔗 Recap copied ✓");
     };
     document.getElementById("pcExportAudioBtn").onclick = () => {
-      const txt = liveTurns.map((t) => `${t.r === "u" ? "YOU" : (t.m || "AI").toUpperCase()}: ${t.c}`).join("\n\n");
+      const txt = liveTurns.map((t) => `${t.r === "u" ? "YOU" : (t.m === "arohan" ? "आरोहन" : "शनाया")}: ${t.c}`).join("\n\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([txt || "No transcript"], { type: "text/plain" }));
-      a.download = `dugdug_live_${Date.now()}.txt`;
-      a.click();
-      showToast("📥 Transcript downloaded ✓");
+      a.download = `dugdug_live_${Date.now()}.txt`; a.click(); showToast("📥 Transcript downloaded ✓");
     };
     document.getElementById("pcGenNotesBtn").onclick = async () => {
-      if (!liveTurns.length) return showToast("Abhi koi baat nahi hui");
+      if (!liveTurns.length) return showToast("अभी कोई बात नहीं हुई");
       const box = document.getElementById("postCallSummaryBox");
       box.style.display = "block";
-      box.textContent = "⏳ Summary, 5 Revision MCQs aur Action To-Do list ban rahi hai...";
+      box.textContent = "⏳ Summary, 5 Revision MCQs aur To-Do list ban rahi hai...";
       try {
         const transcript = liveTurns.map((t) => `${t.r === "u" ? "User" : "AI"}: ${t.c}`).join("\n");
-        const apiKey = getActiveKey();
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
-          headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+          headers: { "Authorization": `Bearer ${getActiveKey()}`, "Content-Type": "application/json" },
           body: JSON.stringify({
             model: MODEL_FAST[0],
             messages: [
@@ -2275,11 +2384,10 @@
         const data = await res.json();
         const summary = data.choices?.[0]?.message?.content || "Summary unavailable.";
         box.textContent = summary;
-        liveTurns.push({ r: "a", m: "shanay", c: "📋 **Live Session Summary, To-Do & 5 Quiz:**\n\n" + summary, ts: Date.now() });
+        liveTurns.push({ r: "a", m: "shanay", c: "📋 **Live Summary, To-Do & 5 Quiz:**\n\n" + summary, ts: Date.now() });
       } catch (e) { box.textContent = "Error: " + e.message; }
     };
 
-    // Desktop Keyboard Shortcuts (Space, P, C, S, Esc)
     document.addEventListener("keydown", (e) => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
       if (e.code === "Space") { e.preventDefault(); document.getElementById("micMainBtn").click(); }
@@ -2289,34 +2397,36 @@
       else if (e.key === "Escape") openPostCallBar();
     });
 
+    // Auto-save safely if user switches app or closes tab
+    window.addEventListener("pagehide", () => { if (!isExiting) persistLiveSessionToHomeChats(true); });
+
     /* ============================================================
-       14. AUTH GUARD, CONTEXT SYNC & CRASH RECOVERY STARTUP
+       15. AUTH GUARD, CONTEXT SYNC & INSTANT HANDS-FREE STARTUP
        ============================================================ */
     auth.authStateReady().then(async () => {
       const user = auth.currentUser;
       const hasToken = Boolean(localStorage.getItem("dugdug_user_token"));
       const wantsGuest = params.get("guest") === "1" || (!hasToken && localStorage.getItem("dugdug_guest_left") !== null);
 
-      if (user && hasToken) {
-        currentUid = user.uid;
-        isGuest = false;
-      } else if (wantsGuest) {
-        currentUid = "guest_trial";
-        isGuest = true;
-      } else {
-        window.location.replace("login.html");
-        return;
-      }
+      if (user && hasToken) { currentUid = user.uid; isGuest = false; }
+      else if (wantsGuest) { currentUid = "guest_trial"; isGuest = true; }
+      else { window.location.replace("login.html"); return; }
 
-      // Load shared settings from home.html + live studio settings
       try {
         const hs = JSON.parse(localStorage.getItem(kSettings()) || "null");
-        if (hs) homeSettings = { ...homeSettings, ...hs };
+        if (hs) {
+          homeSettings = { ...homeSettings, ...hs };
+          homeSettings.shanayName = "शनाया";
+          homeSettings.arohanName = "आरोहन";
+        }
         const ls = JSON.parse(localStorage.getItem(kLiveSet()) || "null");
-        if (ls) liveSettings = { ...liveSettings, ...ls };
+        if (ls) {
+          if (ls.thinkStyle === "backchannel") ls.thinkStyle = "hmm";
+          liveSettings = { ...liveSettings, ...ls };
+        }
       } catch (_) {}
 
-      // Context Sync: Load previous chat messages from home.html active chat!
+      // Context Sync from home.html active chat
       try {
         const activeId = localStorage.getItem("dugdug_active_chat") || localStorage.getItem(kLastChat());
         const allChats = JSON.parse(localStorage.getItem(kChats()) || "[]");
@@ -2326,16 +2436,15 @@
             role: m.r === "u" ? "user" : "assistant",
             content: m.c
           }));
-          document.getElementById("contextBadge").textContent = `🔗 Synced (${found.title.slice(0, 18)})`;
         }
       } catch (_) {}
 
-      // Crash-Safe Recovery Check
+      // Crash-Safe Auto-Recovery
       try {
         const rec = JSON.parse(sessionStorage.getItem(kRecovery()) || "null");
         if (rec && Array.isArray(rec.turns) && rec.turns.length && (Date.now() - rec.ts) < 600000) {
           liveTurns = rec.turns;
-          showToast("♻️ Pichhla live session recover ho gaya!");
+          showToast("♻️ पिछला लाइव सेशन रिकवर हो गया!");
         }
       } catch (_) {}
 
@@ -2346,7 +2455,6 @@
       updateNetHealth();
       syncViewport();
 
-      // Call Timer
       callTimerId = setInterval(() => {
         const s = Math.floor((Date.now() - sessionStartTs) / 1000);
         document.getElementById("timerText").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -2356,9 +2464,10 @@
       resetIdleTimer();
       playCue("mic");
 
-      // Immediately start hands-free listening!
-      if (!liveSettings.ptt) startListeningLoop();
-      else setVisualStatus("idle", "Push-to-Talk Ready — Mic tap karke bolein", "🎙️", "TAP TO TALK");
+      // Start Hardware Echo-Cancelled Mic + Continuous Listening
+      await initHardwareAecMic();
+      if (!liveSettings.ptt) startContinuousMic();
+      else setVisualStatus("idle", "Push-to-Talk Ready — माइक दबाकर बोलें", "🎙️", "TAP TO TALK");
     });
   </script>
 </body>
