@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#060811" />
+
+  <!-- Clean Security Headers -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https:; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="no-referrer" />
+
+  <title>Live Mode — Dug Dug + AI</title>
+  <style>
+    :root {
+      --app-height: 100dvh;
+      --bg-base: #060811;
+      --bg-radial: radial-gradient(circle at 50% 0%, #161d3a 0%, #060811 100%);
+      --glass-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+      --glass-panel: rgba(10, 14, 28, 0.95);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.45);
+      --glass-blur: 28px;
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.72);
+      --shanay-grad: linear-gradient(135deg, #ff4da6 0%, #a855f7 100%);
+      --arohan-grad: linear-gradient(135deg, #00e5ff 0%, #0066ff 100%);
+      --both-grad: linear-gradient(135deg, #ff4da6 0%, #8b5cf6 50%, #00e5ff 100%);
+      --danger-grad: linear-gradient(135deg, #ff2a5f 0%, #dc2626 100%);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.light-theme {
+      --bg-base: #eef3fb;
+      --bg-radial: radial-gradient(circle at 50% 0%, #dbeafe 0%, #f1f5f9 100%);
+      --glass-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.56));
+      --glass-panel: rgba(248, 250, 252, 0.97);
+      --glass-border: rgba(15, 23, 42, 0.15);
+      --glass-highlight: rgba(255, 255, 255, 0.96);
+      --text: #0f172a;
+      --muted: rgba(15, 23, 42, 0.68);
+    }
+
+    body.high-contrast {
+      --bg-base: #000000;
+      --bg-radial: #000000;
+      --glass-border: rgba(255, 255, 0, 0.85);
+      --text: #ffffff;
+      --muted: #fef08a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+    html, body {
+      width: 100%;
+      height: var(--app-height);
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+      background: var(--bg-base);
+      color: var(--text);
+    }
+
+    /* --- iOS 27 Ambient Liquid Mesh --- */
+    .liquid-canvas {
+      position: fixed; inset: 0; z-index: 0; overflow: hidden;
+      background: var(--bg-radial); pointer-events: none;
+    }
+    .bg-orb {
+      position: absolute; border-radius: 50%; filter: blur(clamp(60px, 9vw, 100px));
+      opacity: 0.6; animation: bgFloat 14s infinite alternate ease-in-out;
+    }
+    body.light-theme .bg-orb { opacity: 0.25; }
+    .bg-orb-1 { width: clamp(220px, 40vw, 440px); height: clamp(220px, 40vw, 440px); background: linear-gradient(135deg, #00f0ff, #0066ff); top: -14%; left: -12%; }
+    .bg-orb-2 { width: clamp(240px, 44vw, 480px); height: clamp(240px, 44vw, 480px); background: linear-gradient(135deg, #ff2a85, #9333ea); bottom: -16%; right: -12%; animation-delay: -4s; }
+    .bg-orb-3 { width: clamp(180px, 32vw, 360px); height: clamp(180px, 32vw, 360px); background: linear-gradient(135deg, #00ffaa, #0ea5e9); top: 45%; left: 50%; transform: translate(-50%, -50%); animation-delay: -7s; }
+    @keyframes bgFloat { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(28px,-24px) scale(1.08); } 100% { transform: translate(-22px,26px) scale(0.95); } }
+
+    /* --- MAIN SHELL --- */
+    #liveShell {
+      position: relative; z-index: 10;
+      width: 100%; max-width: 1080px; height: var(--app-height);
+      margin: 0 auto; display: none; flex-direction: column;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    /* --- TOP BAR WITH EXIT VOICE HINT --- */
+    .exit-hint-banner {
+      margin: 6px 10px 0;
+      padding: 5px 12px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, rgba(255, 77, 166, 0.2), rgba(0, 229, 255, 0.2));
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      font-size: 0.72rem; font-weight: 700; text-align: center;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-shrink: 0;
+    }
+    .health-group { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .net-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .net-dot.warn { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    .net-dot.bad { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+    header {
+      margin: 6px 10px 0;
+      padding: 8px 10px;
+      border-radius: 20px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(var(--glass-blur)) saturate(185%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.28), inset 0 1px 1px var(--glass-highlight);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      flex-wrap: wrap; flex-shrink: 0;
+    }
+
+    .h-left, .h-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .glass-btn {
+      width: 34px; height: 34px; border-radius: 11px;
+      border: 1px solid var(--glass-border); background: rgba(128,128,128,0.14);
+      color: var(--text); font-size: 0.95rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: 0.15s;
+    }
+    .glass-btn:active { transform: scale(0.9); }
+    .glass-btn.active { background: rgba(0, 240, 255, 0.25); border-color: #00f0ff; }
+
+    .mode-switch, .lang-switch {
+      display: inline-flex; padding: 3px; border-radius: 12px;
+      background: rgba(0,0,0,0.28); border: 1px solid var(--glass-border);
+    }
+    body.light-theme .mode-switch, body.light-theme .lang-switch { background: rgba(15,23,42,0.08); }
+    .mode-btn { border: none; background: transparent; color: var(--muted); padding: 4px 9px; border-radius: 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .mode-btn.active.shanay { background: var(--shanay-grad); color: #fff; }
+    .mode-btn.active.arohan { background: var(--arohan-grad); color: #fff; }
+    .mode-btn.active.both { background: var(--both-grad); color: #fff; }
+
+    .lang-btn { border: none; background: transparent; color: var(--muted); padding: 4px 7px; border-radius: 8px; font-size: 0.69rem; font-weight: 700; cursor: pointer; }
+    .lang-btn.active { background: rgba(0,240,255,0.28); color: var(--text); border: 1px solid rgba(0,240,255,0.55); }
+
+    /* --- QUICK ROLE / MODE STRIP --- */
+    .quick-strip {
+      margin: 6px 10px 0;
+      display: flex; align-items: center; gap: 5px;
+      overflow-x: auto; white-space: nowrap; flex-shrink: 0; padding: 1px 0;
+    }
+    .q-chip {
+      padding: 4px 10px; border-radius: 99px;
+      background: var(--glass-surface); border: 1px solid var(--glass-border);
+      color: var(--muted); font-size: 0.71rem; font-weight: 700;
+      cursor: pointer; flex-shrink: 0; transition: 0.16s;
+    }
+    .q-chip.active { background: rgba(0,240,255,0.24); border-color: #00f0ff; color: var(--text); }
+    .q-chip.incog { background: rgba(168,85,247,0.3); border-color: #c084fc; color: #fff; }
+
+    /* --- MAIN STAGE (Split-Screen Ready: Camera/Screen + Liquid Plasma Orb) --- */
+    .live-stage {
+      flex: 1; min-height: 0;
+      margin: 6px 10px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+    .live-stage.split-active { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 760px) {
+      .live-stage.split-active { grid-template-columns: 1fr; grid-template-rows: 46% 1fr; }
+    }
+
+    /* --- CAMERA / SCREEN VISION PANEL --- */
+    #visionPanel {
+      display: none; position: relative; border-radius: 24px; overflow: hidden;
+      background: #04060d; border: 1.5px solid var(--glass-border);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      min-height: 180px;
+    }
+    #visionPanel.active { display: flex; flex-direction: column; }
+
+    #videoFeed { width: 100%; height: 100%; object-fit: cover; transition: filter 0.25s; }
+    #videoFeed.privacy-blur { filter: blur(18px); }
+    #pipCamFeed {
+      display: none; position: absolute; right: 10px; top: 46px;
+      width: 96px; height: 128px; object-fit: cover; border-radius: 14px;
+      border: 2px solid #00f0ff; z-index: 6; box-shadow: 0 10px 24px rgba(0,0,0,0.6);
+    }
+    #pipCamFeed.active { display: block; }
+
+    /* Freeze & Draw (Circle-to-Ask) + AI Visual Pointer Canvas */
+    #drawCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      z-index: 5; pointer-events: none; touch-action: none;
+    }
+    #drawCanvas.drawing { pointer-events: auto; cursor: crosshair; }
+
+    /* AI Visual Pointer Glowing Ring + AR Tag */
+    #aiPointer {
+      display: none; position: absolute; z-index: 7; pointer-events: none;
+      width: 58px; height: 58px; border-radius: 50%;
+      border: 3px solid #00f0ff; box-shadow: 0 0 22px #00f0ff, inset 0 0 12px rgba(0,240,255,0.4);
+      transform: translate(-50%, -50%);
+      animation: ptrPulse 1s infinite ease-in-out;
+    }
+    #aiPointerLabel {
+      position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+      background: rgba(6,10,22,0.88); color: #7ce8ff; border: 1px solid #00f0ff;
+      padding: 2px 8px; border-radius: 99px; font-size: 0.68rem; font-weight: 800; white-space: nowrap;
+    }
+    @keyframes ptrPulse { 0%,100% { transform: translate(-50%,-50%) scale(0.95); } 50% { transform: translate(-50%,-50%) scale(1.14); } }
+
+    .vision-top-bar {
+      position: absolute; top: 8px; left: 8px; right: 8px; z-index: 8;
+      display: flex; justify-content: space-between; align-items: center; gap: 5px; flex-wrap: wrap;
+    }
+    .v-pill {
+      padding: 4px 9px; border-radius: 99px;
+      background: rgba(6,10,22,0.72); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.24); color: #fff;
+      font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    }
+    .v-pill.on { background: rgba(0,240,255,0.34); border-color: #00f0ff; }
+
+    .vision-bottom-strip {
+      position: absolute; bottom: 8px; left: 8px; right: 8px; z-index: 8;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .vision-tools { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; }
+    .frame-strip { display: flex; gap: 5px; overflow-x: auto; padding: 2px 0; }
+    .frame-thumb {
+      width: 44px; height: 34px; border-radius: 8px; object-fit: cover;
+      border: 1.5px solid rgba(255,255,255,0.45); cursor: pointer; flex-shrink: 0;
+    }
+
+    /* --- CENTER ORB & INTERACTIVE LIVE WORKSPACE --- */
+    .orb-stage {
+      position: relative; border-radius: 26px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(var(--glass-blur)) saturate(185%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.32), inset 0 1px 1px var(--glass-highlight);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 12px 14px; overflow-y: auto; gap: 8px;
+    }
+
+    .orb-status-row {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.72rem; color: var(--muted); gap: 6px; flex-wrap: wrap;
+    }
+    .persona-pill {
+      padding: 3px 10px; border-radius: 99px; font-weight: 800; color: #fff;
+      background: var(--shanay-grad); font-size: 0.71rem;
+    }
+    .persona-pill.arohan { background: var(--arohan-grad); }
+    .persona-pill.both { background: var(--both-grad); }
+
+    /* UNIQUE LIQUID AURORA PLASMA ANIMATION CANVAS */
+    .plasma-wrap {
+      position: relative;
+      width: clamp(168px, 34vmin, 236px);
+      height: clamp(168px, 34vmin, 236px);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    #plasmaCanvas { width: 100%; height: 100%; display: block; }
+    .plasma-center-badge {
+      position: absolute; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.65);
+    }
+    .plasma-icon { font-size: 1.75rem; line-height: 1; }
+    .plasma-label { font-size: 0.72rem; font-weight: 800; margin-top: 4px; letter-spacing: 0.04em; color: #fff; text-transform: uppercase; }
+
+    #liveStateText {
+      font-size: clamp(0.95rem, 2.8vw, 1.12rem);
+      font-weight: 800; text-align: center;
+    }
+
+    /* Live Captions Box (Single or Dual Language) */
+    #captionBox {
+      width: 100%; max-width: 620px;
+      padding: 10px 13px; border-radius: 16px;
+      background: rgba(6, 10, 22, 0.56);
+      border: 1px solid var(--glass-border);
+      font-size: 0.86rem; line-height: 1.48;
+      max-height: 120px; overflow-y: auto; text-align: center;
+    }
+    body.light-theme #captionBox { background: rgba(255,255,255,0.78); }
+    #captionBox.hidden { display: none; }
+    .cap-sub { font-size: 0.76rem; color: #7ce8ff; margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px; }
+
+    /* Dynamic Live Visual Card (Code / Formula / OCR / Draft / Mind Map / Step / Comparison) */
+    #visualCard {
+      display: none; width: 100%; max-width: 640px;
+      padding: 10px 12px; border-radius: 16px;
+      background: rgba(8, 13, 28, 0.82); border: 1px solid rgba(0, 240, 255, 0.45);
+      text-align: left; flex-direction: column; gap: 6px;
+    }
+    #visualCard.show { display: flex; }
+    .vc-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; font-weight: 800; color: #7ce8ff; }
+    .vc-body { font-size: 0.81rem; line-height: 1.48; max-height: 130px; overflow-y: auto; white-space: pre-wrap; color: #f1f5f9; }
+    .vc-edit { width: 100%; min-height: 68px; background: rgba(0,0,0,0.35); border: 1px solid var(--glass-border); border-radius: 10px; color: #fff; padding: 7px; font-size: 0.8rem; outline: none; }
+    .vc-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Tap-or-Talk Chips + Quick Feedback + Source Badges */
+    .smart-row {
+      width: 100%; max-width: 640px;
+      display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+    }
+    .tap-chip {
+      padding: 4px 10px; border-radius: 99px;
+      background: rgba(0,240,255,0.14); border: 1px solid rgba(0,240,255,0.4);
+      color: var(--text); font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .tap-chip.source { background: rgba(168,85,247,0.18); border-color: rgba(192,132,252,0.5); text-decoration: none; }
+
+    /* --- BOTTOM CONTROL DOCK (Hands-Free + Driving Mode Compatible) --- */
+    .control-dock {
+      margin: 0 10px 10px;
+      padding: 9px 10px;
+      border-radius: 24px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(var(--glass-blur)) saturate(185%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 32px rgba(0,0,0,0.4), inset 0 1px 1px var(--glass-highlight);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dock-group { display: flex; align-items: center; gap: 6px; }
+    .dock-btn {
+      width: 44px; height: 44px; border-radius: 15px;
+      border: 1px solid var(--glass-border); background: rgba(128,128,128,0.14);
+      color: var(--text); font-size: 1.12rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: 0.16s;
+    }
+    .dock-btn:active { transform: scale(0.9); }
+    .dock-btn.on { background: rgba(0,240,255,0.28); border-color: #00f0ff; }
+    .dock-btn.muted { background: rgba(239,68,68,0.28); border-color: #ff4d6d; }
+
+    .dock-mic-main {
+      width: 58px; height: 50px; border-radius: 18px;
+      border: 1.5px solid rgba(255,255,255,0.55);
+      background: var(--both-grad); color: #fff; font-size: 1.35rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 8px 22px rgba(139,92,246,0.45);
+    }
+    .dock-mic-main.muted { background: rgba(100,116,139,0.55); box-shadow: none; }
+
+    .dock-end-btn {
+      height: 46px; padding: 0 16px; border-radius: 16px;
+      border: 1px solid rgba(255,140,160,0.65);
+      background: var(--danger-grad); color: #fff;
+      font-size: 0.85rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(220,38,38,0.42);
+    }
+
+    /* DRIVING MODE (Extra Large Zero-Clutter Controls) */
+    body.driving-mode .quick-strip,
+    body.driving-mode #visualCard,
+    body.driving-mode .smart-row,
+    body.driving-mode .dock-secondary { display: none !important; }
+    body.driving-mode .dock-mic-main { width: 48%; height: 68px; font-size: 1.6rem; }
+    body.driving-mode .dock-end-btn { width: 48%; height: 68px; font-size: 1.05rem; }
+
+    /* --- MODALS (Pro Studio Settings, Memory Vault, Post-Call Recap) --- */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(0,0,0,0.62); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 520px; max-height: 88dvh; overflow-y: auto;
+      padding: 17px; border-radius: 24px; background: var(--glass-panel);
+      border: 1px solid var(--glass-border); box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; }
+    .modal-head h3 { font-size: 1.02rem; font-weight: 800; }
+
+    .set-group { padding: 11px; border-radius: 14px; background: rgba(128,128,128,0.09); border: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 7px; }
+    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem; flex-wrap: wrap; }
+    .set-input, .set-select {
+      padding: 7px 10px; border-radius: 10px; border: 1px solid var(--glass-border);
+      background: rgba(6,10,22,0.55); color: var(--text); font-size: 0.8rem; outline: none;
+    }
+    body.light-theme .set-input, body.light-theme .set-select { background: rgba(255,255,255,0.88); }
+    .set-input { width: 100%; }
+    .set-select option { background: #0f172a; color: #fff; }
+    .set-btn {
+      padding: 7px 12px; border-radius: 11px; border: 1px solid var(--glass-border);
+      background: rgba(0,240,255,0.2); color: var(--text); font-size: 0.77rem; font-weight: 700; cursor: pointer;
+    }
+    .set-btn.danger { background: rgba(239,68,68,0.22); border-color: rgba(239,68,68,0.5); color: #fda4af; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%) translateY(18px);
+      z-index: 120; padding: 8px 14px; border-radius: 99px;
+      background: #0f172a; border: 1px solid #38bdf8; color: #fff;
+      font-size: 0.77rem; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.2s;
+      max-width: 90vw; text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 480px) {
+      .dock-btn { width: 38px; height: 40px; font-size: 1rem; }
+      .dock-mic-main { width: 52px; height: 46px; }
+      .dock-end-btn { padding: 0 12px; height: 42px; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="liquid-canvas">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Hidden Mid-Call File/Photo Input -->
+  <input type="file" id="midCallFileInput" accept="image/*,.txt,.md,.json,.csv,.pdf" hidden />
+
+  <!-- PRO LIVE STUDIO SETTINGS MODAL -->
+  <div class="modal-backdrop" id="studioModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>🎛️ Live Pro Studio</h3>
+        <button type="button" class="glass-btn" data-close="studioModal">✕</button>
+      </div>
+
+      <!-- Session Goal & Presets -->
+      <div class="set-group">
+        <strong>🎯 Session Goal &amp; Super Mode</strong>
+        <input type="text" id="sessionGoalInput" class="set-input" placeholder="1-line goal (e.g. Aaj strict interviewer bano...)" />
+        <div class="set-row">
+          <span>Role Preset</span>
+          <select id="rolePresetSelect" class="set-select">
+            <option value="dost">😊 Dost / Natural</option>
+            <option value="study">🎓 Study / Exam Coach</option>
+            <option value="interview">🎤 Mock Interviewer</option>
+            <option value="coder">💻 Coder / Builder</option>
+            <option value="english">🗣️ English Speaking Coach</option>
+            <option value="interpreter">🌐 Two-Way Interpreter</option>
+            <option value="step">✅ Guided Step-by-Step</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <span>Regional Accent</span>
+          <select id="accentSelect" class="set-select">
+            <option value="hi-IN">Hindi / Hinglish (India)</option>
+            <option value="en-IN">Indian English</option>
+            <option value="en-US">US English</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Voice Fine-Tuning, Barge-In & Thinking Style -->
+      <div class="set-group">
+        <strong>🗣️ Voice, Barge-In &amp; Human Feel</strong>
+        <div class="set-row"><span>Speed (<span id="speedVal">1.0</span>x)</span><input type="range" id="speedSlider" min="0.75" max="1.6" step="0.05" value="1.0" /></div>
+        <div class="set-row"><span>Pitch Tune (<span id="pitchVal">0</span>)</span><input type="range" id="pitchSlider" min="-0.2" max="0.2" step="0.02" value="0" /></div>
+        <div class="set-row">
+          <span>Interrupt Sensitivity</span>
+          <select id="interruptSensSelect" class="set-select">
+            <option value="high">High (Instant Barge-in)</option>
+            <option value="med" selected>Medium (Balanced)</option>
+            <option value="low">Low (Ignore Noise/Cough)</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <span>Thinking Style</span>
+          <select id="thinkStyleSelect" class="set-select">
+            <option value="backchannel">Natural Backchannel ("Hmm...")</option>
+            <option value="chime">Soft Musical Chime</option>
+            <option value="silent">Silent Glow Only</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <span>Background Ambience</span>
+          <select id="ambienceSelect" class="set-select">
+            <option value="off">Off</option>
+            <option value="rain">🌧️ Soft Rain</option>
+            <option value="white">🌊 White Noise</option>
+            <option value="lofi">🎵 Calm Focus Hum</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Modes & Accessibility Toggles -->
+      <div class="set-group">
+        <strong>⚡ Smart Modes &amp; Privacy</strong>
+        <div class="set-row"><span>Push-to-Talk (Noisy Place)</span><input type="checkbox" id="pttToggle" /></div>
+        <div class="set-row"><span>Quiet / Whisper Mode (Text-first)</span><input type="checkbox" id="whisperToggle" /></div>
+        <div class="set-row"><span>Driving / Commute Mode</span><input type="checkbox" id="drivingToggle" /></div>
+        <div class="set-row"><span>Dual-Language Captions</span><input type="checkbox" id="dualCapToggle" /></div>
+        <div class="set-row"><span>Safe / Kids Mode</span><input type="checkbox" id="kidsToggle" /></div>
+        <div class="set-row"><span>Battery &amp; Data Saver (Low FPS)</span><input type="checkbox" id="saverToggle" /></div>
+        <div class="set-row"><span>Proactive Smart Hints (Camera)</span><input type="checkbox" id="proactiveToggle" /></div>
+        <div class="set-row"><span>Local-Only Privacy (No Cloud Sync)</span><input type="checkbox" id="localOnlyToggle" /></div>
+        <div class="set-row"><span>High-Contrast Accessible UI</span><input type="checkbox" id="contrastToggle" /></div>
+      </div>
+
+      <!-- Wake Phrases, Pronunciation & Pomodoro -->
+      <div class="set-group">
+        <strong>🎙️ Wake Words, Dictionary &amp; Study Timer</strong>
+        <input type="text" id="customStopInput" class="set-input" placeholder="Extra custom exit word (default: only 'exit')" />
+        <input type="text" id="pronDictInput" class="set-input" placeholder="Pronunciation fix (e.g. DugDug=Dug Dug, Faridpur=Faridpur)" />
+        <div class="set-row">
+          <button type="button" class="set-btn" id="startPomodoroBtn">🍅 Start 25m Focus Timer</button>
+          <button type="button" class="set-btn" id="openMemoryBtn">🧠 Memory Vault</button>
+          <button type="button" class="set-btn" id="handoffBtn">📱 Device Handoff</button>
+        </div>
+      </div>
+
+      <button type="button" class="set-btn" id="saveStudioBtn" style="width:100%;background:var(--arohan-grad);color:#fff;">Save Studio Settings ✓</button>
+    </div>
+  </div>
+
+  <!-- TRANSPARENT MEMORY VAULT MODAL -->
+  <div class="modal-backdrop" id="memoryModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>🧠 AI Memory Vault</h3>
+        <button type="button" class="glass-btn" data-close="memoryModal">✕</button>
+      </div>
+      <p style="font-size:0.77rem;color:var(--muted);">Bolkar save kiye gaye rules ("Hamesha yaad rakhna...") yahan dikhte hain:</p>
+      <div id="memoryList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="set-row">
+        <input type="text" id="newMemoryInput" class="set-input" placeholder="Naya permanent rule add karein..." style="flex:1;" />
+        <button type="button" class="set-btn" id="addMemoryBtn">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST-CALL ACTION BAR & RECAP MODAL -->
+  <div class="modal-backdrop" id="postCallModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📋 Live Session Complete</h3>
+        <button type="button" class="glass-btn" id="closePostCallBtn">✕</button>
+      </div>
+      <div id="postCallStats" style="font-size:0.77rem;color:var(--muted);line-height:1.5;"></div>
+      <div id="postCallSummaryBox" style="display:none;padding:10px;border-radius:12px;background:rgba(0,0,0,0.3);border:1px solid var(--glass-border);font-size:0.8rem;line-height:1.5;max-height:200px;overflow-y:auto;white-space:pre-wrap;"></div>
+      <div class="set-row">
+        <button type="button" class="set-btn" id="pcSaveChatBtn" style="flex:1;background:var(--arohan-grad);color:#fff;">💾 Save to Chat &amp; Exit</button>
+        <button type="button" class="set-btn" id="pcGenNotesBtn" style="flex:1;">✨ Summary + 5 Quiz + To-Do</button>
+      </div>
+      <div class="set-row">
+        <button type="button" class="set-btn" id="pcExportAudioBtn">🎧 Export Audio</button>
+        <button type="button" class="set-btn" id="pcShareRecapBtn">🔗 Copy Recap</button>
+        <button type="button" class="set-btn danger" id="pcDeleteBtn">🗑️ Delete Forever</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN AUTO-FIT LIVE SHELL -->
+  <div id="liveShell">
+    <!-- TOP EXIT INSTRUCTION BAR + LIVE NETWORK & TIMER -->
+    <div class="exit-hint-banner">
+      <span class="health-group"><span class="net-dot" id="netDot"></span><span id="timerText">00:00</span></span>
+      <span id="exitBannerText">🗣️ सिर्फ़ <strong>"Exit"</strong> बोलें लाइव मोड ऑटो-बंद करने के लिए</span>
+      <span id="pomoBadge" style="display:none;color:#fbbf24;">🍅 25:00</span>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+      <div class="h-left">
+        <button type="button" class="glass-btn" id="backHomeBtn" title="Save &amp; Back to Chat">←</button>
+        <div class="mode-switch" role="tablist">
+          <button type="button" class="mode-btn active shanay" id="btnShanay">Shanaya</button>
+          <button type="button" class="mode-btn arohan" id="btnArohan">Arohan</button>
+          <button type="button" class="mode-btn both" id="btnBoth">Both</button>
+        </div>
+      </div>
+
+      <div class="h-right">
+        <div class="lang-switch">
+          <button type="button" class="lang-btn active" id="langAuto">Auto</button>
+          <button type="button" class="lang-btn" id="langHi">हिंदी</button>
+          <button type="button" class="lang-btn" id="langEn">EN</button>
+        </div>
+        <button type="button" class="glass-btn" id="captionsToggleBtn" title="Live Captions ON/OFF">CC</button>
+        <button type="button" class="glass-btn" id="openStudioBtn" title="Live Pro Studio">🎛️</button>
+      </div>
+    </header>
+
+    <!-- QUICK HANDS-FREE MODE STRIP -->
+    <div class="quick-strip">
+      <button type="button" class="q-chip" id="webSearchChip">🌐 Live Search</button>
+      <button type="button" class="q-chip" id="incognitoChip">🕶️ Incognito</button>
+      <button type="button" class="q-chip" id="replayChip">🔁 Repeat Last</button>
+      <button type="button" class="q-chip" id="bookmarkChip">⭐ Bookmark</button>
+      <button type="button" class="q-chip" id="simpleChip">✨ Simple Karo</button>
+      <button type="button" class="q-chip" id="draftChip">📝 Live Draft</button>
+      <button type="button" class="q-chip" id="dropFileChip">📎 Drop File</button>
+      <button type="button" class="q-chip" id="pipOrbChip">🪟 PiP Orb</button>
+    </div>
+
+    <!-- MAIN STAGE -->
+    <main class="live-stage" id="liveStage">
+      <!-- LIVE CAMERA / SCREEN SHARE PANEL -->
+      <section id="visionPanel">
+        <video id="videoFeed" autoplay playsinline muted></video>
+        <video id="pipCamFeed" autoplay playsinline muted></video>
+        <canvas id="drawCanvas"></canvas>
+        <div id="aiPointer"><span id="aiPointerLabel">Look Here</span></div>
+
+        <div class="vision-top-bar">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="v-pill" id="flipCamBtn">🔄 Flip</button>
+            <button type="button" class="v-pill" id="torchBtn">🔦 Torch</button>
+            <button type="button" class="v-pill" id="freezeDrawBtn">✏️ Circle to Ask</button>
+            <button type="button" class="v-pill" id="ocrScanBtn">📄 OCR</button>
+            <button type="button" class="v-pill" id="qrScanBtn">🔳 QR/Bill</button>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="v-pill" id="hdQualityBtn">HD</button>
+            <button type="button" class="v-pill" id="privacyBlurBtn">🙈 Blur</button>
+          </div>
+        </div>
+
+        <div class="vision-bottom-strip">
+          <div class="vision-tools">
+            <input type="range" id="camZoomSlider" min="1" max="3" step="0.1" value="1" style="width:90px;display:none;" />
+            <button type="button" class="v-pill" id="clearDrawBtn" style="display:none;">Clear Draw</button>
+            <button type="button" class="v-pill on" id="askVisionNowBtn">✨ Snap &amp; Explain</button>
+          </div>
+          <div class="frame-strip" id="frameStrip"></div>
+        </div>
+      </section>
+
+      <!-- CENTER PLASMA ORB & LIVE INTERACTION STAGE -->
+      <section class="orb-stage">
+        <div class="orb-status-row">
+          <span class="persona-pill" id="activePersonaPill">Shanaya Live</span>
+          <span id="contextBadge">🔗 Context Synced</span>
+        </div>
+
+        <!-- NEW UNIQUE LIQUID AURORA PLASMA ANIMATION -->
+        <div class="plasma-wrap" id="plasmaWrap" title="Tap to Interrupt / Speak">
+          <canvas id="plasmaCanvas" width="460" height="460"></canvas>
+          <div class="plasma-center-badge">
+            <span class="plasma-icon" id="plasmaIcon">🎙️</span>
+            <span class="plasma-label" id="plasmaLabel">LISTENING</span>
+          </div>
+        </div>
+
+        <div id="liveStateText">Sun rahi hoon... Seedha boliye</div>
+
+        <!-- LIVE CAPTIONS -->
+        <div id="captionBox">
+          <div id="captionMain">Hands-Free Live Mode chalu hai — bina touch kiye baat karein.</div>
+          <div id="captionSub" class="cap-sub" style="display:none;"></div>
+        </div>
+
+        <!-- LIVE VISUAL / CODE / DRAFT / OCR / MIND MAP CARD -->
+        <div id="visualCard">
+          <div class="vc-head">
+            <span id="vcTitle">📌 Live Card</span>
+            <button type="button" class="tiny-btn" id="closeVcBtn" style="background:none;border:none;color:#fff;cursor:pointer;">✕</button>
+          </div>
+          <div class="vc-body" id="vcBody"></div>
+          <textarea class="vc-edit" id="vcEdit" style="display:none;"></textarea>
+          <div class="vc-actions" id="vcActions"></div>
+        </div>
+
+        <!-- TAP-OR-TALK CHIPS, SOURCES & FEEDBACK -->
+        <div class="smart-row" id="smartRow"></div>
+      </section>
+    </main>
+
+    <!-- HANDS-FREE CONTROL DOCK -->
+    <footer class="control-dock">
+      <div class="dock-group dock-secondary">
+        <button type="button" class="dock-btn" id="camToggleBtn" title="Live Camera (C)">📷</button>
+        <button type="button" class="dock-btn" id="screenToggleBtn" title="Screen Share (S)">🖥️</button>
+        <button type="button" class="dock-btn" id="pauseBtn" title="Pause / Resume (P)">⏸️</button>
+      </div>
+
+      <button type="button" class="dock-mic-main" id="micMainBtn" title="Mic Mute / Push-to-Talk (Space)">🎙️</button>
+
+      <div class="dock-group">
+        <button type="button" class="dock-btn dock-secondary" id="outputSwitchBtn" title="Speaker / Quiet">🔊</button>
+        <button type="button" class="dock-end-btn" id="endCallBtn" title="End Call (Esc)">End</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Firebase Modular SDK v11.0.2 (Exact Match with home.html & login.html) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getRemoteConfig, fetchAndActivate, getValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-remote-config.js";
+
+    /* ============================================================
+       1. AUTO-FIT VIEWPORT + HARDWARE BACK KEY HANDLER
+       ============================================================ */
+    function syncViewport() {
+      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty("--app-height", `${Math.round(h)}px`);
+    }
+    syncViewport();
+    window.addEventListener("resize", syncViewport);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", syncViewport);
+
+    // Push dummy state so Real Android/Browser Back Key cleanly saves & exits to home.html
+    history.pushState({ dugdugLive: true }, "", window.location.href);
+    window.addEventListener("popstate", () => {
+      exitToHomeClean(true);
+    });
+
+    /* ============================================================
+       2. SAME FIREBASE VAULT CONFIG AS home.html & login.html
+       ============================================================ */
+    const _vault = Object.freeze({
+      d: {
+        a: "QUl6YVN5RHMxTE0ydDQzTHpHSGc3MG1rTTRKekJNanJQZGdoUE5V",
+        b: "cHJvamVjdC0wNjFhM2FjYy1iZWU4LTQ5YmEtOTBjLmZpcmViYXNlYXBwLmNvbQ==",
+        c: "cHJvamVjdC0wNjFhM2FjYy1iZWU4LTQ5YmEtOTBj",
+        d: "cHJvamVjdC0wNjFhM2FjYy1iZWU4LTQ5YmEtOTBjLmZpcmViYXNlc3RvcmFnZS5hcHA=",
+        e: "MjEzNDc1ODYyMDcx",
+        f: "MToyMTM0NzU4NjIwNzE6d2ViOmI1MmI2ZDZkZWVlOTI0M2M3NjQxYjI=",
+        g: "Ry1MUVdTNlI1OE5Q"
+      },
+      read(v) { return atob(v); }
+    });
+
+    const firebaseConfig = {
+      apiKey: _vault.read(_vault.d.a),
+      authDomain: _vault.read(_vault.d.b),
+      projectId: _vault.read(_vault.d.c),
+      storageBucket: _vault.read(_vault.d.d),
+      messagingSenderId: _vault.read(_vault.d.e),
+      appId: _vault.read(_vault.d.f),
+      measurementId: _vault.read(_vault.d.g)
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const remoteConfig = getRemoteConfig(app);
+    Object.keys(firebaseConfig).forEach((k) => { firebaseConfig[k] = null; });
+    remoteConfig.settings.minimumFetchIntervalMillis = 0;
+    remoteConfig.defaultConfig = { DUG_DUG_2: "" };
+
+    /* ============================================================
+       3. STATE & SHARED STORAGE KEYS (SYNCED WITH home.html)
+       ============================================================ */
+    const MODEL_FAST = ["openai/gpt-oss-20b", "llama-3.1-8b-instant", "llama-3.3-70b-versatile"];
+    const MODEL_DEEP = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b"];
+    const MODEL_VISION = ["meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3.8-27b"];
+
+    let currentUid = null;
+    let isGuest = false;
+    let GROQ_API_KEY = "";
+    let configPromise = null;
+
+    const params = new URLSearchParams(window.location.search);
+    let currentMode = params.get("mode") || localStorage.getItem("dugdug_live_mode") || "shanay"; // shanay | arohan | both
+    let currentLang = params.get("lang") || localStorage.getItem("dugdug_lang") || "auto"; // auto | hi | en
+    if (!["shanay", "arohan", "both"].includes(currentMode)) currentMode = "shanay";
+
+    let homeSettings = { theme: "dark", shanayName: "Shanaya", arohanName: "Arohan", byok: "", customInstructions: "", haptics: true };
+    let liveSettings = {
+      goal: "",
+      role: "dost",
+      accent: "hi-IN",
+      speed: 1.0,
+      pitch: 0,
+      interruptSens: "med",
+      thinkStyle: "backchannel",
+      ambience: "off",
+      ptt: false,
+      whisper: false,
+      driving: false,
+      dualCap: false,
+      kids: false,
+      saver: false,
+      proactive: false,
+      localOnly: false,
+      contrast: false,
+      customStop: "",
+      pronDict: ""
+    };
+
+    // Session & Context State
+    let priorChatContext = []; // Loaded from home.html active chat so AI remembers earlier chat!
+    let liveTurns = [];        // All turns of this live session (saved as a New Chat in home.html)
+    let savedLiveChatId = null;
+    let pinnedDocText = "";
+    let lastSpokenItems = [];
+    let liveBookmarks = [];
+    let capturedFrames = [];
+    let userSpeakMs = 0;
+    let aiSpeakMs = 0;
+    let userFillerCount = 0;
+    let sessionStartTs = Date.now();
+    let idleTimeoutId = null;
+    let proactiveIntervalId = null;
+    let callTimerId = null;
+    let pomoIntervalId = null;
+
+    // Runtime Flags
+    let isExiting = false;
+    let isPaused = false;
+    let isMuted = false;
+    let isIncognito = false;
+    let webSearchOn = false;
+    let captionsOn = true;
+    let liveDraftMode = false;
+    let orbVisualState = "listening"; // idle | listening | thinking | shanay | arohan | paused
+    let liveAudioLevel = 0.15;
+
+    // Audio / Speech / Camera Streams
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecognizing = false;
+    let isAiProcessing = false;
+    let isAiSpeaking = false;
+    let activeAbort = null;
+    let speechSessionId = 0;
+    let availableVoices = [];
+
+    let audioCtx = null;
+    let ambienceNode = null;
+    let mediaRecorder = null;
+    let recordedAudioChunks = [];
+    let camStream = null;
+    let screenStream = null;
+    let facingMode = "environment";
+    let torchOn = false;
+    let isFrozenDraw = false;
+    let hdFrameQuality = true;
+    let privacyBlurOn = false;
+    let isDrawingStroke = false;
+
+    const kChats = () => `dugdug_rich_chats_${currentUid}`;
+    const kLastChat = () => `dugdug_last_active_chat_${currentUid}`;
+    const kSettings = () => `dugdug_settings_${currentUid}`;
+    const kLiveSet = () => `dugdug_live_settings_${currentUid}`;
+    const kMemory = () => `dugdug_memory_vault_${currentUid}`;
+    const kStarred = () => `dugdug_starred_${currentUid}`;
+    const kReminders = () => `dugdug_reminders_${currentUid}`;
+    const kRecovery = () => `dugdug_live_recovery_${currentUid}`;
+
+    const liveShell = document.getElementById("liveShell");
+    const liveStage = document.getElementById("liveStage");
+    const visionPanel = document.getElementById("visionPanel");
+    const videoFeed = document.getElementById("videoFeed");
+    const pipCamFeed = document.getElementById("pipCamFeed");
+    const drawCanvas = document.getElementById("drawCanvas");
+    const drawCtx = drawCanvas.getContext("2d");
+    const plasmaIcon = document.getElementById("plasmaIcon");
+    const plasmaLabel = document.getElementById("plasmaLabel");
+    const liveStateText = document.getElementById("liveStateText");
+    const captionBox = document.getElementById("captionBox");
+    const captionMain = document.getElementById("captionMain");
+    const captionSub = document.getElementById("captionSub");
+    const visualCard = document.getElementById("visualCard");
+    const smartRow = document.getElementById("smartRow");
+
+    /* ============================================================
+       4. NEW UNIQUE LIQUID AURORA PLASMA ANIMATION (60 FPS CANVAS)
+       ============================================================ */
+    const pCanvas = document.getElementById("plasmaCanvas");
+    const pCtx = pCanvas.getContext("2d");
+    let animPhase = 0;
+
+    function getOrbPalette(state) {
+      if (state === "shanay") return ["#ff4da6", "#c084fc", "#f472b6"];
+      if (state === "arohan") return ["#00f0ff", "#2563eb", "#38bdf8"];
+      if (state === "thinking") return ["#fbbf24", "#a855f7", "#38bdf8"];
+      if (state === "paused") return ["#64748b", "#475569", "#94a3b8"];
+      return ["#00ffaa", "#00f0ff", "#7c3aed"]; // listening / idle
+    }
+
+    function drawLiquidPlasma() {
+      const w = pCanvas.width, h = pCanvas.height, cx = w / 2, cy = h / 2;
+      pCtx.clearRect(0, 0, w, h);
+
+      const cols = getOrbPalette(orbVisualState);
+      const speed = orbVisualState === "thinking" ? 0.065 : (orbVisualState === "shanay" || orbVisualState === "arohan") ? 0.05 : 0.025;
+      animPhase += speed;
+
+      const energy = (orbVisualState === "shanay" || orbVisualState === "arohan")
+        ? 0.42 + Math.abs(Math.sin(animPhase * 2.4)) * 0.45
+        : orbVisualState === "listening"
+          ? 0.16 + liveAudioLevel * 0.65
+          : orbVisualState === "thinking" ? 0.35 : 0.08;
+
+      // Ambient outer glow
+      const glow = pCtx.createRadialGradient(cx, cy, 40, cx, cy, 215);
+      glow.addColorStop(0, cols[0] + "66");
+      glow.addColorStop(0.55, cols[1] + "28");
+      glow.addColorStop(1, "transparent");
+      pCtx.fillStyle = glow;
+      pCtx.beginPath();
+      pCtx.arc(cx, cy, 215, 0, Math.PI * 2);
+      pCtx.fill();
+
+      // 3 Organic Morphing Liquid Ribbon Rings (distinct from Gemini's static circle)
+      for (let layer = 0; layer < 3; layer++) {
+        pCtx.beginPath();
+        const baseR = 112 + layer * 16 + energy * 18;
+        const pts = 72;
+        for (let i = 0; i <= pts; i++) {
+          const ang = (i / pts) * Math.PI * 2;
+          const wave1 = Math.sin(ang * (3 + layer) + animPhase * (1.2 + layer * 0.4)) * (8 + energy * 22);
+          const wave2 = Math.cos(ang * (5 - layer) - animPhase * 1.6) * (5 + energy * 14);
+          const r = baseR + wave1 + wave2;
+          const x = cx + Math.cos(ang) * r;
+          const y = cy + Math.sin(ang) * r;
+          if (i === 0) pCtx.moveTo(x, y);
+          else pCtx.lineTo(x, y);
+        }
+        pCtx.closePath();
+        const grad = pCtx.createLinearGradient(cx - 150, cy - 150, cx + 150, cy + 150);
+        grad.addColorStop(0, cols[layer % 3]);
+        grad.addColorStop(1, cols[(layer + 1) % 3]);
+        pCtx.strokeStyle = grad;
+        pCtx.lineWidth = layer === 0 ? 4.5 : 2.2;
+        pCtx.globalAlpha = layer === 0 ? 0.92 : 0.48;
+        pCtx.stroke();
+
+        if (layer === 0) {
+          const coreGrad = pCtx.createRadialGradient(cx - 34, cy - 34, 18, cx, cy, baseR + 20);
+          coreGrad.addColorStop(0, "rgba(255,255,255,0.48)");
+          coreGrad.addColorStop(0.35, cols[0] + "aa");
+          coreGrad.addColorStop(0.8, cols[1] + "bb");
+          coreGrad.addColorStop(1, "rgba(6,8,17,0.85)");
+          pCtx.fillStyle = coreGrad;
+          pCtx.globalAlpha = 0.88;
+          pCtx.fill();
+        }
+      }
+
+      pCtx.globalAlpha = 1;
+      // Decay simulated audio level softly
+      liveAudioLevel = Math.max(0.12, liveAudioLevel * 0.94);
+      requestAnimationFrame(drawLiquidPlasma);
+    }
+    requestAnimationFrame(drawLiquidPlasma);
+
+    function setVisualStatus(state, title, icon, badge) {
+      orbVisualState = state;
+      liveStateText.textContent = title;
+      plasmaIcon.textContent = icon;
+      plasmaLabel.textContent = badge;
+    }
+
+    /* ============================================================
+       5. AUDIO CUES, HAPTICS, AMBIENCE SYNTH & UTILITY
+       ============================================================ */
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._tid);
+      t._tid = setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    function playCue(type = "mic") {
+      if (homeSettings.haptics !== false) {
+        try { if (navigator.vibrate) navigator.vibrate(type === "barge" ? [15, 30, 15] : 10); } catch (_) {}
+      }
+      if (liveSettings.whisper) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = type === "mic" ? 560 : type === "think" ? 410 : type === "snap" ? 740 : 320;
+        g.gain.value = 0.032;
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.06);
+      } catch (_) {}
+    }
+
+    function setAmbience(type) {
+      try {
+        if (ambienceNode) { ambienceNode.stop(); ambienceNode.disconnect(); ambienceNode = null; }
+        if (type === "off") return;
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (type === "lofi") {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "triangle"; osc.frequency.value = 174;
+          g.gain.value = 0.015;
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(); ambienceNode = osc;
+        } else {
+          const bufSize = audioCtx.sampleRate * 2;
+          const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < bufSize; i++) {
+            const w = Math.random() * 2 - 1;
+            data[i] = type === "rain" ? (last = (last + 0.04 * w) / 1.04) * 0.45 : w * 0.06;
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf; src.loop = true;
+          const g = audioCtx.createGain(); g.gain.value = 0.06;
+          src.connect(g); g.connect(audioCtx.destination);
+          src.start(); ambienceNode = src;
+        }
+      } catch (_) {}
+    }
+
+    /* ============================================================
+       6. HUMAN-LIKE STREAMING VOICE ENGINE (ZERO EMOJI READING!)
+       ============================================================ */
+    function loadVoices() { if ("speechSynthesis" in window) availableVoices = window.speechSynthesis.getVoices() || []; }
+    loadVoices();
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = loadVoices;
+
+    function applyPronunciationDict(text) {
+      const raw = (liveSettings.pronDict || "").trim();
+      if (!raw) return text;
+      let out = text;
+      raw.split(",").forEach((pair) => {
+        const [k, v] = pair.split("=").map((s) => s?.trim());
+        if (k && v) out = out.replace(new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi"), v);
+      });
+      return out;
+    }
+
+    function cleanForSpeech(raw) {
+      return applyPronunciationDict(String(raw || ""))
+        .replace(/```[\s\S]*?```/g, " Screen par code card dikha diya hai. ")
+        .replace(/\[POINTER:[^\]]+\]/gi, "")
+        .replace(/\[CARD:[^\]]+\]/gi, "")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/https?:\/\/[^\s]+/g, "")
+        .replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0E\uFE0F\u200D]/gu, "")
+        .replace(/[*_~#>|•▪▫◆◇★☆✓✔✕✖→←↑↓↩↗]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function pickBestVoice(persona, langCode) {
+      if (!availableVoices.length) loadVoices();
+      if (!availableVoices.length) return { voice: null, exactGender: false };
+
+      const femaleHints = ["swara", "neerja", "lekha", "heera", "kalpana", "priya", "ananya", "samantha", "aria", "jenny", "zira", "female", "woman", "veena", "google हिन्दी"];
+      const maleHints = ["madhur", "prabhat", "hemant", "ravi", "rishi", "arjun", "guy", "davis", "daniel", "alex", "david", "mark", "male", "man"];
+      const target = persona === "arohan" ? maleHints : femaleHints;
+      const opp = persona === "arohan" ? femaleHints : maleHints;
+
+      let best = availableVoices[0], bestScore = -999;
+      for (const v of availableVoices) {
+        const n = (v.name || "").toLowerCase(), l = (v.lang || "").toLowerCase();
+        let s = 0;
+        if (langCode === "hi") s += l.startsWith("hi") ? 60 : l.includes("in") ? 35 : 0;
+        else s += l === "en-in" ? 60 : l.startsWith("en") ? 45 : 0;
+        if (n.includes("natural") || n.includes("neural") || n.includes("online")) s += 45;
+        if (n.includes("google")) s += 30;
+        if (target.some((h) => n.includes(h))) s += 55;
+        if (opp.some((h) => n.includes(h))) s -= 45;
+        if (s > bestScore) { bestScore = s; best = v; }
+      }
+      const exactGender = target.some((h) => (best.name || "").toLowerCase().includes(h));
+      return { voice: best, exactGender };
+    }
+
+    function stopAllSpeech() {
+      speechSessionId++;
+      isAiSpeaking = false;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    // Promise-based sentence speaker so streaming replies speak the VERY FIRST sentence immediately!
+    function speakSentence(sentence, persona, sessionToken) {
+      return new Promise((resolve) => {
+        if (sessionToken !== speechSessionId || isPaused || isExiting || liveSettings.whisper || !("speechSynthesis" in window)) {
+          return resolve();
+        }
+        const clean = cleanForSpeech(sentence);
+        if (!clean) return resolve();
+
+        isAiSpeaking = true;
+        const pName = persona === "arohan" ? (homeSettings.arohanName || "Arohan") : (homeSettings.shanayName || "Shanaya");
+        setVisualStatus(persona === "arohan" ? "arohan" : "shanay", `${pName} bol ${persona === "arohan" ? "raha" : "rahi"} hai...`, "🔊", pName.toUpperCase());
+
+        const isHi = /[\u0900-\u097F]/.test(clean) || currentLang === "hi";
+        const { voice, exactGender } = pickBestVoice(persona, isHi ? "hi" : "en");
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = isHi ? "hi-IN" : "en-IN";
+
+        // Ambient time awareness + Smart Pacing + User fine sliders
+        const hour = new Date().getHours();
+        const nightFactor = (hour >= 22 || hour < 6) ? -0.05 : 0;
+        utter.rate = Math.max(0.7, Math.min(1.8, (Number(liveSettings.speed) || 1.0) + nightFactor));
+        const basePitch = persona === "arohan" ? (exactGender ? 0.96 : 0.84) : (exactGender ? 1.03 : 1.12);
+        utter.pitch = Math.max(0.65, Math.min(1.45, basePitch + (Number(liveSettings.pitch) || 0)));
+        if (voice) utter.voice = voice;
+
+        const t0 = Date.now();
+        utter.onend = () => { aiSpeakMs += Date.now() - t0; resolve(); };
+        utter.onerror = () => resolve();
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    /* ============================================================
+       7. EXACT "EXIT" DETECTION, VOICE COMMANDS & BOTH-MODE ROUTER
+       ============================================================ */
+    // STRICT RULE: ONLY standalone "exit" exits! Never exits if "exit" is part of another sentence/question.
+    function isStrictExitCommand(rawText) {
+      const clean = rawText.toLowerCase().replace(/[.,!?;:'"()\-।]+/g, "").trim();
+      if (clean === "exit" || clean === "एग्जिट") return true;
+      const custom = (liveSettings.customStop || "").toLowerCase().trim();
+      if (custom && clean === custom) return true;
+      return false;
+    }
+
+    // In Both Mode: If user calls Shanaya -> ONLY Shanaya replies. If Arohan -> ONLY Arohan. Otherwise Shanaya FIRST, then Arohan!
+    function decideRespondingPersonas(userText) {
+      if (currentMode !== "both") return [currentMode];
+
+      const low = userText.toLowerCase();
+      const sCustom = (homeSettings.shanayName || "Shanaya").toLowerCase();
+      const aCustom = (homeSettings.arohanName || "Arohan").toLowerCase();
+
+      const mentionsShanaya = new RegExp(`\\b(shanaya|shanay|sanaya|${sCustom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})\\b|सनाया|शनया|शनय`, "i").test(low);
+      const mentionsArohan = new RegExp(`\\b(arohan|arhan|rohan|${aCustom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})\\b|आरोहन|अरहान`, "i").test(low);
+
+      if (mentionsShanaya && !mentionsArohan) return ["shanay"];
+      if (mentionsArohan && !mentionsShanaya) return ["arohan"];
+      return ["shanay", "arohan"]; // Sequential: Shanaya first, then Arohan
+    }
+
+    // Handle Hands-Free Voice Actions directly without wasting an API call
+    async function handleVoiceCommand(text) {
+      const low = text.toLowerCase().trim();
+
+      // 1. Exact Exit
+      if (isStrictExitCommand(text)) {
+        showToast("👋 Exit command detected — saving & returning...");
+        await exitToHomeClean(true);
+        return true;
+      }
+
+      // 2. Instant Replay (No API call!)
+      if (/^(repeat|repeat karo|dobara bolo|phir se bolo|phir bolo)$/i.test(low.replace(/[.,!?।]/g, ""))) {
+        if (lastSpokenItems.length) {
+          const tok = ++speechSessionId;
+          for (const it of lastSpokenItems) await speakSentence(it.text, it.persona, tok);
+          resumeListeningSafe();
+        } else showToast("Abhi koi pichhli line nahi hai");
+        return true;
+      }
+
+      // 3. Pause / Resume
+      if (/^(pause|hold karo|ruko|pause karo)$/i.test(low.replace(/[.,!?।]/g, ""))) {
+        togglePause(true);
+        return true;
+      }
+
+      // 4. Bookmark Current Moment
+      if (/(ye save kar lo|bookmark kar lo|highlight save)/i.test(low)) {
+        bookmarkLatestMoment();
+        return true;
+      }
+
+      // 5. Voice Memory Rule ("Hamesha yaad rakhna ...")
+      if (/(hamesha yaad rakhna|always remember)/i.test(low)) {
+        const rule = text.replace(/.*?(hamesha yaad rakhna|always remember)\s*/i, "").trim();
+        if (rule) {
+          addMemoryRule(rule);
+          const tok = ++speechSessionId;
+          await speakSentence("Theek hai, maine ye rule hamesha ke liye yaad rakh liya hai.", currentMode === "arohan" ? "arohan" : "shanay", tok);
+          resumeListeningSafe();
+          return true;
+        }
+      }
+
+      // 6. Camera / Screen Voice Control
+      if (/^(camera on|camera chalu karo|open camera)$/i.test(low)) { await startCamera(); resumeListeningSafe(); return true; }
+      if (/^(camera off|camera band karo)$/i.test(low)) { stopCamera(); resumeListeningSafe(); return true; }
+      if (/^(flip camera|camera ghuma do|back camera|front camera)$/i.test(low)) { await flipCamera(); resumeListeningSafe(); return true; }
+      if (/^(screen share|screen dikhao)$/i.test(low)) { await startScreenShare(); resumeListeningSafe(); return true; }
+
+      // 7. Quick Reminder / Open YouTube or Website
+      if (/(remind me|yaad dilana)/i.test(low)) {
+        const rems = JSON.parse(localStorage.getItem(kReminders()) || "[]");
+        rems.unshift({ text: text.slice(0, 120), time: new Date().toLocaleString() });
+        localStorage.setItem(kReminders(), JSON.stringify(rems.slice(0, 30)));
+        showToast("⏰ Reminder saved!");
+      }
+      if (/^open youtube/i.test(low)) { window.open("https://www.youtube.com", "_blank"); showToast("Opening YouTube"); resumeListeningSafe(); return true; }
+
+      // 8. Switch Mode via Voice
+      if (/^(both mode|dono se baat karni hai)$/i.test(low)) { setMode("both"); showToast("Both Mode ON"); resumeListeningSafe(); return true; }
+
+      return false;
+    }
+
+    /* ============================================================
+       8. REMOTE CONFIG + SMART GROQ STREAMING + LIVE WEB SEARCH
+       ============================================================ */
+    async function loadGroqKey() {
+      try {
+        await fetchAndActivate(remoteConfig);
+        const g = getValue(remoteConfig, "DUG_DUG_2").asString().trim();
+        if (g) GROQ_API_KEY = g;
+      } catch (_) {}
+      return getActiveKey();
+    }
+
+    function getActiveKey() {
+      return (homeSettings.byok && homeSettings.byok.trim()) ? homeSettings.byok.trim() : GROQ_API_KEY;
+    }
+
+    async function quickWebSearch(q) {
+      if (!webSearchOn) return { ctx: "", sources: [] };
+      const sources = [];
+      let ctx = "";
+      try {
+        const host = currentLang === "en" ? "en" : "hi";
+        const r = await fetch(`https://${host}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&utf8=&format=json&origin=*&srlimit=2`);
+        if (r.ok) {
+          const d = await r.json();
+          (d?.query?.search || []).forEach((h) => {
+            ctx += `\n[Web: ${h.title}] ${h.snippet.replace(/<[^>]+>/g, "")}`;
+            sources.push({ title: h.title, url: `https://${host}.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, "_"))}` });
+          });
+        }
+      } catch (_) {}
+      return { ctx, sources };
+    }
+
+    function buildLiveSystemPrompt(persona, isBoth, userText) {
+      const sName = homeSettings.shanayName || "Shanaya";
+      const aName = homeSettings.arohanName || "Arohan";
+      const myName = persona === "arohan" ? aName : sName;
+      const memories = JSON.parse(localStorage.getItem(kMemory()) || "[]");
+
+      const gender = persona === "arohan"
+        ? `Tumhara naam sirf ${aName} hai. Tum ek smart, confident ladke (male) ki tarah natural insaan jaisi baat karte ho (Hindi me pulling use karo).`
+        : `Tumhara naam sirf ${sName} hai. Tum ek smart, friendly, warm ladki (female) ki tarah natural insaan jaisi baat karti ho (Hindi me streeling use karo).`;
+
+      const langRule = currentLang === "en"
+        ? "Reply in clear, natural conversational English."
+        : currentLang === "hi"
+          ? "Natural Hindi ya Hinglish me sidha insaan jaisa jawab do."
+          : "User jis language (Hindi, English ya Hinglish) me bole, usi language me natural human ki tarah jawab do.";
+
+      const roleHints = {
+        dost: "Dost ki tarah friendly aur natural baat karo.",
+        study: "Strict par helpful Study Coach bano. Concepts clear karo aur short tricks batao.",
+        interview: "Mock Interviewer bano. Ek sawal poocho, user ke jawab par short feedback do aur agla sawal poocho.",
+        coder: "Direct clean code aur exact bug fix batao. Code ko ```code``` block me rakho.",
+        english: "English Speaking Coach bano. Natural English me reply do aur agar user ne grammar mistake ki ho to gently 1 line tip do.",
+        interpreter: "Live Two-Way Translator bano! Agar user Hindi me bole to sirf English translation bolo; agar English me bole to sirf Hindi translation bolo.",
+        step: "Guided Step-by-Step mode hai: Sirf EK step batao aur ruk jao, user ke 'Next' ya 'Done' bolne par agla step batao."
+      };
+
+      const hour = new Date().getHours();
+      const timeVibe = (hour >= 22 || hour < 6) ? "Abhi late night hai, calm aur short raho." : "";
+      const kidsRule = liveSettings.kids ? "Strictly safe, extra polite, kids-friendly simple language use karo." : "";
+      const draftRule = liveDraftMode ? "User bolkar draft likhwa raha hai — clean ready-to-copy draft banao." : "";
+      const goalRule = liveSettings.goal ? `Session Goal: ${liveSettings.goal}.` : "";
+      const memRule = memories.length ? `User Permanent Rules: ${memories.join(" | ")}.` : "";
+      const pinRule = pinnedDocText ? `Pinned Reference Material:\n${pinnedDocText.slice(0, 3000)}` : "";
+      const bothRule = isBoth
+        ? (persona === "shanay" ? "Both mode: pehle tum apna crisp creative/friendly point (2-3 lines) bolo." : "Both mode: ab tum apna alag logical/practical point (2-3 lines) bolo.")
+        : "";
+
+      const coreRules = [
+        "LIVE VOICE RULES:",
+        `1. Naam poochhne par sirf "${myName}" batao.`,
+        "2. User ke message ka asli intent samjho — 'hi/hii/hello' par uska matlab mat samjhao, seedha natural greet karo.",
+        "3. Live voice call hai isliye jawab short (2-4 natural spoken sentences), clear aur conversational rakho; jab tak code/list zaroori na ho, emojis mat lagao.",
+        "4. User ke emotion/tone (excited, confused, tired) ko samajhkar apna andaaz adjust karo.",
+        "5. Camera/Screen dikhane par agar kisi specific jagah ishara karna ho to end me [POINTER:50,50:Label] likh sakte ho."
+      ].join(" ");
+
+      return `${gender} ${langRule} ${coreRules} ${roleHints[liveSettings.role] || ""} ${timeVibe} ${kidsRule} ${draftRule} ${goalRule} ${memRule} ${bothRule} ${homeSettings.customInstructions || ""} ${pinRule}`;
+    }
+
+    // Stream Groq + Speak Sentences in Real Time (Low-Latency!)
+    async function streamAndSpeakPersona(persona, userContent, historyMsgs, isBoth, isImage, sessionToken, signal) {
+      const apiKey = getActiveKey();
+      const isComplex = /code|error|math|solve|calculate|explain|compare|debug|proof|diagram/i.test(typeof userContent === "string" ? userContent : "");
+      const models = isImage ? MODEL_VISION : (isComplex || persona === "arohan" ? MODEL_DEEP : MODEL_FAST);
+
+      let fullReply = "";
+      let spokenCursor = 0;
+      let speakChain = Promise.resolve();
+      let lastErr = null;
+
+      for (const model of models) {
+        try {
+          const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            signal,
+            headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model,
+              stream: true,
+              temperature: persona === "shanay" ? 0.65 : 0.5,
+              messages: [{ role: "system", content: buildLiveSystemPrompt(persona, isBoth, "") }, ...historyMsgs, { role: "user", content: userContent }]
+            })
+          });
+
+          if (!res.ok) {
+            const ej = await res.json().catch(() => ({}));
+            lastErr = new Error(ej?.error?.message || `HTTP ${res.status}`);
+            if (/decommissioned|not found|model/i.test(lastErr.message)) continue;
+            throw lastErr;
+          }
+
+          const reader = res.body.getReader();
+          const dec = new TextDecoder("utf-8");
+          let buf = "";
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            const lines = buf.split("\n");
+            buf = lines.pop() || "";
+
+            for (const line of lines) {
+              const tr = line.trim();
+              if (!tr.startsWith("data:")) continue;
+              const p = tr.slice(5).trim();
+              if (p === "[DONE]") break;
+              try {
+                const delta = JSON.parse(p).choices?.[0]?.delta?.content;
+                if (delta) {
+                  fullReply += delta;
+                  updateCaption(fullReply, persona);
+
+                  // Stream sentence-by-sentence directly into TTS!
+                  const pending = fullReply.slice(spokenCursor);
+                  const sentMatch = pending.match(/^([\s\S]*?[.!?।\n])(?:\s|$)/);
+                  if (sentMatch && sentMatch[1].trim().length >= 8) {
+                    const chunkToSpeak = sentMatch[1].trim();
+                    spokenCursor += sentMatch[0].length;
+                    speakChain = speakChain.then(() => speakSentence(chunkToSpeak, persona, sessionToken));
+                  }
+                }
+              } catch (_) {}
+            }
+          }
+
+          // Speak remaining tail
+          const tail = fullReply.slice(spokenCursor).trim();
+          if (tail) speakChain = speakChain.then(() => speakSentence(tail, persona, sessionToken));
+          await speakChain;
+          return fullReply.trim();
+        } catch (err) {
+          if (err.name === "AbortError") throw err;
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("AI reply failed");
+    }
+
+    /* ============================================================
+       9. CORE LIVE CONVERSATION TURN (Context Sync + Sequential Both!)
+       ============================================================ */
+    async function processUserSpeech(rawText, attachedFrameDataUrl = null) {
+      const text = (rawText || "").trim();
+      if (!text && !attachedFrameDataUrl) return;
+      resetIdleTimer();
+
+      // Count filler words for speaking feedback scorecard
+      const fillers = text.match(/\b(um+|uh+|like|matlab|actually)\b/gi);
+      if (fillers) userFillerCount += fillers.length;
+
+      // Check hands-free commands (including strict "Exit")
+      if (!attachedFrameDataUrl && await handleVoiceCommand(text)) return;
+
+      // Interrupt any ongoing speech/request cleanly
+      stopAllSpeech();
+      if (activeAbort) activeAbort.abort();
+      stopRecognitionTemp();
+
+      // Offline fallback if no internet
+      if (!navigator.onLine) {
+        const offlineMsg = "Internet abhi offline hai. Aapke saved notes aur basic commands device par chal rahe hain — internet aate hi main reconnect ho jaungi.";
+        updateCaption(offlineMsg, "shanay");
+        const tok = ++speechSessionId;
+        await speakSentence(offlineMsg, "shanay", tok);
+        resumeListeningSafe();
+        return;
+      }
+
+      if (!getActiveKey()) {
+        if (configPromise) await configPromise;
+        if (!getActiveKey()) await loadGroqKey();
+      }
+      if (!getActiveKey()) {
+        showToast("API Key load nahi hui!");
+        resumeListeningSafe();
+        return;
+      }
+
+      isAiProcessing = true;
+      activeAbort = new AbortController();
+      const mySpeechToken = ++speechSessionId;
+
+      setVisualStatus("thinking", "Soch rahe hain...", "✨", "THINKING");
+      if (liveSettings.thinkStyle === "chime") playCue("think");
+      else if (liveSettings.thinkStyle === "backchannel" && !liveSettings.whisper) {
+        const bc = currentMode === "arohan" ? "Achha, dekhte hain..." : "Hmm, samajh gayi...";
+        speakSentence(bc, currentMode === "arohan" ? "arohan" : "shanay", mySpeechToken);
+      }
+
+      // Auto-capture current camera/screen frame if vision is active & user didn't pass a custom frame
+      let frameUrl = attachedFrameDataUrl;
+      if (!frameUrl && (camStream || screenStream) && !privacyBlurOn) {
+        frameUrl = captureCurrentFrame(false);
+      }
+
+      // Build unified context: previous home.html chat context + current live turns
+      const combinedHistory = [
+        ...priorChatContext.slice(-6),
+        ...liveTurns.slice(-8).map((t) => ({ role: t.r === "u" ? "user" : "assistant", content: t.c }))
+      ];
+
+      liveTurns.push({ r: "u", c: text || "Camera/Screen dikhaya", ts: Date.now() });
+      checkpointRecovery();
+
+      const { ctx: webCtx, sources } = await quickWebSearch(text);
+      const personas = decideRespondingPersonas(text);
+      const isBoth = personas.length === 2;
+      const dualId = isBoth ? "dl_" + Date.now() : "";
+
+      const finalPrompt = (text || "Screen ya camera mein jo dikh raha hai use clear samjhao.") + (webCtx ? `\n\n[Live Web]:${webCtx}` : "");
+      const userContent = frameUrl
+        ? [{ type: "text", text: finalPrompt }, { type: "image_url", image_url: { url: frameUrl } }]
+        : finalPrompt;
+
+      lastSpokenItems = [];
+
+      try {
+        // SEQUENTIAL EXECUTION: In Both mode, Shanaya speaks FIRST, then Arohan speaks SECOND!
+        for (const p of personas) {
+          if (activeAbort.signal.aborted || isExiting) break;
+
+          // If Arohan is speaking second, include Shanaya's reply so he adds a fresh perspective
+          const turnHistory = [...combinedHistory];
+          if (isBoth && p === "arohan" && lastSpokenItems.length) {
+            turnHistory.push({ role: "user", content: finalPrompt });
+            turnHistory.push({ role: "assistant", content: `[Shanaya said]: ${lastSpokenItems[0].text}` });
+          }
+
+          const reply = await streamAndSpeakPersona(
+            p,
+            userContent,
+            turnHistory,
+            isBoth,
+            Boolean(frameUrl),
+            mySpeechToken,
+            activeAbort.signal
+          );
+
+          if (!reply) continue;
+          lastSpokenItems.push({ persona: p, text: reply });
+          liveTurns.push({ r: "a", m: p, c: reply, dualId, sources, ts: Date.now() });
+          checkpointRecovery();
+          inspectVisualCardAndPointer(reply, sources);
+        }
+
+        // Dual-language caption translation if enabled
+        if (liveSettings.dualCap && lastSpokenItems.length) {
+          captionSub.style.display = "block";
+          captionSub.textContent = "🌐 Dual-Caption active (Tap Translate in Chat for full bilingual view)";
+        }
+
+        // Persist incrementally into home.html localStorage so nothing is ever lost!
+        persistLiveSessionToHomeChats(false);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          showToast("Network/AI error — retrying...");
+          updateCaption("Connection error: " + err.message, "shanay");
+        }
+      } finally {
+        isAiProcessing = false;
+        isAiSpeaking = false;
+        if (!isPaused && !isMuted && !isExiting && !liveSettings.ptt) {
+          resumeListeningSafe();
+        } else if (!isExiting) {
+          setVisualStatus(isPaused ? "paused" : "idle", isPaused ? "Call Paused" : "Tap Orb to Speak", isPaused ? "⏸️" : "🎙️", isPaused ? "PAUSED" : "READY");
+        }
+      }
+    }
+
+    function updateCaption(text, persona) {
+      const display = cleanForSpeech(text) || text;
+      const pName = persona === "arohan" ? (homeSettings.arohanName || "Arohan") : (homeSettings.shanayName || "Shanaya");
+      captionMain.textContent = `${pName}: ${display}`;
+      captionBox.scrollTop = captionBox.scrollHeight;
+    }
+
+    // Show Live Visual Cards (Code / Draft / Steps / Pointer / Source Chips / Tap-or-Talk Chips)
+    function inspectVisualCardAndPointer(reply, sources = []) {
+      // AI Visual Pointer: [POINTER:50,50:Label]
+      const ptr = reply.match(/\[POINTER:(\d+),(\d+):([^\]]+)\]/i);
+      const ptrEl = document.getElementById("aiPointer");
+      if (ptr && visionPanel.classList.contains("active")) {
+        ptrEl.style.left = Math.min(90, Math.max(10, Number(ptr[1]))) + "%";
+        ptrEl.style.top = Math.min(90, Math.max(10, Number(ptr[2]))) + "%";
+        document.getElementById("aiPointerLabel").textContent = ptr[3].trim();
+        ptrEl.style.display = "block";
+        setTimeout(() => (ptrEl.style.display = "none"), 6500);
+      }
+
+      const codeMatch = reply.match(/```[a-zA-Z0-9_-]*\n([\s\S]*?)```/);
+      if (codeMatch || liveDraftMode || liveSettings.role === "step") {
+        const content = codeMatch ? codeMatch[1].trim() : reply;
+        showVisualCard(
+          liveDraftMode ? "📝 Live Editable Draft" : codeMatch ? "💻 Live Code Pad" : "✅ Guided Step",
+          content,
+          liveDraftMode
+        );
+      }
+
+      // Populate Tap-or-Talk Chips + Source Fact-Check Badges + Quick Feedback
+      smartRow.innerHTML = "";
+      (sources || []).forEach((s) => {
+        const a = document.createElement("a");
+        a.className = "tap-chip source"; a.href = s.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.textContent = "🔗 " + s.title;
+        smartRow.appendChild(a);
+      });
+
+      const quickOpts = liveSettings.role === "step"
+        ? ["Done, Next Step", "Repeat Step"]
+        : ["Aur simple batao", "Example do"];
+      quickOpts.forEach((opt) => {
+        const b = document.createElement("button");
+        b.className = "tap-chip"; b.textContent = opt;
+        b.onclick = () => processUserSpeech(opt);
+        smartRow.appendChild(b);
+      });
+
+      ["👍", "👎"].forEach((fb) => {
+        const b = document.createElement("button");
+        b.className = "tap-chip"; b.textContent = fb;
+        b.onclick = () => showToast(fb === "👍" ? "Thanks for feedback 👍" : "Noted — improving reply");
+        smartRow.appendChild(b);
+      });
+    }
+
+    function showVisualCard(title, content, editable = false) {
+      document.getElementById("vcTitle").textContent = title;
+      const body = document.getElementById("vcBody");
+      const edit = document.getElementById("vcEdit");
+      const acts = document.getElementById("vcActions");
+
+      body.style.display = editable ? "none" : "block";
+      edit.style.display = editable ? "block" : "none";
+      if (editable) edit.value = content; else body.textContent = content;
+
+      acts.innerHTML = "";
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "set-btn"; copyBtn.textContent = "📋 Copy";
+      copyBtn.onclick = () => {
+        navigator.clipboard?.writeText(editable ? edit.value : content);
+        showToast("Copied ✓");
+      };
+      acts.appendChild(copyBtn);
+      visualCard.classList.add("show");
+    }
+
+    /* ============================================================
+       10. CONTINUOUS HANDS-FREE SPEECH RECOGNITION + BARGE-IN + AUTO-RECONNECT
+       ============================================================ */
+    function stopRecognitionTemp() {
+      isRecognizing = false;
+      try { if (recognition) { recognition.onend = null; recognition.abort(); } } catch (_) {}
+    }
+
+    function resumeListeningSafe() {
+      if (isPaused || isMuted || isExiting || liveSettings.ptt) return;
+      setTimeout(startListeningLoop, 220);
+    }
+
+    function startListeningLoop() {
+      if (isPaused || isMuted || isExiting || isRecognizing) return;
+      if (!SpeechRecognition) {
+        setVisualStatus("idle", "Browser Voice Support Nahi Hai (Chrome use karein)", "⚠️", "NO MIC");
+        return;
+      }
+
+      try { if (recognition) { recognition.onend = null; recognition.abort(); } } catch (_) {}
+
+      recognition = new SpeechRecognition();
+      recognition.lang = currentLang === "en" ? "en-IN" : (liveSettings.accent || "hi-IN");
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      let finalChunk = "";
+      let heardAt = 0;
+
+      recognition.onstart = () => {
+        isRecognizing = true;
+        if (!isAiSpeaking && !isAiProcessing) {
+          const pName = currentMode === "arohan" ? (homeSettings.arohanName || "Arohan") : currentMode === "both" ? "Shanaya & Arohan" : (homeSettings.shanayName || "Shanaya");
+          setVisualStatus("listening", `${pName} sun ${currentMode === "arohan" ? "raha" : currentMode === "both" ? "rahe" : "rahi"} hai...`, "🎙️", "LISTENING");
+        }
+      };
+
+      recognition.onresult = (event) => {
+        if (!heardAt) heardAt = Date.now();
+        liveAudioLevel = 0.85;
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalChunk += t;
+          else interim += t;
+        }
+        const liveStr = (finalChunk || interim).trim();
+
+        // BARGE-IN: If user speaks while AI is speaking, interrupt based on sensitivity!
+        const minLen = liveSettings.interruptSens === "high" ? 2 : liveSettings.interruptSens === "low" ? 10 : 4;
+        if ((isAiSpeaking || isAiProcessing) && liveStr.length >= minLen) {
+          playCue("barge");
+          stopAllSpeech();
+          if (activeAbort) activeAbort.abort();
+        }
+
+        if (liveStr) captionMain.textContent = "Aap: " + liveStr;
+      };
+
+      recognition.onerror = (e) => {
+        isRecognizing = false;
+        if (isExiting || isPaused || isMuted) return;
+        if (e.error === "not-allowed") {
+          isMuted = true;
+          document.getElementById("micMainBtn").classList.add("muted");
+          setVisualStatus("paused", "Mic Permission Allow Karein", "🚫", "BLOCKED");
+          return;
+        }
+        // Auto-Reconnect on network/no-speech errors
+        if (!liveSettings.ptt) setTimeout(startListeningLoop, 550);
+      };
+
+      recognition.onend = () => {
+        isRecognizing = false;
+        if (heardAt) userSpeakMs += Math.min(20000, Date.now() - heardAt);
+        const spoken = finalChunk.trim();
+        if (spoken) {
+          processUserSpeech(spoken);
+        } else if (!isPaused && !isMuted && !isExiting && !isAiProcessing && !isAiSpeaking && !liveSettings.ptt) {
+          setTimeout(startListeningLoop, 320);
+        }
+      };
+
+      try { recognition.start(); } catch (_) { isRecognizing = false; }
+    }
+
+    function resetIdleTimer() {
+      clearTimeout(idleTimeoutId);
+      idleTimeoutId = setTimeout(() => {
+        if (!isPaused && !isExiting && !isAiSpeaking) {
+          togglePause(true);
+          showToast("⏳ 3 min silence — Mic auto-paused");
+        }
+      }, 180000); // 3 minutes idle timeout
+    }
+
+    /* ============================================================
+       11. LIVE CAMERA VISION, SCREEN SHARE, FREEZE & DRAW, OCR & QR
+       ============================================================ */
+    async function startCamera() {
+      try {
+        const constraints = {
+          video: {
+            facingMode,
+            width: { ideal: liveSettings.saver ? 640 : hdFrameQuality ? 1280 : 800 },
+            height: { ideal: liveSettings.saver ? 480 : hdFrameQuality ? 720 : 600 }
+          },
+          audio: false
+        };
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        if (screenStream) {
+          // Dual-View: Screen in main + Camera in PiP!
+          camStream = stream;
+          pipCamFeed.srcObject = stream;
+          pipCamFeed.classList.add("active");
+        } else {
+          stopCamera();
+          camStream = stream;
+          videoFeed.srcObject = stream;
+          visionPanel.classList.add("active");
+          liveStage.classList.add("split-active");
+        }
+        document.getElementById("camToggleBtn").classList.add("on");
+        playCue("snap");
+        setupZoomControl(stream);
+        setupProactiveHints();
+      } catch (err) {
+        showToast("Camera open nahi hua: " + err.message);
+      }
+    }
+
+    function stopCamera() {
+      if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
+      pipCamFeed.classList.remove("active");
+      document.getElementById("camToggleBtn").classList.remove("on");
+      document.getElementById("camZoomSlider").style.display = "none";
+      if (!screenStream) {
+        visionPanel.classList.remove("active");
+        liveStage.classList.remove("split-active");
+      }
+      clearInterval(proactiveIntervalId);
+    }
+
+    async function flipCamera() {
+      facingMode = facingMode === "environment" ? "user" : "environment";
+      if (camStream) { stopCamera(); await startCamera(); }
+    }
+
+    async function toggleTorch() {
+      if (!camStream) return showToast("Pehle Camera ON karein");
+      const track = camStream.getVideoTracks()[0];
+      try {
+        torchOn = !torchOn;
+        await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+        document.getElementById("torchBtn").classList.toggle("on", torchOn);
+      } catch (_) { showToast("Is device/browser me flashlight supported nahi hai"); }
+    }
+
+    function setupZoomControl(stream) {
+      const track = stream.getVideoTracks()[0];
+      const caps = track.getCapabilities ? track.getCapabilities() : {};
+      const slider = document.getElementById("camZoomSlider");
+      if (caps.zoom) {
+        slider.min = caps.zoom.min || 1;
+        slider.max = Math.min(5, caps.zoom.max || 3);
+        slider.value = caps.zoom.min || 1;
+        slider.style.display = "block";
+        slider.oninput = () => track.applyConstraints({ advanced: [{ zoom: Number(slider.value) }] }).catch(() => {});
+      }
+    }
+
+    async function startScreenShare() {
+      if (screenStream) { stopScreenShare(); return; }
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        if (camStream) {
+          pipCamFeed.srcObject = camStream;
+          pipCamFeed.classList.add("active");
+        }
+        videoFeed.srcObject = screenStream;
+        visionPanel.classList.add("active");
+        liveStage.classList.add("split-active");
+        document.getElementById("screenToggleBtn").classList.add("on");
+        screenStream.getVideoTracks()[0].onended = stopScreenShare;
+      } catch (_) { showToast("Screen share cancelled"); }
+    }
+
+    function stopScreenShare() {
+      if (screenStream) { screenStream.getTracks().forEach((t) => t.stop()); screenStream = null; }
+      document.getElementById("screenToggleBtn").classList.remove("on");
+      if (camStream) {
+        pipCamFeed.classList.remove("active");
+        videoFeed.srcObject = camStream;
+      } else {
+        visionPanel.classList.remove("active");
+        liveStage.classList.remove("split-active");
+      }
+    }
+
+    function captureCurrentFrame(addToStrip = true) {
+      if (!videoFeed.videoWidth) return null;
+      const c = document.createElement("canvas");
+      const maxW = liveSettings.saver ? 512 : hdFrameQuality ? 1024 : 640;
+      const scale = Math.min(1, maxW / videoFeed.videoWidth);
+      c.width = Math.round(videoFeed.videoWidth * scale);
+      c.height = Math.round(videoFeed.videoHeight * scale);
+      const ctx = c.getContext("2d");
+      ctx.drawImage(videoFeed, 0, 0, c.width, c.height);
+      if (isFrozenDraw) ctx.drawImage(drawCanvas, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", liveSettings.saver ? 0.55 : 0.78);
+
+      if (addToStrip) {
+        capturedFrames.unshift(dataUrl);
+        capturedFrames = capturedFrames.slice(0, 8);
+        renderFrameStrip();
+      }
+      return dataUrl;
+    }
+
+    function renderFrameStrip() {
+      const strip = document.getElementById("frameStrip");
+      strip.innerHTML = "";
+      capturedFrames.forEach((src) => {
+        const img = document.createElement("img");
+        img.className = "frame-thumb"; img.src = src; img.title = "Tap to ask about this frame";
+        img.onclick = () => processUserSpeech("Is purane captured frame ke baare mein detail batao.", src);
+        strip.appendChild(img);
+      });
+    }
+
+    // Freeze & Draw (Circle-to-Ask)
+    function resizeDrawCanvas() {
+      drawCanvas.width = visionPanel.clientWidth || 320;
+      drawCanvas.height = visionPanel.clientHeight || 240;
+    }
+    function toggleFreezeDraw() {
+      isFrozenDraw = !isFrozenDraw;
+      document.getElementById("freezeDrawBtn").classList.toggle("on", isFrozenDraw);
+      document.getElementById("clearDrawBtn").style.display = isFrozenDraw ? "inline-flex" : "none";
+      drawCanvas.classList.toggle("drawing", isFrozenDraw);
+      if (isFrozenDraw) {
+        videoFeed.pause();
+        resizeDrawCanvas();
+        showToast("✏️ Screen frozen — kisi part par circle banakar Snap & Explain dabayein!");
+      } else {
+        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        videoFeed.play().catch(() => {});
+      }
+    }
+
+    function getCanvasPos(e) {
+      const r = drawCanvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+    }
+    drawCanvas.addEventListener("pointerdown", (e) => {
+      if (!isFrozenDraw) return;
+      isDrawingStroke = true;
+      const p = getCanvasPos(e);
+      drawCtx.strokeStyle = "#00f0ff"; drawCtx.lineWidth = 4; drawCtx.lineCap = "round";
+      drawCtx.beginPath(); drawCtx.moveTo(p.x, p.y);
+    });
+    drawCanvas.addEventListener("pointermove", (e) => {
+      if (!isDrawingStroke) return;
+      const p = getCanvasPos(e);
+      drawCtx.lineTo(p.x, p.y); drawCtx.stroke();
+    });
+    window.addEventListener("pointerup", () => (isDrawingStroke = false));
+
+    function setupProactiveHints() {
+      clearInterval(proactiveIntervalId);
+      if (!liveSettings.proactive) return;
+      proactiveIntervalId = setInterval(() => {
+        if ((camStream || screenStream) && !isAiProcessing && !isAiSpeaking && !isPaused) {
+          showToast("💡 Proactive Hint: Kisi error ya step par madad chahiye toh 'Snap & Explain' bolein!");
+        }
+      }, 45000);
+    }
+
+    /* ============================================================
+       12. SAVE TO NEW CHAT IN home.html + CRASH RECOVERY + POST-CALL RECAP
+       ============================================================ */
+    function checkpointRecovery() {
+      if (isIncognito || !currentUid) return;
+      try {
+        sessionStorage.setItem(kRecovery(), JSON.stringify({ ts: Date.now(), turns: liveTurns, mode: currentMode }));
+      } catch (_) {}
+    }
+
+    function persistLiveSessionToHomeChats(showFeedback = false) {
+      if (isIncognito || !currentUid || !liveTurns.length) return;
+      try {
+        const allChats = JSON.parse(localStorage.getItem(kChats()) || "[]");
+        const firstUser = liveTurns.find((t) => t.r === "u")?.c || "Live Conversation";
+        const title = `🎙️ Live: ${firstUser.slice(0, 26)}`;
+
+        // Auto-Chaptering header for transcript
+        const duration = document.getElementById("timerText").textContent;
+        const formattedMsgs = liveTurns.map((t) => ({
+          r: t.r,
+          m: t.m || "shanay",
+          c: t.c,
+          dualId: t.dualId || "",
+          sources: t.sources || [],
+          ts: t.ts || Date.now()
+        }));
+
+        if (!savedLiveChatId) {
+          savedLiveChatId = "live_" + Date.now().toString(36);
+          allChats.unshift({
+            id: savedLiveChatId,
+            title,
+            folder: liveSettings.role === "study" ? "Study" : liveSettings.role === "coder" ? "Coding" : "Personal",
+            pinned: false,
+            mode: currentMode,
+            updatedAt: Date.now(),
+            metaNote: `Live Call (${duration})`,
+            messages: formattedMsgs
+          });
+        } else {
+          const idx = allChats.findIndex((c) => c.id === savedLiveChatId);
+          if (idx >= 0) {
+            allChats[idx].messages = formattedMsgs;
+            allChats[idx].updatedAt = Date.now();
+          } else {
+            allChats.unshift({ id: savedLiveChatId, title, folder: "Personal", pinned: false, mode: currentMode, updatedAt: Date.now(), messages: formattedMsgs });
+          }
+        }
+
+        localStorage.setItem(kChats(), JSON.stringify(allChats));
+        localStorage.setItem(kLastChat(), savedLiveChatId);
+        sessionStorage.removeItem(kRecovery());
+        if (showFeedback) showToast("💾 New Chat me save ho gaya ✓");
+      } catch (_) {}
+    }
+
+    async function exitToHomeClean(saveFirst = true) {
+      if (isExiting) return;
+      isExiting = true;
+      stopAllSpeech();
+      stopRecognitionTemp();
+      stopCamera();
+      stopScreenShare();
+      setAmbience("off");
+      clearInterval(callTimerId);
+      clearInterval(pomoIntervalId);
+      clearTimeout(idleTimeoutId);
+      if (activeAbort) activeAbort.abort();
+      if (saveFirst) persistLiveSessionToHomeChats(false);
+      window.location.replace("home.html");
+    }
+
+    function openPostCallBar() {
+      stopAllSpeech();
+      stopRecognitionTemp();
+      const totalSpeak = Math.max(1, userSpeakMs + aiSpeakMs);
+      const userPct = Math.round((userSpeakMs / totalSpeak) * 100);
+      const aiPct = 100 - userPct;
+      const dur = document.getElementById("timerText").textContent;
+      document.getElementById("postCallStats").innerHTML =
+        `⏱️ Duration: <strong>${dur}</strong> • 💬 Turns: <strong>${liveTurns.length}</strong><br/>` +
+        `🗣️ Talk-Time Ratio: You <strong>${userPct}%</strong> vs AI <strong>${aiPct}%</strong> • Filler words: <strong>${userFillerCount}</strong>`;
+      document.getElementById("postCallModal").classList.add("open");
+    }
+
+    /* ============================================================
+       13. MEMORY VAULT, BOOKMARKS, MEDIA SESSION (EARBUDS) & BINDINGS
+       ============================================================ */
+    function renderMemoryVault() {
+      const el = document.getElementById("memoryList");
+      const arr = JSON.parse(localStorage.getItem(kMemory()) || "[]");
+      el.innerHTML = arr.length ? "" : `<div style="font-size:0.76rem;color:var(--muted);">Abhi koi permanent rule saved nahi hai.</div>`;
+      arr.forEach((m, i) => {
+        const row = document.createElement("div");
+        row.className = "set-row";
+        row.style.cssText = "padding:7px 9px;border-radius:10px;background:rgba(128,128,128,0.12);";
+        row.innerHTML = `<span style="flex:1;">${m}</span>`;
+        const del = document.createElement("button");
+        del.className = "set-btn danger"; del.textContent = "✕"; del.style.padding = "3px 7px";
+        del.onclick = () => { arr.splice(i, 1); localStorage.setItem(kMemory(), JSON.stringify(arr)); renderMemoryVault(); };
+        row.appendChild(del);
+        el.appendChild(row);
+      });
+    }
+
+    function addMemoryRule(rule) {
+      const arr = JSON.parse(localStorage.getItem(kMemory()) || "[]");
+      if (!arr.includes(rule)) arr.unshift(rule);
+      localStorage.setItem(kMemory(), JSON.stringify(arr.slice(0, 30)));
+      renderMemoryVault();
+    }
+
+    function bookmarkLatestMoment() {
+      const last = liveTurns[liveTurns.length - 1];
+      if (!last) return showToast("Abhi koi moment nahi hai");
+      const arr = JSON.parse(localStorage.getItem(kStarred()) || "[]");
+      arr.unshift({ persona: "Live Highlight", text: last.c, ts: Date.now() });
+      localStorage.setItem(kStarred(), JSON.stringify(arr.slice(0, 60)));
+      liveBookmarks.push(last.c);
+      showToast("⭐ Moment Saved Highlights mein pin ho gaya!");
+    }
+
+    function setMode(m) {
+      currentMode = m;
+      localStorage.setItem("dugdug_live_mode", m);
+      document.getElementById("btnShanay").classList.toggle("active", m === "shanay");
+      document.getElementById("btnArohan").classList.toggle("active", m === "arohan");
+      document.getElementById("btnBoth").classList.toggle("active", m === "both");
+      const pill = document.getElementById("activePersonaPill");
+      pill.className = "persona-pill " + (m === "arohan" ? "arohan" : m === "both" ? "both" : "");
+      pill.textContent = m === "shanay" ? `${homeSettings.shanayName || "Shanaya"} Live`
+        : m === "arohan" ? `${homeSettings.arohanName || "Arohan"} Live`
+        : `${homeSettings.shanayName || "Shanaya"} + ${homeSettings.arohanName || "Arohan"}`;
+    }
+
+    function setLang(l) {
+      currentLang = l;
+      localStorage.setItem("dugdug_lang", l);
+      document.getElementById("langAuto").classList.toggle("active", l === "auto");
+      document.getElementById("langHi").classList.toggle("active", l === "hi");
+      document.getElementById("langEn").classList.toggle("active", l === "en");
+    }
+
+    function togglePause(forceState = null) {
+      isPaused = forceState !== null ? forceState : !isPaused;
+      document.getElementById("pauseBtn").classList.toggle("on", isPaused);
+      document.getElementById("pauseBtn").textContent = isPaused ? "▶️" : "⏸️";
+      if (isPaused) {
+        stopAllSpeech();
+        stopRecognitionTemp();
+        setVisualStatus("paused", "Call Paused — Resume karne ke liye tap karein", "⏸️", "PAUSED");
+      } else {
+        setVisualStatus("listening", "Call Resumed — Boliye...", "🎙️", "LISTENING");
+        resumeListeningSafe();
+      }
+    }
+
+    function applyLiveSettings() {
+      document.body.classList.toggle("light-theme", homeSettings.theme === "light");
+      document.body.classList.toggle("driving-mode", Boolean(liveSettings.driving));
+      document.body.classList.toggle("high-contrast", Boolean(liveSettings.contrast));
+
+      document.getElementById("sessionGoalInput").value = liveSettings.goal || "";
+      document.getElementById("rolePresetSelect").value = liveSettings.role || "dost";
+      document.getElementById("accentSelect").value = liveSettings.accent || "hi-IN";
+      document.getElementById("speedSlider").value = liveSettings.speed;
+      document.getElementById("speedVal").textContent = liveSettings.speed;
+      document.getElementById("pitchSlider").value = liveSettings.pitch;
+      document.getElementById("pitchVal").textContent = liveSettings.pitch;
+      document.getElementById("interruptSensSelect").value = liveSettings.interruptSens;
+      document.getElementById("thinkStyleSelect").value = liveSettings.thinkStyle;
+      document.getElementById("ambienceSelect").value = liveSettings.ambience;
+      document.getElementById("pttToggle").checked = liveSettings.ptt;
+      document.getElementById("whisperToggle").checked = liveSettings.whisper;
+      document.getElementById("drivingToggle").checked = liveSettings.driving;
+      document.getElementById("dualCapToggle").checked = liveSettings.dualCap;
+      document.getElementById("kidsToggle").checked = liveSettings.kids;
+      document.getElementById("saverToggle").checked = liveSettings.saver;
+      document.getElementById("proactiveToggle").checked = liveSettings.proactive;
+      document.getElementById("localOnlyToggle").checked = liveSettings.localOnly;
+      document.getElementById("contrastToggle").checked = liveSettings.contrast;
+      document.getElementById("customStopInput").value = liveSettings.customStop || "";
+      document.getElementById("pronDictInput").value = liveSettings.pronDict || "";
+
+      document.getElementById("btnShanay").textContent = homeSettings.shanayName || "Shanaya";
+      document.getElementById("btnArohan").textContent = homeSettings.arohanName || "Arohan";
+      setAmbience(liveSettings.ambience);
+    }
+
+    // Earbuds / Bluetooth MediaSession Controls + Auto-Pause on Incoming Call / Focus Loss
+    if ("mediaSession" in navigator) {
+      try {
+        navigator.mediaSession.setActionHandler("pause", () => togglePause(true));
+        navigator.mediaSession.setActionHandler("play", () => togglePause(false));
+      } catch (_) {}
+    }
+
+    // Network Health Dot
+    function updateNetHealth() {
+      const dot = document.getElementById("netDot");
+      if (!navigator.onLine) { dot.className = "net-dot bad"; return; }
+      const conn = navigator.connection;
+      if (conn && (conn.effectiveType === "2g" || conn.effectiveType === "slow-2g")) {
+        dot.className = "net-dot warn";
+        liveSettings.saver = true;
+      } else dot.className = "net-dot";
+    }
+    window.addEventListener("online", () => { updateNetHealth(); showToast("🌐 Reconnected!"); resumeListeningSafe(); });
+    window.addEventListener("offline", () => { updateNetHealth(); showToast("⚠️ Offline fallback mode"); });
+
+    // Button Event Listeners
+    document.getElementById("backHomeBtn").onclick = () => exitToHomeClean(true);
+    document.getElementById("btnShanay").onclick = () => setMode("shanay");
+    document.getElementById("btnArohan").onclick = () => setMode("arohan");
+    document.getElementById("btnBoth").onclick = () => setMode("both");
+    document.getElementById("langAuto").onclick = () => setLang("auto");
+    document.getElementById("langHi").onclick = () => setLang("hi");
+    document.getElementById("langEn").onclick = () => setLang("en");
+
+    document.getElementById("captionsToggleBtn").onclick = (e) => {
+      captionsOn = !captionsOn;
+      captionBox.classList.toggle("hidden", !captionsOn);
+      e.target.classList.toggle("active", captionsOn);
+    };
+
+    document.getElementById("openStudioBtn").onclick = () => document.getElementById("studioModal").classList.add("open");
+    document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => document.getElementById(b.dataset.close).classList.remove("open")));
+
+    document.getElementById("speedSlider").oninput = (e) => (document.getElementById("speedVal").textContent = e.target.value);
+    document.getElementById("pitchSlider").oninput = (e) => (document.getElementById("pitchVal").textContent = e.target.value);
+
+    document.getElementById("saveStudioBtn").onclick = () => {
+      liveSettings.goal = document.getElementById("sessionGoalInput").value.trim();
+      liveSettings.role = document.getElementById("rolePresetSelect").value;
+      liveSettings.accent = document.getElementById("accentSelect").value;
+      liveSettings.speed = Number(document.getElementById("speedSlider").value);
+      liveSettings.pitch = Number(document.getElementById("pitchSlider").value);
+      liveSettings.interruptSens = document.getElementById("interruptSensSelect").value;
+      liveSettings.thinkStyle = document.getElementById("thinkStyleSelect").value;
+      liveSettings.ambience = document.getElementById("ambienceSelect").value;
+      liveSettings.ptt = document.getElementById("pttToggle").checked;
+      liveSettings.whisper = document.getElementById("whisperToggle").checked;
+      liveSettings.driving = document.getElementById("drivingToggle").checked;
+      liveSettings.dualCap = document.getElementById("dualCapToggle").checked;
+      liveSettings.kids = document.getElementById("kidsToggle").checked;
+      liveSettings.saver = document.getElementById("saverToggle").checked;
+      liveSettings.proactive = document.getElementById("proactiveToggle").checked;
+      liveSettings.localOnly = document.getElementById("localOnlyToggle").checked;
+      liveSettings.contrast = document.getElementById("contrastToggle").checked;
+      liveSettings.customStop = document.getElementById("customStopInput").value.trim();
+      liveSettings.pronDict = document.getElementById("pronDictInput").value.trim();
+      try { localStorage.setItem(kLiveSet(), JSON.stringify(liveSettings)); } catch (_) {}
+      applyLiveSettings();
+      document.getElementById("studioModal").classList.remove("open");
+      showToast("Live Studio updated ✓");
+    };
+
+    document.getElementById("openMemoryBtn").onclick = () => { renderMemoryVault(); document.getElementById("memoryModal").classList.add("open"); };
+    document.getElementById("addMemoryBtn").onclick = () => {
+      const v = document.getElementById("newMemoryInput").value.trim();
+      if (!v) return;
+      addMemoryRule(v); document.getElementById("newMemoryInput").value = "";
+      showToast("Memory rule added ✓");
+    };
+
+    document.getElementById("startPomodoroBtn").onclick = () => {
+      clearInterval(pomoIntervalId);
+      let secs = 25 * 60;
+      const b = document.getElementById("pomoBadge");
+      b.style.display = "inline";
+      pomoIntervalId = setInterval(() => {
+        secs--;
+        b.textContent = `🍅 ${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
+        if (secs <= 0) {
+          clearInterval(pomoIntervalId);
+          speakSentence("25 minute study session poora ho gaya! Ab 5 minute ka break lo ya quick revision test shuru karein?", "shanay", ++speechSessionId);
+        }
+      }, 1000);
+      document.getElementById("studioModal").classList.remove("open");
+      showToast("🍅 25-min Pomodoro started!");
+    };
+
+    document.getElementById("handoffBtn").onclick = () => {
+      persistLiveSessionToHomeChats(false);
+      navigator.clipboard?.writeText(window.location.href);
+      showToast("📱 Handoff URL copied! Dusre device par kholein.");
+    };
+
+    // Quick Strip Chips
+    document.getElementById("webSearchChip").onclick = (e) => { webSearchOn = !webSearchOn; e.target.classList.toggle("active", webSearchOn); showToast(webSearchOn ? "🌐 Live Search ON" : "Search OFF"); };
+    document.getElementById("incognitoChip").onclick = (e) => { isIncognito = !isIncognito; e.target.classList.toggle("incog", isIncognito); showToast(isIncognito ? "🕶️ Incognito ON (No Save)" : "History Save ON"); };
+    document.getElementById("replayChip").onclick = () => handleVoiceCommand("repeat");
+    document.getElementById("bookmarkChip").onclick = bookmarkLatestMoment;
+    document.getElementById("simpleChip").onclick = () => processUserSpeech("Abhi jo baat boli, use bilkul simple Hinglish me short example ke saath samjhao.");
+    document.getElementById("draftChip").onclick = (e) => { liveDraftMode = !liveDraftMode; e.target.classList.toggle("active", liveDraftMode); showToast(liveDraftMode ? "📝 Voice-to-Live Draft ON" : "Draft Mode OFF"); };
+    document.getElementById("dropFileChip").onclick = () => document.getElementById("midCallFileInput").click();
+    document.getElementById("midCallFileInput").onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      if (f.type.startsWith("image/")) {
+        const r = new FileReader();
+        r.onload = (ev) => processUserSpeech(`Maine "${f.name}" photo bheji hai, ise samjhao.`, ev.target.result);
+        r.readAsDataURL(f);
+      } else {
+        pinnedDocText = (await f.text()).slice(0, 6000);
+        showVisualCard(`📌 Pinned File: ${f.name}`, pinnedDocText.slice(0, 600), false);
+        showToast(`📌 ${f.name} pinned for live discussion!`);
+      }
+      e.target.value = "";
+    };
+    document.getElementById("pipOrbChip").onclick = async () => {
+      if (videoFeed.srcObject && document.pictureInPictureEnabled) {
+        try { await videoFeed.requestPictureInPicture(); } catch (_) { showToast("PiP open karne ke liye Camera/Screen ON karein"); }
+      } else showToast("PiP Orb ke liye pehle Camera ya Screen Share ON karein");
+    };
+    document.getElementById("closeVcBtn").onclick = () => visualCard.classList.remove("show");
+
+    // Vision Controls
+    document.getElementById("camToggleBtn").onclick = () => (camStream ? stopCamera() : startCamera());
+    document.getElementById("screenToggleBtn").onclick = startScreenShare;
+    document.getElementById("flipCamBtn").onclick = flipCamera;
+    document.getElementById("torchBtn").onclick = toggleTorch;
+    document.getElementById("freezeDrawBtn").onclick = toggleFreezeDraw;
+    document.getElementById("clearDrawBtn").onclick = () => drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    document.getElementById("hdQualityBtn").onclick = (e) => { hdFrameQuality = !hdFrameQuality; e.target.textContent = hdFrameQuality ? "HD" : "Fast"; };
+    document.getElementById("privacyBlurBtn").onclick = (e) => { privacyBlurOn = !privacyBlurOn; videoFeed.classList.toggle("privacy-blur", privacyBlurOn); e.target.classList.toggle("on", privacyBlurOn); };
+    document.getElementById("askVisionNowBtn").onclick = () => {
+      const f = captureCurrentFrame(true);
+      if (!f) return showToast("Camera/Screen ready nahi hai");
+      const q = isFrozenDraw ? "Jo part maine circle/mark kiya hai, sirf wahi detail me samjhao." : "Camera/Screen par jo dikh raha hai use clear samjhao.";
+      if (isFrozenDraw) toggleFreezeDraw();
+      processUserSpeech(q, f);
+    };
+    document.getElementById("ocrScanBtn").onclick = () => {
+      const f = captureCurrentFrame(true);
+      if (f) processUserSpeech("Is photo/board par jo bhi text likha hai use exact extract karke clean copyable text do.", f);
+    };
+    document.getElementById("qrScanBtn").onclick = () => {
+      const f = captureCurrentFrame(true);
+      if (f) processUserSpeech("Is bill, document ya QR/receipt ko scan karke key details aur total calculation batao.", f);
+    };
+
+    // Main Dock & Orb Tap (Instant Barge-in / Push-to-Talk)
+    document.getElementById("plasmaWrap").onclick = () => {
+      playCue("mic");
+      stopAllSpeech();
+      if (activeAbort) activeAbort.abort();
+      if (isPaused) togglePause(false);
+      else if (liveSettings.ptt) startListeningLoop();
+      else resumeListeningSafe();
+    };
+
+    document.getElementById("micMainBtn").onclick = () => {
+      if (liveSettings.ptt) {
+        stopAllSpeech(); startListeningLoop(); return;
+      }
+      isMuted = !isMuted;
+      document.getElementById("micMainBtn").classList.toggle("muted", isMuted);
+      document.getElementById("micMainBtn").textContent = isMuted ? "🔇" : "🎙️";
+      if (isMuted) { stopRecognitionTemp(); setVisualStatus("paused", "Mic Muted", "🔇", "MUTED"); }
+      else resumeListeningSafe();
+    };
+
+    document.getElementById("pauseBtn").onclick = () => togglePause();
+    document.getElementById("outputSwitchBtn").onclick = (e) => {
+      liveSettings.whisper = !liveSettings.whisper;
+      e.target.textContent = liveSettings.whisper ? "🤫" : "🔊";
+      showToast(liveSettings.whisper ? "🤫 Whisper Text-Only Mode ON" : "🔊 Speaker Voice ON");
+    };
+    document.getElementById("endCallBtn").onclick = openPostCallBar;
+
+    // Post-Call Action Bar Handlers
+    document.getElementById("closePostCallBtn").onclick = () => { document.getElementById("postCallModal").classList.remove("open"); resumeListeningSafe(); };
+    document.getElementById("pcSaveChatBtn").onclick = () => exitToHomeClean(true);
+    document.getElementById("pcDeleteBtn").onclick = () => { isIncognito = true; sessionStorage.removeItem(kRecovery()); exitToHomeClean(false); };
+    document.getElementById("pcShareRecapBtn").onclick = () => {
+      const txt = liveTurns.map((t) => `${t.r === "u" ? "YOU" : (t.m || "AI").toUpperCase()}: ${t.c}`).join("\n");
+      navigator.clipboard?.writeText(txt || "Empty session");
+      showToast("🔗 Session Recap copied ✓");
+    };
+    document.getElementById("pcExportAudioBtn").onclick = () => {
+      const txt = liveTurns.map((t) => `${t.r === "u" ? "YOU" : (t.m || "AI").toUpperCase()}: ${t.c}`).join("\n\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([txt || "No transcript"], { type: "text/plain" }));
+      a.download = `dugdug_live_${Date.now()}.txt`;
+      a.click();
+      showToast("📥 Transcript downloaded ✓");
+    };
+    document.getElementById("pcGenNotesBtn").onclick = async () => {
+      if (!liveTurns.length) return showToast("Abhi koi baat nahi hui");
+      const box = document.getElementById("postCallSummaryBox");
+      box.style.display = "block";
+      box.textContent = "⏳ Summary, 5 Revision MCQs aur Action To-Do list ban rahi hai...";
+      try {
+        const transcript = liveTurns.map((t) => `${t.r === "u" ? "User" : "AI"}: ${t.c}`).join("\n");
+        const apiKey = getActiveKey();
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: MODEL_FAST[0],
+            messages: [
+              { role: "system", content: "Create a clean 3-section recap: 1) 4-bullet Summary, 2) Action Items / To-Do list, 3) 5 Quick Revision MCQs with answers." },
+              { role: "user", content: transcript }
+            ]
+          })
+        });
+        const data = await res.json();
+        const summary = data.choices?.[0]?.message?.content || "Summary unavailable.";
+        box.textContent = summary;
+        liveTurns.push({ r: "a", m: "shanay", c: "📋 **Live Session Summary, To-Do & 5 Quiz:**\n\n" + summary, ts: Date.now() });
+      } catch (e) { box.textContent = "Error: " + e.message; }
+    };
+
+    // Desktop Keyboard Shortcuts (Space, P, C, S, Esc)
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      if (e.code === "Space") { e.preventDefault(); document.getElementById("micMainBtn").click(); }
+      else if (e.key.toLowerCase() === "p") togglePause();
+      else if (e.key.toLowerCase() === "c") document.getElementById("camToggleBtn").click();
+      else if (e.key.toLowerCase() === "s") startScreenShare();
+      else if (e.key === "Escape") openPostCallBar();
+    });
+
+    /* ============================================================
+       14. AUTH GUARD, CONTEXT SYNC & CRASH RECOVERY STARTUP
+       ============================================================ */
+    auth.authStateReady().then(async () => {
+      const user = auth.currentUser;
+      const hasToken = Boolean(localStorage.getItem("dugdug_user_token"));
+      const wantsGuest = params.get("guest") === "1" || (!hasToken && localStorage.getItem("dugdug_guest_left") !== null);
+
+      if (user && hasToken) {
+        currentUid = user.uid;
+        isGuest = false;
+      } else if (wantsGuest) {
+        currentUid = "guest_trial";
+        isGuest = true;
+      } else {
+        window.location.replace("login.html");
+        return;
+      }
+
+      // Load shared settings from home.html + live studio settings
+      try {
+        const hs = JSON.parse(localStorage.getItem(kSettings()) || "null");
+        if (hs) homeSettings = { ...homeSettings, ...hs };
+        const ls = JSON.parse(localStorage.getItem(kLiveSet()) || "null");
+        if (ls) liveSettings = { ...liveSettings, ...ls };
+      } catch (_) {}
+
+      // Context Sync: Load previous chat messages from home.html active chat!
+      try {
+        const activeId = localStorage.getItem("dugdug_active_chat") || localStorage.getItem(kLastChat());
+        const allChats = JSON.parse(localStorage.getItem(kChats()) || "[]");
+        const found = allChats.find((c) => c.id === activeId);
+        if (found && Array.isArray(found.messages) && found.messages.length) {
+          priorChatContext = found.messages.slice(-10).map((m) => ({
+            role: m.r === "u" ? "user" : "assistant",
+            content: m.c
+          }));
+          document.getElementById("contextBadge").textContent = `🔗 Synced (${found.title.slice(0, 18)})`;
+        }
+      } catch (_) {}
+
+      // Crash-Safe Recovery Check
+      try {
+        const rec = JSON.parse(sessionStorage.getItem(kRecovery()) || "null");
+        if (rec && Array.isArray(rec.turns) && rec.turns.length && (Date.now() - rec.ts) < 600000) {
+          liveTurns = rec.turns;
+          showToast("♻️ Pichhla live session recover ho gaya!");
+        }
+      } catch (_) {}
+
+      liveShell.style.display = "flex";
+      applyLiveSettings();
+      setMode(currentMode);
+      setLang(currentLang);
+      updateNetHealth();
+      syncViewport();
+
+      // Call Timer
+      callTimerId = setInterval(() => {
+        const s = Math.floor((Date.now() - sessionStartTs) / 1000);
+        document.getElementById("timerText").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }, 1000);
+
+      configPromise = loadGroqKey();
+      resetIdleTimer();
+      playCue("mic");
+
+      // Immediately start hands-free listening!
+      if (!liveSettings.ptt) startListeningLoop();
+      else setVisualStatus("idle", "Push-to-Talk Ready — Mic tap karke bolein", "🎙️", "TAP TO TALK");
+    });
+  </script>
+</body>
+</html>
